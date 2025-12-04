@@ -6,93 +6,79 @@
 
 @layer base {
   :root {
-    /* ACES Training Platform - Industrial Safety Design System */
+    /* ACES Training Platform - Light Industrial Safety Design System */
     
     /* Primary: High-Visibility Orange */
-    --primary: 25 95% 53%;
+    --primary: 25 95% 50%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 25 100% 60%;
+    --primary-glow: 25 100% 55%;
     
-    /* Background: Dark Slate for outdoor readability */
-    --background: 220 20% 10%;
-    --foreground: 210 20% 95%;
+    /* Background: Clean light for readability */
+    --background: 210 20% 98%;
+    --foreground: 220 25% 12%;
     
-    /* Cards: Slightly elevated surfaces */
-    --card: 220 18% 14%;
-    --card-foreground: 210 20% 95%;
-    --card-hover: 220 18% 18%;
+    /* Cards: White elevated surfaces */
+    --card: 0 0% 100%;
+    --card-foreground: 220 25% 12%;
+    --card-hover: 210 20% 96%;
     
-    /* Secondary: Steel Blue */
-    --secondary: 215 25% 22%;
-    --secondary-foreground: 210 20% 95%;
+    /* Secondary: Light gray-blue */
+    --secondary: 210 20% 93%;
+    --secondary-foreground: 220 25% 12%;
     
     /* Muted: Subdued elements */
-    --muted: 220 15% 20%;
-    --muted-foreground: 215 15% 55%;
+    --muted: 210 15% 92%;
+    --muted-foreground: 215 15% 45%;
     
     /* Accent: Amber highlight */
     --accent: 38 92% 50%;
-    --accent-foreground: 220 20% 10%;
+    --accent-foreground: 0 0% 100%;
     
     /* Status Colors - Safety Standards */
-    --success: 142 70% 45%;
+    --success: 142 70% 40%;
     --success-foreground: 0 0% 100%;
-    --warning: 45 93% 47%;
-    --warning-foreground: 220 20% 10%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
     --danger: 0 72% 51%;
     --danger-foreground: 0 0% 100%;
-    --info: 200 80% 50%;
+    --info: 200 80% 45%;
     --info-foreground: 0 0% 100%;
     
     /* Popover */
-    --popover: 220 18% 14%;
-    --popover-foreground: 210 20% 95%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 25% 12%;
     
     /* Destructive */
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
     
     /* Border & Input */
-    --border: 220 15% 25%;
-    --input: 220 15% 25%;
-    --ring: 25 95% 53%;
+    --border: 214 20% 88%;
+    --input: 214 20% 88%;
+    --ring: 25 95% 50%;
     
     --radius: 0.75rem;
     
     /* Sidebar (if needed) */
-    --sidebar-background: 220 20% 8%;
-    --sidebar-foreground: 210 20% 95%;
-    --sidebar-primary: 25 95% 53%;
+    --sidebar-background: 210 20% 98%;
+    --sidebar-foreground: 220 25% 12%;
+    --sidebar-primary: 25 95% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 18% 18%;
-    --sidebar-accent-foreground: 210 20% 95%;
-    --sidebar-border: 220 15% 20%;
-    --sidebar-ring: 25 95% 53%;
+    --sidebar-accent: 210 20% 94%;
+    --sidebar-accent-foreground: 220 25% 12%;
+    --sidebar-border: 214 20% 88%;
+    --sidebar-ring: 25 95% 50%;
     
     /* Custom gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(25 95% 53%) 0%, hsl(38 92% 50%) 100%);
-    --gradient-card: linear-gradient(180deg, hsl(220 18% 16%) 0%, hsl(220 18% 12%) 100%);
-    --gradient-hero: linear-gradient(180deg, hsl(220 20% 8%) 0%, hsl(220 20% 12%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(25 95% 50%) 0%, hsl(38 92% 50%) 100%);
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(210 20% 96%) 100%);
+    --gradient-hero: linear-gradient(180deg, hsl(210 20% 98%) 0%, hsl(210 20% 94%) 100%);
     
     /* Shadows */
-    --shadow-sm: 0 2px 8px hsl(0 0% 0% / 0.3);
-    --shadow-md: 0 4px 16px hsl(0 0% 0% / 0.4);
-    --shadow-lg: 0 8px 32px hsl(0 0% 0% / 0.5);
+    --shadow-sm: 0 2px 8px hsl(220 25% 12% / 0.08);
+    --shadow-md: 0 4px 16px hsl(220 25% 12% / 0.12);
+    --shadow-lg: 0 8px 32px hsl(220 25% 12% / 0.16);
     --shadow-glow: 0 0 20px hsl(25 95% 53% / 0.3);
-  }
-
-  .light {
-    --background: 210 20% 98%;
-    --foreground: 220 20% 10%;
-    --card: 0 0% 100%;
-    --card-foreground: 220 20% 10%;
-    --card-hover: 210 15% 96%;
-    --secondary: 210 15% 92%;
-    --secondary-foreground: 220 20% 10%;
-    --muted: 210 15% 92%;
-    --muted-foreground: 215 15% 45%;
-    --border: 214 20% 85%;
-    --input: 214 20% 85%;
   }
 }
 
