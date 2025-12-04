@@ -30,21 +30,21 @@ export default function TrainingPage() {
 
   return (
     <AppLayout title="Training">
-      <div className="px-4 py-4 md:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-4 lg:space-y-6">
+      <div className="px-4 py-4 md:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-4 lg:space-y-6 overflow-x-hidden">
         {/* Search and Filters */}
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-col gap-4">
           {/* Search */}
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="relative flex-1 max-w-md"
+            className="relative w-full sm:max-w-md"
           >
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
             <Input
               placeholder="Search training modules..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-10"
+              className="pl-10 w-full"
             />
           </motion.div>
 
@@ -53,7 +53,7 @@ export default function TrainingPage() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="flex gap-2 overflow-x-auto hide-scrollbar pb-2 sm:pb-0"
+            className="flex gap-2 overflow-x-auto hide-scrollbar pb-2 -mx-4 px-4 sm:mx-0 sm:px-0"
           >
             {filters.map((filter) => (
               <Button
@@ -62,7 +62,7 @@ export default function TrainingPage() {
                 size="sm"
                 onClick={() => setActiveFilter(filter)}
                 className={cn(
-                  'flex-shrink-0',
+                  'flex-shrink-0 whitespace-nowrap',
                   activeFilter === filter && 'shadow-glow'
                 )}
               >
