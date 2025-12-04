@@ -1,0 +1,114 @@
+import { Clock, Download, CheckCircle2, AlertCircle, PlayCircle } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import { TrainingModule } from '@/types/training';
+import { cn } from '@/lib/utils';
+import { motion } from 'framer-motion';
+
+interface ModuleCardProps {
+  module: TrainingModule;
+  onClick?: () => void;
+}
+
+const statusConfig = {
+  pending: { badge: 'pending', label: 'Not Started', icon: PlayCircle },
+  in_progress: { badge: 'progress', label: 'In Progress', icon: PlayCircle },
+  complete: { badge: 'complete', label: 'Complete', icon: CheckCircle2 },
+  overdue: { badge: 'overdue', label: 'Overdue', icon: AlertCircle },
+} as const;
+
+export function ModuleCard({ module, onClick }: ModuleCardProps) {
+  const status = statusConfig[module.status];
+  const StatusIcon = status.icon;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+    >
+      <Card
+        variant="interactive"
+        onClick={onClick}
+        className={cn(
+          'border-l-4',
+          module.status === 'complete' && 'border-l-success',
+          module.status === 'in_progress' && 'border-l-warning',
+          module.status === 'overdue' && 'border-l-danger',
+          module.status === 'pending' && 'border-l-muted-foreground'
+        )}
+      >
+        <CardContent className="p-4">
+          <div className="flex items-start gap-4">
+            {/* Status Icon */}
+            <div
+              className={cn(
+                'flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center',
+                module.status === 'complete' && 'bg-success/20',
+                module.status === 'in_progress' && 'bg-warning/20',
+                module.status === 'overdue' && 'bg-danger/20',
+                module.status === 'pending' && 'bg-muted'
+              )}
+            >
+              <StatusIcon
+                className={cn(
+                  'w-6 h-6',
+                  module.status === 'complete' && 'text-success',
+                  module.status === 'in_progress' && 'text-warning',
+                  module.status === 'overdue' && 'text-danger',
+                  module.status === 'pending' && 'text-muted-foreground'
+                )}
+              />
+            </div>
+
+            {/* Content */}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-start justify-between gap-2 mb-1">
+                <h3 className="font-semibold text-foreground leading-tight line-clamp-2">
+                  {module.title}
+                </h3>
+                {module.isDownloaded && (
+                  <Download className="w-4 h-4 text-success flex-shrink-0" />
+                )}
+              </div>
+
+              <p className="text-sm text-muted-foreground mb-3 line-clamp-1">
+                {module.category}
+              </p>
+
+              {/* Progress bar for in-progress modules */}
+              {module.status === 'in_progress' && (
+                <div className="mb-3">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
+                    <span>Progress</span>
+                    <span>{module.progress}%</span>
+                  </div>
+                  <Progress value={module.progress} size="sm" status="warning" />
+                </div>
+              )}
+
+              {/* Footer */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                  <span className="flex items-center gap-1">
+                    <Clock className="w-4 h-4" />
+                    {module.duration}
+                  </span>
+                  {module.dueDate && module.status !== 'complete' && (
+                    <span className={cn(module.status === 'overdue' && 'text-danger')}>
+                      Due {new Date(module.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                    </span>
+                  )}
+                </div>
+                <Badge variant={status.badge as any} size="sm">
+                  {status.label}
+                </Badge>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+}
