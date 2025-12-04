@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Search, AlertTriangle, Phone, FileText, ChevronRight } from 'lucide-react';
-import { Header } from '@/components/Header';
-import { BottomNavigation } from '@/components/BottomNavigation';
+import { AppLayout } from '@/components/AppLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -27,17 +26,16 @@ export default function SafetyPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-20">
-      <Header title="Safety" />
-
-      <main className="px-4 py-4 max-w-lg mx-auto space-y-6">
+    <AppLayout title="Safety">
+      <div className="px-4 py-4 md:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-6">
         {/* Emergency Alert Banner */}
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
+          className="max-w-2xl"
         >
-          <Card variant="status" className="border-l-danger bg-danger/10">
-            <CardContent className="p-4">
+          <Card variant="status" className="border-l-danger bg-danger/5">
+            <CardContent className="p-4 md:p-5">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-danger/20 flex items-center justify-center flex-shrink-0">
                   <AlertTriangle className="w-5 h-5 text-danger" />
@@ -49,14 +47,13 @@ export default function SafetyPage() {
                   </p>
                 </div>
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="mt-3 flex flex-wrap gap-2">
                 {emergencyContacts.map((contact) => (
                   <Button
                     key={contact.number}
                     variant="danger"
                     size="sm"
                     onClick={() => handleEmergencyCall(contact.number)}
-                    className="w-full"
                   >
                     <Phone className="w-4 h-4" />
                     {contact.name}
@@ -72,7 +69,7 @@ export default function SafetyPage() {
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="relative"
+          className="relative max-w-md"
         >
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
           <Input
@@ -83,75 +80,78 @@ export default function SafetyPage() {
           />
         </motion.div>
 
-        {/* Quick Access Section */}
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="space-y-3"
-        >
-          <h2 className="text-lg font-semibold text-foreground">Quick Reference</h2>
-          
-          <div className="grid grid-cols-2 gap-3">
-            {filteredReferences.map((ref, index) => (
-              <motion.div
-                key={ref.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 + index * 0.05 }}
-              >
-                <Card variant="interactive" className="h-full">
-                  <CardContent className="p-4 flex flex-col items-center text-center">
-                    <span className="text-4xl mb-2">{ref.icon}</span>
-                    <h3 className="font-semibold text-foreground text-sm mb-1">
-                      {ref.title}
-                    </h3>
-                    <p className="text-xs text-muted-foreground">{ref.category}</p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        </motion.section>
+        {/* Two Column Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+          {/* Quick Reference Section */}
+          <motion.section
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="lg:col-span-2 space-y-3"
+          >
+            <h2 className="text-lg font-semibold text-foreground">Quick Reference</h2>
+            
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 lg:gap-4">
+              {filteredReferences.map((ref, index) => (
+                <motion.div
+                  key={ref.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 + index * 0.05 }}
+                >
+                  <Card variant="interactive" className="h-full">
+                    <CardContent className="p-4 flex flex-col items-center text-center">
+                      <span className="text-4xl mb-2">{ref.icon}</span>
+                      <h3 className="font-semibold text-foreground text-sm mb-1">
+                        {ref.title}
+                      </h3>
+                      <p className="text-xs text-muted-foreground">{ref.category}</p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+          </motion.section>
 
-        {/* Documents Section */}
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="space-y-3"
-        >
-          <h2 className="text-lg font-semibold text-foreground">Safety Documents</h2>
-          
-          <Card variant="interactive">
-            <CardContent className="p-4 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-info/20 flex items-center justify-center flex-shrink-0">
-                <FileText className="w-6 h-6 text-info" />
-              </div>
-              <div className="flex-1">
-                <h3 className="font-semibold text-foreground">Site Safety Manual</h3>
-                <p className="text-sm text-muted-foreground">Complete safety guidelines</p>
-              </div>
-              <ChevronRight className="w-5 h-5 text-muted-foreground" />
-            </CardContent>
-          </Card>
+          {/* Documents Section */}
+          <motion.section
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="space-y-3"
+          >
+            <h2 className="text-lg font-semibold text-foreground">Safety Documents</h2>
+            
+            <div className="space-y-3">
+              <Card variant="interactive">
+                <CardContent className="p-4 flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-info/20 flex items-center justify-center flex-shrink-0">
+                    <FileText className="w-6 h-6 text-info" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-foreground">Site Safety Manual</h3>
+                    <p className="text-sm text-muted-foreground">Complete safety guidelines</p>
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-muted-foreground" />
+                </CardContent>
+              </Card>
 
-          <Card variant="interactive">
-            <CardContent className="p-4 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-warning/20 flex items-center justify-center flex-shrink-0">
-                <AlertTriangle className="w-6 h-6 text-warning" />
-              </div>
-              <div className="flex-1">
-                <h3 className="font-semibold text-foreground">Hazard Reports</h3>
-                <p className="text-sm text-muted-foreground">Report and view hazards</p>
-              </div>
-              <ChevronRight className="w-5 h-5 text-muted-foreground" />
-            </CardContent>
-          </Card>
-        </motion.section>
-      </main>
-
-      <BottomNavigation />
-    </div>
+              <Card variant="interactive">
+                <CardContent className="p-4 flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-warning/20 flex items-center justify-center flex-shrink-0">
+                    <AlertTriangle className="w-6 h-6 text-warning" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-foreground">Hazard Reports</h3>
+                    <p className="text-sm text-muted-foreground">Report and view hazards</p>
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-muted-foreground" />
+                </CardContent>
+              </Card>
+            </div>
+          </motion.section>
+        </div>
+      </div>
+    </AppLayout>
   );
 }

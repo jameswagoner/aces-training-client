@@ -9,7 +9,6 @@ import {
   Pause,
   CheckCircle2,
   HelpCircle,
-  ChevronRight
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -59,7 +58,7 @@ export default function ModuleDetailPage() {
     <div className="min-h-screen bg-background pb-safe-bottom">
       {/* Header */}
       <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border safe-top">
-        <div className="flex items-center h-14 px-4 max-w-lg mx-auto">
+        <div className="flex items-center h-14 px-4 max-w-5xl mx-auto">
           <Button
             variant="ghost"
             size="icon"
@@ -74,150 +73,152 @@ export default function ModuleDetailPage() {
         </div>
       </header>
 
-      <main className="px-4 py-6 max-w-lg mx-auto space-y-6">
-        {/* Video Player Placeholder */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-        >
-          <Card variant="elevated" className="overflow-hidden">
-            <div className="aspect-video bg-secondary relative flex items-center justify-center">
-              {/* Video Background */}
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20" />
-              
-              {/* Play Button */}
-              <motion.button
-                whileTap={{ scale: 0.95 }}
-                onClick={isPlaying ? () => setIsPlaying(false) : handleStartTraining}
-                className={cn(
-                  'relative z-10 w-20 h-20 rounded-full flex items-center justify-center transition-all',
-                  isPlaying
-                    ? 'bg-foreground/20 backdrop-blur-sm'
-                    : 'bg-gradient-primary shadow-glow'
-                )}
-              >
-                {isPlaying ? (
-                  <Pause className="w-8 h-8 text-foreground" />
-                ) : (
-                  <Play className="w-8 h-8 text-primary-foreground ml-1" />
-                )}
-              </motion.button>
+      <main className="px-4 py-6 md:px-6 lg:px-8 max-w-5xl mx-auto space-y-6">
+        {/* Two Column Layout on Desktop */}
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8">
+          {/* Video Player - Larger on Desktop */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="lg:col-span-3"
+          >
+            <Card variant="elevated" className="overflow-hidden">
+              <div className="aspect-video bg-secondary relative flex items-center justify-center">
+                {/* Video Background */}
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20" />
+                
+                {/* Play Button */}
+                <motion.button
+                  whileTap={{ scale: 0.95 }}
+                  onClick={isPlaying ? () => setIsPlaying(false) : handleStartTraining}
+                  className={cn(
+                    'relative z-10 w-20 h-20 rounded-full flex items-center justify-center transition-all',
+                    isPlaying
+                      ? 'bg-foreground/20 backdrop-blur-sm'
+                      : 'bg-gradient-to-br from-primary to-accent shadow-glow'
+                  )}
+                >
+                  {isPlaying ? (
+                    <Pause className="w-8 h-8 text-foreground" />
+                  ) : (
+                    <Play className="w-8 h-8 text-primary-foreground ml-1" />
+                  )}
+                </motion.button>
 
-              {/* Duration Badge */}
-              <div className="absolute bottom-4 right-4">
-                <Badge variant="secondary" className="bg-background/80 backdrop-blur-sm">
-                  <Clock className="w-3 h-3 mr-1" />
-                  {module.duration}
-                </Badge>
+                {/* Duration Badge */}
+                <div className="absolute bottom-4 right-4">
+                  <Badge variant="secondary" className="bg-background/80 backdrop-blur-sm">
+                    <Clock className="w-3 h-3 mr-1" />
+                    {module.duration}
+                  </Badge>
+                </div>
               </div>
+
+              {/* Video Progress */}
+              {videoProgress > 0 && (
+                <div className="px-4 py-2 bg-secondary/50">
+                  <Progress value={videoProgress} size="sm" status="gradient" />
+                </div>
+              )}
+            </Card>
+          </motion.div>
+
+          {/* Module Info - Sidebar on Desktop */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="lg:col-span-2 space-y-4"
+          >
+            <div>
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <Badge variant="secondary">{module.category}</Badge>
+                {module.isDownloaded && (
+                  <Badge variant="success" size="sm">
+                    <Download className="w-3 h-3 mr-1" />
+                    Offline Ready
+                  </Badge>
+                )}
+              </div>
+              <h2 className="text-xl md:text-2xl font-bold text-foreground mb-2">
+                {module.title}
+              </h2>
+              <p className="text-muted-foreground">
+                {module.description}
+              </p>
             </div>
 
-            {/* Video Progress */}
-            {videoProgress > 0 && (
-              <div className="px-4 py-2 bg-secondary/50">
-                <Progress value={videoProgress} size="sm" status="gradient" />
-              </div>
-            )}
-          </Card>
-        </motion.div>
+            {/* Module Stats */}
+            <div className="grid grid-cols-3 gap-3">
+              <Card variant="glass" className="text-center p-4">
+                <Clock className="w-5 h-5 mx-auto mb-1 text-primary" />
+                <p className="text-lg font-semibold text-foreground">{module.duration}</p>
+                <p className="text-xs text-muted-foreground">Duration</p>
+              </Card>
+              <Card variant="glass" className="text-center p-4">
+                <HelpCircle className="w-5 h-5 mx-auto mb-1 text-primary" />
+                <p className="text-lg font-semibold text-foreground">{module.questionsCount}</p>
+                <p className="text-xs text-muted-foreground">Questions</p>
+              </Card>
+              <Card variant="glass" className="text-center p-4">
+                <CheckCircle2 className="w-5 h-5 mx-auto mb-1 text-primary" />
+                <p className="text-lg font-semibold text-foreground">{module.progress}%</p>
+                <p className="text-xs text-muted-foreground">Progress</p>
+              </Card>
+            </div>
 
-        {/* Module Info */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="space-y-4"
-        >
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <Badge variant="secondary">{module.category}</Badge>
-              {module.isDownloaded && (
-                <Badge variant="success" size="sm">
-                  <Download className="w-3 h-3 mr-1" />
-                  Offline Ready
-                </Badge>
+            {/* Actions */}
+            <div className="space-y-3">
+              <Button
+                variant="hero"
+                size="lg"
+                className="w-full"
+                onClick={handleStartTraining}
+              >
+                <Play className="w-5 h-5" />
+                {module.progress > 0 ? 'Continue Training' : 'Start Training'}
+              </Button>
+
+              {!module.isDownloaded && (
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="w-full"
+                  onClick={handleDownload}
+                >
+                  <Download className="w-5 h-5" />
+                  Download for Offline
+                </Button>
               )}
             </div>
-            <h2 className="text-xl font-bold text-foreground mb-2">
-              {module.title}
-            </h2>
-            <p className="text-muted-foreground">
-              {module.description}
-            </p>
-          </div>
-
-          {/* Module Stats */}
-          <div className="grid grid-cols-3 gap-3">
-            <Card variant="glass" className="text-center p-4">
-              <Clock className="w-5 h-5 mx-auto mb-1 text-primary" />
-              <p className="text-lg font-semibold text-foreground">{module.duration}</p>
-              <p className="text-xs text-muted-foreground">Duration</p>
-            </Card>
-            <Card variant="glass" className="text-center p-4">
-              <HelpCircle className="w-5 h-5 mx-auto mb-1 text-primary" />
-              <p className="text-lg font-semibold text-foreground">{module.questionsCount}</p>
-              <p className="text-xs text-muted-foreground">Questions</p>
-            </Card>
-            <Card variant="glass" className="text-center p-4">
-              <CheckCircle2 className="w-5 h-5 mx-auto mb-1 text-primary" />
-              <p className="text-lg font-semibold text-foreground">{module.progress}%</p>
-              <p className="text-xs text-muted-foreground">Progress</p>
-            </Card>
-          </div>
-        </motion.div>
-
-        {/* Actions */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="space-y-3"
-        >
-          <Button
-            variant="hero"
-            size="lg"
-            className="w-full"
-            onClick={handleStartTraining}
-          >
-            <Play className="w-5 h-5" />
-            {module.progress > 0 ? 'Continue Training' : 'Start Training'}
-          </Button>
-
-          {!module.isDownloaded && (
-            <Button
-              variant="outline"
-              size="lg"
-              className="w-full"
-              onClick={handleDownload}
-            >
-              <Download className="w-5 h-5" />
-              Download for Offline
-            </Button>
-          )}
-        </motion.div>
+          </motion.div>
+        </div>
 
         {/* What You'll Learn */}
         <motion.section
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
+          className="max-w-3xl"
         >
           <h3 className="font-semibold text-foreground mb-3">What You'll Learn</h3>
           <Card variant="glass">
-            <CardContent className="p-4 space-y-3">
-              {[
-                'Safety protocols and guidelines',
-                'Proper equipment operation techniques',
-                'Emergency procedures',
-                'Best practices for your role',
-              ].map((item, index) => (
-                <div key={index} className="flex items-center gap-3">
-                  <div className="w-6 h-6 rounded-full bg-success/20 flex items-center justify-center flex-shrink-0">
-                    <CheckCircle2 className="w-4 h-4 text-success" />
+            <CardContent className="p-4 md:p-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {[
+                  'Safety protocols and guidelines',
+                  'Proper equipment operation techniques',
+                  'Emergency procedures',
+                  'Best practices for your role',
+                ].map((item, index) => (
+                  <div key={index} className="flex items-center gap-3">
+                    <div className="w-6 h-6 rounded-full bg-success/20 flex items-center justify-center flex-shrink-0">
+                      <CheckCircle2 className="w-4 h-4 text-success" />
+                    </div>
+                    <span className="text-sm text-foreground">{item}</span>
                   </div>
-                  <span className="text-sm text-foreground">{item}</span>
-                </div>
-              ))}
+                ))}
+              </div>
             </CardContent>
           </Card>
         </motion.section>

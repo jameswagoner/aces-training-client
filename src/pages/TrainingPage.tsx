@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Search, Filter } from 'lucide-react';
-import { Header } from '@/components/Header';
-import { BottomNavigation } from '@/components/BottomNavigation';
+import { Search } from 'lucide-react';
+import { AppLayout } from '@/components/AppLayout';
 import { ModuleCard } from '@/components/ModuleCard';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { mockModules } from '@/data/mockData';
 import { cn } from '@/lib/utils';
 
@@ -31,47 +29,48 @@ export default function TrainingPage() {
   });
 
   return (
-    <div className="min-h-screen bg-background pb-20">
-      <Header title="Training" />
+    <AppLayout title="Training">
+      <div className="px-4 py-4 md:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-4 lg:space-y-6">
+        {/* Search and Filters */}
+        <div className="flex flex-col sm:flex-row gap-4">
+          {/* Search */}
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="relative flex-1 max-w-md"
+          >
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+            <Input
+              placeholder="Search training modules..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-10"
+            />
+          </motion.div>
 
-      <main className="px-4 py-4 max-w-lg mx-auto space-y-4">
-        {/* Search */}
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="relative"
-        >
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-          <Input
-            placeholder="Search training modules..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-10"
-          />
-        </motion.div>
-
-        {/* Filters */}
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="flex gap-2 overflow-x-auto hide-scrollbar pb-2"
-        >
-          {filters.map((filter) => (
-            <Button
-              key={filter}
-              variant={activeFilter === filter ? 'default' : 'secondary'}
-              size="sm"
-              onClick={() => setActiveFilter(filter)}
-              className={cn(
-                'flex-shrink-0',
-                activeFilter === filter && 'shadow-glow'
-              )}
-            >
-              {filter}
-            </Button>
-          ))}
-        </motion.div>
+          {/* Filters */}
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="flex gap-2 overflow-x-auto hide-scrollbar pb-2 sm:pb-0"
+          >
+            {filters.map((filter) => (
+              <Button
+                key={filter}
+                variant={activeFilter === filter ? 'default' : 'secondary'}
+                size="sm"
+                onClick={() => setActiveFilter(filter)}
+                className={cn(
+                  'flex-shrink-0',
+                  activeFilter === filter && 'shadow-glow'
+                )}
+              >
+                {filter}
+              </Button>
+            ))}
+          </motion.div>
+        </div>
 
         {/* Results Count */}
         <div className="flex items-center justify-between">
@@ -80,8 +79,8 @@ export default function TrainingPage() {
           </p>
         </div>
 
-        {/* Module List */}
-        <div className="space-y-3">
+        {/* Module Grid - Responsive */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 lg:gap-4">
           {filteredModules.map((module, index) => (
             <motion.div
               key={module.id}
@@ -106,9 +105,7 @@ export default function TrainingPage() {
             <p className="text-muted-foreground">No modules found matching your criteria.</p>
           </motion.div>
         )}
-      </main>
-
-      <BottomNavigation />
-    </div>
+      </div>
+    </AppLayout>
   );
 }
