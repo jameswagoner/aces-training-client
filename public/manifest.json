@@ -4,7 +4,7 @@
   "description": "Safety training for field workers - access anytime, anywhere",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#151a23",
+  "background_color": "#f7f9fb",
   "theme_color": "#f97316",
   "orientation": "portrait-primary",
   "scope": "/",
