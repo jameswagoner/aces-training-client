@@ -21,7 +21,9 @@ export function Header({ title = 'ACES', showNotifications = true, isOffline = f
               <span className="text-primary-foreground font-bold text-sm">A</span>
             </div>
           )}
-          <span className="font-bold text-lg text-foreground truncate">{title}</span>
+          <span className="font-bold text-lg text-foreground">
+            {title.length > 16 ? `${title.slice(0, 16)}...` : title}
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
