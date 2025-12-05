@@ -1,3 +1,4 @@
+import { ReactNode } from 'react';
 import { Bell, Wifi, WifiOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -6,19 +7,21 @@ interface HeaderProps {
   title?: string;
   showNotifications?: boolean;
   isOffline?: boolean;
+  headerLeft?: ReactNode;
 }
 
-export function Header({ title = 'ACES', showNotifications = true, isOffline = false }: HeaderProps) {
+export function Header({ title = 'ACES', showNotifications = true, isOffline = false, headerLeft }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border safe-top">
       <div className="flex items-center justify-between h-14 px-4 max-w-lg mx-auto">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2">
+          {headerLeft}
+          {!headerLeft && (
             <div className="w-8 h-8 rounded-lg bg-gradient-primary flex items-center justify-center">
               <span className="text-primary-foreground font-bold text-sm">A</span>
             </div>
-            <span className="font-bold text-lg text-foreground">{title}</span>
-          </div>
+          )}
+          <span className="font-bold text-lg text-foreground truncate">{title}</span>
         </div>
 
         <div className="flex items-center gap-2">

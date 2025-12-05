@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   HelpCircle,
 } from 'lucide-react';
+import { AppLayout } from '@/components/AppLayout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -28,9 +29,11 @@ export default function ModuleDetailPage() {
 
   if (!module) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-muted-foreground">Module not found</p>
-      </div>
+      <AppLayout title="Module Not Found">
+        <div className="flex items-center justify-center py-20">
+          <p className="text-muted-foreground">Module not found</p>
+        </div>
+      </AppLayout>
     );
   }
 
@@ -54,24 +57,19 @@ export default function ModuleDetailPage() {
     toast.success('Module downloaded for offline use');
   };
 
+  const headerLeft = (
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={() => navigate(-1)}
+      className="mr-2"
+    >
+      <ArrowLeft className="w-5 h-5" />
+    </Button>
+  );
+
   return (
-    <div className="min-h-screen bg-background pb-safe-bottom">
-      {/* Header */}
-      <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border safe-top">
-        <div className="flex items-center h-14 px-4 max-w-5xl mx-auto">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate(-1)}
-            className="mr-2"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          <h1 className="font-semibold text-foreground truncate flex-1">
-            {module.title}
-          </h1>
-        </div>
-      </header>
+    <AppLayout title={module.title} headerLeft={headerLeft}>
 
       <main className="px-4 py-6 md:px-6 lg:px-8 max-w-5xl mx-auto space-y-6">
         {/* Two Column Layout on Desktop */}
@@ -223,6 +221,6 @@ export default function ModuleDetailPage() {
           </Card>
         </motion.section>
       </main>
-    </div>
+    </AppLayout>
   );
 }
