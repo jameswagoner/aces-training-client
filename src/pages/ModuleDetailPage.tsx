@@ -60,16 +60,16 @@ export default function ModuleDetailPage() {
   const headerLeft = (
     <Button
       variant="ghost"
-      size="icon"
+      size="sm"
       onClick={() => navigate(-1)}
-      className="mr-2"
     >
       <ArrowLeft className="w-5 h-5" />
+      Back
     </Button>
   );
 
   return (
-    <AppLayout title={module.title} headerLeft={headerLeft}>
+    <AppLayout title="" headerLeft={headerLeft}>
 
       <main className="px-3 py-4 md:px-6 lg:px-8 max-w-5xl mx-auto space-y-4 lg:space-y-6 overflow-hidden">
         {/* Two Column Layout on Desktop */}
