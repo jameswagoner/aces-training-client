@@ -62,6 +62,7 @@ export default function ModuleDetailPage() {
       variant="ghost"
       size="sm"
       onClick={() => navigate(-1)}
+      className="-ml-2"
     >
       <ArrowLeft className="w-5 h-5" />
       Back
