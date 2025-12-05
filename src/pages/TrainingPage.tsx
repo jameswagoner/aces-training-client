@@ -1,11 +1,18 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Search } from 'lucide-react';
+import { Search, ChevronDown, Filter } from 'lucide-react';
 import { AppLayout } from '@/components/AppLayout';
 import { ModuleCard } from '@/components/ModuleCard';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { mockModules } from '@/data/mockData';
 import { cn } from '@/lib/utils';
 
@@ -32,12 +39,12 @@ export default function TrainingPage() {
     <AppLayout title="Training">
       <div className="py-4 max-w-7xl mx-auto w-full space-y-4 lg:space-y-6">
         {/* Search and Filters */}
-        <div className="flex flex-col gap-4 px-4 md:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row gap-4 px-4 md:px-6 lg:px-8">
           {/* Search */}
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="relative w-full sm:max-w-md"
+            className="relative flex-1 sm:max-w-md"
           >
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
             <Input
@@ -47,15 +54,39 @@ export default function TrainingPage() {
               className="pl-10 w-full"
             />
           </motion.div>
-        </div>
 
-        {/* Filters - Separate container for horizontal scroll */}
-        <div className="w-full overflow-hidden">
+          {/* Mobile Filter Dropdown */}
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="flex gap-2 overflow-x-auto hide-scrollbar pb-2 px-4 md:px-6 lg:px-8"
+            className="sm:hidden"
+          >
+            <Select value={activeFilter} onValueChange={setActiveFilter}>
+              <SelectTrigger className="w-full h-12 bg-card border-border">
+                <Filter className="w-4 h-4 mr-2 text-muted-foreground" />
+                <SelectValue placeholder="Filter by status" />
+              </SelectTrigger>
+              <SelectContent className="bg-card border-border z-50">
+                {filters.map((filter) => (
+                  <SelectItem 
+                    key={filter} 
+                    value={filter}
+                    className="cursor-pointer"
+                  >
+                    {filter}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </motion.div>
+
+          {/* Desktop Filter Buttons */}
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="hidden sm:flex gap-2 flex-wrap"
           >
             {filters.map((filter) => (
               <Button
@@ -64,7 +95,7 @@ export default function TrainingPage() {
                 size="sm"
                 onClick={() => setActiveFilter(filter)}
                 className={cn(
-                  'flex-shrink-0 whitespace-nowrap',
+                  'whitespace-nowrap',
                   activeFilter === filter && 'shadow-glow'
                 )}
               >
@@ -76,30 +107,29 @@ export default function TrainingPage() {
 
         {/* Content with padding */}
         <div className="px-4 md:px-6 lg:px-8 space-y-4">
+          {/* Results Count */}
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-muted-foreground">
+              {filteredModules.length} module{filteredModules.length !== 1 ? 's' : ''} found
+            </p>
+          </div>
 
-        {/* Results Count */}
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-muted-foreground">
-            {filteredModules.length} module{filteredModules.length !== 1 ? 's' : ''} found
-          </p>
-        </div>
-
-        {/* Module Grid - Responsive */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 lg:gap-4">
-          {filteredModules.map((module, index) => (
-            <motion.div
-              key={module.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 + index * 0.05 }}
-            >
-              <ModuleCard
-                module={module}
-                onClick={() => navigate(`/module/${module.id}`)}
-              />
-            </motion.div>
-          ))}
-        </div>
+          {/* Module Grid - Responsive */}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 lg:gap-4">
+            {filteredModules.map((module, index) => (
+              <motion.div
+                key={module.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 + index * 0.05 }}
+              >
+                <ModuleCard
+                  module={module}
+                  onClick={() => navigate(`/module/${module.id}`)}
+                />
+              </motion.div>
+            ))}
+          </div>
 
           {filteredModules.length === 0 && (
             <motion.div
