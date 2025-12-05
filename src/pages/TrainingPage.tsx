@@ -30,9 +30,9 @@ export default function TrainingPage() {
 
   return (
     <AppLayout title="Training">
-      <div className="px-4 py-4 md:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-4 lg:space-y-6 overflow-x-hidden">
+      <div className="py-4 max-w-7xl mx-auto w-full space-y-4 lg:space-y-6">
         {/* Search and Filters */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 px-4 md:px-6 lg:px-8">
           {/* Search */}
           <motion.div
             initial={{ opacity: 0, y: -10 }}
@@ -47,13 +47,15 @@ export default function TrainingPage() {
               className="pl-10 w-full"
             />
           </motion.div>
+        </div>
 
-          {/* Filters */}
+        {/* Filters - Separate container for horizontal scroll */}
+        <div className="w-full overflow-hidden">
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="flex gap-2 overflow-x-auto hide-scrollbar pb-2 -mx-4 px-4 sm:mx-0 sm:px-0"
+            className="flex gap-2 overflow-x-auto hide-scrollbar pb-2 px-4 md:px-6 lg:px-8"
           >
             {filters.map((filter) => (
               <Button
@@ -71,6 +73,9 @@ export default function TrainingPage() {
             ))}
           </motion.div>
         </div>
+
+        {/* Content with padding */}
+        <div className="px-4 md:px-6 lg:px-8 space-y-4">
 
         {/* Results Count */}
         <div className="flex items-center justify-between">
@@ -96,15 +101,16 @@ export default function TrainingPage() {
           ))}
         </div>
 
-        {filteredModules.length === 0 && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-center py-12"
-          >
-            <p className="text-muted-foreground">No modules found matching your criteria.</p>
-          </motion.div>
-        )}
+          {filteredModules.length === 0 && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="text-center py-12"
+            >
+              <p className="text-muted-foreground">No modules found matching your criteria.</p>
+            </motion.div>
+          )}
+        </div>
       </div>
     </AppLayout>
   );

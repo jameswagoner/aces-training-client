@@ -46,7 +46,7 @@ export function AppLayout({
         </header>
 
         {/* Main Content */}
-        <main className="flex-1 pb-20 md:pb-8">
+        <main className="flex-1 pb-20 md:pb-8 overflow-x-hidden">
           {children}
         </main>
       </div>
