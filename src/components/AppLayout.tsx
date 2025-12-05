@@ -8,13 +8,15 @@ interface AppLayoutProps {
   title?: string;
   showHeader?: boolean;
   isOffline?: boolean;
+  headerLeft?: ReactNode;
 }
 
 export function AppLayout({ 
   children, 
   title = 'ACES', 
   showHeader = true,
-  isOffline = false 
+  isOffline = false,
+  headerLeft
 }: AppLayoutProps) {
   return (
     <div className="flex min-h-screen w-full bg-background">
@@ -24,13 +26,16 @@ export function AppLayout({
         {/* Mobile Header - hidden on desktop */}
         {showHeader && (
           <div className="md:hidden">
-            <Header title={title} isOffline={isOffline} />
+            <Header title={title} isOffline={isOffline} headerLeft={headerLeft} />
           </div>
         )}
         
         {/* Desktop Header */}
         <header className="hidden md:flex items-center justify-between h-16 px-6 lg:px-8 border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-30">
-          <h1 className="text-xl font-semibold text-foreground">{title}</h1>
+          <div className="flex items-center gap-2">
+            {headerLeft}
+            <h1 className="text-xl font-semibold text-foreground">{title}</h1>
+          </div>
           <div className="flex items-center gap-4">
             <div
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium ${
