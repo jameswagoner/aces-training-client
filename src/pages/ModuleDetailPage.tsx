@@ -71,9 +71,9 @@ export default function ModuleDetailPage() {
   return (
     <AppLayout title={module.title} headerLeft={headerLeft}>
 
-      <main className="px-4 py-6 md:px-6 lg:px-8 max-w-5xl mx-auto space-y-6">
+      <main className="px-3 py-4 md:px-6 lg:px-8 max-w-5xl mx-auto space-y-4 lg:space-y-6 overflow-hidden">
         {/* Two Column Layout on Desktop */}
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 lg:gap-8">
           {/* Video Player - Larger on Desktop */}
           <motion.div
             initial={{ opacity: 0, scale: 0.98 }}
