@@ -39,28 +39,53 @@ export default function TrainingPage() {
     <AppLayout title="Training">
       <div className="py-4 max-w-7xl mx-auto w-full space-y-4 lg:space-y-6">
         {/* Search and Filters */}
-        <div className="flex flex-col sm:flex-row gap-4 px-4 md:px-6 lg:px-8">
-          {/* Search */}
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="relative flex-1 sm:max-w-md"
-          >
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-            <Input
-              placeholder="Search training modules..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-10 w-full"
-            />
-          </motion.div>
+        <div className="flex flex-col gap-4 px-4 md:px-6 lg:px-8">
+          {/* Search Row - Full width on mobile/tablet, with filters inline on desktop */}
+          <div className="flex flex-col lg:flex-row gap-4">
+            {/* Search */}
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="relative w-full lg:max-w-md"
+            >
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+              <Input
+                placeholder="Search training modules..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-10 w-full"
+              />
+            </motion.div>
+
+            {/* Desktop Filter Buttons - Inline with search on lg+ */}
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="hidden lg:flex gap-2 items-center"
+            >
+              {filters.map((filter) => (
+                <Button
+                  key={filter}
+                  variant={activeFilter === filter ? 'default' : 'secondary'}
+                  onClick={() => setActiveFilter(filter)}
+                  className={cn(
+                    'whitespace-nowrap h-12',
+                    activeFilter === filter && 'shadow-glow'
+                  )}
+                >
+                  {filter}
+                </Button>
+              ))}
+            </motion.div>
+          </div>
 
           {/* Mobile Filter Dropdown */}
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="sm:hidden"
+            className="md:hidden"
           >
             <Select value={activeFilter} onValueChange={setActiveFilter}>
               <SelectTrigger className="w-full h-12 bg-card border-border">
@@ -81,21 +106,20 @@ export default function TrainingPage() {
             </Select>
           </motion.div>
 
-          {/* Desktop Filter Buttons */}
+          {/* Tablet Filter Buttons - Row below search */}
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="hidden sm:flex gap-2 flex-wrap"
+            className="hidden md:flex lg:hidden gap-2 flex-wrap"
           >
             {filters.map((filter) => (
               <Button
                 key={filter}
                 variant={activeFilter === filter ? 'default' : 'secondary'}
-                size="sm"
                 onClick={() => setActiveFilter(filter)}
                 className={cn(
-                  'whitespace-nowrap',
+                  'whitespace-nowrap h-10',
                   activeFilter === filter && 'shadow-glow'
                 )}
               >
