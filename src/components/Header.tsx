@@ -14,10 +14,10 @@ export function Header({ title = 'ACES', showNotifications = true, isOffline = f
   return (
     <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border safe-top">
       <div className="flex items-center justify-between h-14 px-4 max-w-lg mx-auto">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
           {headerLeft}
           {!headerLeft && (
-            <div className="w-8 h-8 rounded-lg bg-gradient-primary flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-gradient-primary flex items-center justify-center flex-shrink-0">
               <span className="text-primary-foreground font-bold text-sm">A</span>
             </div>
           )}
