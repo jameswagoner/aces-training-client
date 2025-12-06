@@ -8,15 +8,56 @@ This document outlines the required API endpoints for the ACES Training Platform
 
 ## Authentication
 
-### POST `/api/auth/login`
+Authentication uses phone-based OTP (One-Time Password) via SMS. Users receive a login link/code on their phone number.
 
-Authenticate a user and receive an access token.
+### POST `/api/auth/otp/send`
+
+Send a one-time password to the user's phone number.
 
 **Request Body:**
 ```json
 {
-  "email": "string",
-  "password": "string"
+  "phone": "string (E.164 format, e.g., +15551234567)"
+}
+```
+
+**Response (200):**
+```json
+{
+  "success": true,
+  "message": "OTP sent successfully",
+  "expiresIn": 300
+}
+```
+
+**Error Response (400):**
+```json
+{
+  "error": "INVALID_PHONE",
+  "message": "Invalid phone number format"
+}
+```
+
+**Error Response (429):**
+```json
+{
+  "error": "RATE_LIMITED",
+  "message": "Too many requests. Please try again later.",
+  "retryAfter": 60
+}
+```
+
+---
+
+### POST `/api/auth/otp/verify`
+
+Verify the OTP and authenticate the user.
+
+**Request Body:**
+```json
+{
+  "phone": "string (E.164 format)",
+  "otp": "string (6-digit code)"
 }
 ```
 
@@ -29,7 +70,8 @@ Authenticate a user and receive an access token.
   "user": {
     "id": "string",
     "name": "string",
-    "email": "string",
+    "email": "string | null",
+    "phone": "string",
     "role": "string",
     "company": "string"
   }
@@ -39,8 +81,16 @@ Authenticate a user and receive an access token.
 **Error Response (401):**
 ```json
 {
-  "error": "INVALID_CREDENTIALS",
-  "message": "Invalid email or password"
+  "error": "INVALID_OTP",
+  "message": "Invalid or expired OTP"
+}
+```
+
+**Error Response (410):**
+```json
+{
+  "error": "OTP_EXPIRED",
+  "message": "OTP has expired. Please request a new one."
 }
 ```
 
