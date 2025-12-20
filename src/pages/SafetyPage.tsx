@@ -81,9 +81,9 @@ export default function SafetyPage() {
                   </div>
                 </div>
                 <Button
-                  variant="default"
+                  size="sm"
                   onClick={() => setShowIncidentForm(true)}
-                  className="gap-2"
+                  className="gap-1.5"
                 >
                   <ClipboardList className="w-4 h-4" />
                   Report Incident
