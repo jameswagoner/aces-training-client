@@ -40,7 +40,8 @@ export function ModuleCard({ module, onClick }: ModuleCardProps) {
       )}
     >
       <CardContent className="p-4 h-full flex flex-col">
-        <div className="flex items-start gap-4 flex-1">
+        {/* Top section: Icon + Title/Category */}
+        <div className="flex items-start gap-4 mb-3">
           {/* Status Icon */}
           <div
             className={cn(
@@ -62,8 +63,8 @@ export function ModuleCard({ module, onClick }: ModuleCardProps) {
             />
           </div>
 
-          {/* Content */}
-          <div className="flex-1 min-w-0 flex flex-col">
+          {/* Title & Category */}
+          <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-2 mb-1">
               <h3 className="font-semibold text-foreground leading-tight line-clamp-2">
                 {module.title}
@@ -72,44 +73,43 @@ export function ModuleCard({ module, onClick }: ModuleCardProps) {
                 <Download className="w-4 h-4 text-success flex-shrink-0" />
               )}
             </div>
-
-            <p className="text-sm text-muted-foreground mb-3 line-clamp-1">
+            <p className="text-sm text-muted-foreground line-clamp-1">
               {module.category}
             </p>
-
-            {/* Progress bar for in-progress modules */}
-            {module.status === 'in_progress' && (
-              <div className="mb-3">
-                <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-                  <span>Progress</span>
-                  <span>{module.progress}%</span>
-                </div>
-                <Progress value={module.progress} size="sm" status="warning" />
-              </div>
-            )}
-
-            {/* Footer - pushed to bottom, full width on tablet grid */}
-            <div className="flex flex-wrap items-center justify-between gap-2 mt-auto">
-              <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                <span className="flex items-center gap-1">
-                  {module.contentType === 'pdf' ? (
-                    <FileText className="w-4 h-4" />
-                  ) : (
-                    <Clock className="w-4 h-4" />
-                  )}
-                  {module.duration}
-                </span>
-                {module.dueDate && module.status !== 'complete' && (
-                  <span className={cn(module.status === 'overdue' && 'text-danger')}>
-                    Due {new Date(module.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                  </span>
-                )}
-              </div>
-              <Badge variant={status.badge as any} size="sm">
-                {status.label}
-              </Badge>
-            </div>
           </div>
+        </div>
+
+        {/* Progress bar for in-progress modules */}
+        {module.status === 'in_progress' && (
+          <div className="mb-3">
+            <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
+              <span>Progress</span>
+              <span>{module.progress}%</span>
+            </div>
+            <Progress value={module.progress} size="sm" status="warning" />
+          </div>
+        )}
+
+        {/* Footer - full width, pushed to bottom */}
+        <div className="flex flex-wrap items-center justify-between gap-2 mt-auto">
+          <div className="flex items-center gap-3 text-sm text-muted-foreground">
+            <span className="flex items-center gap-1">
+              {module.contentType === 'pdf' ? (
+                <FileText className="w-4 h-4" />
+              ) : (
+                <Clock className="w-4 h-4" />
+              )}
+              {module.duration}
+            </span>
+            {module.dueDate && module.status !== 'complete' && (
+              <span className={cn(module.status === 'overdue' && 'text-danger')}>
+                Due {new Date(module.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+              </span>
+            )}
+          </div>
+          <Badge variant={status.badge as any} size="sm">
+            {status.label}
+          </Badge>
         </div>
       </CardContent>
       </Card>
