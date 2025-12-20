@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Send, Shield, CheckCircle2, Loader2 } from "lucide-react";
+import { Send, CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -33,20 +33,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-hero flex flex-col">
-      {/* Header */}
-      <header className="safe-top px-4 pt-4 pb-4">
-        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-primary flex items-center justify-center shadow-glow">
-            <span className="text-primary-foreground font-bold text-xl">A</span>
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">ACES</h1>
-            <p className="text-sm text-muted-foreground">Training Platform</p>
-          </div>
-        </motion.div>
-      </header>
-
+    <div className="min-h-screen bg-gradient-hero flex flex-col safe-top">
       {/* Main Content */}
       <main className="flex-1 flex flex-col justify-center px-6 pb-safe-bottom">
         <motion.div
@@ -58,10 +45,11 @@ export default function LoginPage() {
           {step === "phone" ? (
             <>
               <div className="text-center mb-8">
-                <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 mb-4">
-                  <Shield className="w-10 h-10 text-primary" />
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-primary shadow-glow mb-4">
+                  <span className="text-primary-foreground font-bold text-2xl">A</span>
                 </div>
-                <h2 className="text-2xl font-bold text-foreground mb-2">Welcome Back</h2>
+                <h2 className="text-2xl font-bold text-foreground mb-1">ACES</h2>
+                <p className="text-sm text-muted-foreground mb-4">Training Platform</p>
                 <p className="text-muted-foreground">Enter your phone number to receive a secure login link</p>
               </div>
 
