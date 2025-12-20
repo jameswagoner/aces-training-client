@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ChevronRight, TrendingUp, Award, Clock } from 'lucide-react';
+import { ChevronRight, TrendingUp, Award, Clock, Trophy, Users } from 'lucide-react';
 import { AppLayout } from '@/components/AppLayout';
 import { ModuleCard } from '@/components/ModuleCard';
 import { ProgressRing } from '@/components/ProgressRing';
@@ -23,6 +23,13 @@ export default function DashboardPage() {
 
   const nextModule = activeModules.find((m) => m.status === 'in_progress') || activeModules[0];
 
+  // Mock ranking data
+  const userVideosWatched = 20;
+  const teamRanking = {
+    position: 1,
+    totalTeammates: 8,
+  };
+
   return (
     <AppLayout title="Dashboard" isOffline={isOffline}>
       <div className="px-4 py-6 md:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-6 lg:space-y-8">
@@ -41,13 +48,12 @@ export default function DashboardPage() {
         </motion.div>
 
         {/* Stats Grid - Responsive */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
           {/* Progress Overview Card */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="md:col-span-2 lg:col-span-1"
           >
             <Card variant="gradient" className="h-full">
               <CardContent className="p-5 lg:p-6">
@@ -73,33 +79,50 @@ export default function DashboardPage() {
             </Card>
           </motion.div>
 
-          {/* Quick Stats - Desktop */}
+          {/* Team Ranking Card */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15 }}
-            className="hidden lg:block"
           >
             <Card variant="glass" className="h-full">
-              <CardContent className="p-6 flex flex-col justify-center h-full">
-                <Award className="w-8 h-8 text-primary mb-3" />
-                <p className="text-3xl font-bold text-foreground">{mockCertificates.length}</p>
-                <p className="text-sm text-muted-foreground">Certificates Earned</p>
-              </CardContent>
-            </Card>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="hidden lg:block"
-          >
-            <Card variant="glass" className="h-full">
-              <CardContent className="p-6 flex flex-col justify-center h-full">
-                <Clock className="w-8 h-8 text-primary mb-3" />
-                <p className="text-3xl font-bold text-foreground">{activeModules.length}</p>
-                <p className="text-sm text-muted-foreground">Modules Remaining</p>
+              <CardContent className="p-5 lg:p-6">
+                <div className="flex items-center gap-4">
+                  <div className={`w-14 h-14 rounded-full flex items-center justify-center ${
+                    teamRanking.position === 1 
+                      ? 'bg-gradient-to-br from-yellow-400 to-amber-500' 
+                      : teamRanking.position === teamRanking.totalTeammates 
+                        ? 'bg-muted' 
+                        : 'bg-primary/20'
+                  }`}>
+                    <Trophy className={`w-7 h-7 ${
+                      teamRanking.position === 1 
+                        ? 'text-white' 
+                        : teamRanking.position === teamRanking.totalTeammates 
+                          ? 'text-muted-foreground' 
+                          : 'text-primary'
+                    }`} />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-2xl font-bold text-foreground">
+                        #{teamRanking.position}
+                      </span>
+                      <span className="text-sm text-muted-foreground">
+                        of {teamRanking.totalTeammates}
+                      </span>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      You completed <span className="font-semibold text-foreground">{userVideosWatched} modules</span> this month
+                      {teamRanking.position === 1 && (
+                        <span className="text-success"> — you're in first place! 🎉</span>
+                      )}
+                      {teamRanking.position === teamRanking.totalTeammates && (
+                        <span className="text-warning"> — time to catch up!</span>
+                      )}
+                    </p>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </motion.div>
