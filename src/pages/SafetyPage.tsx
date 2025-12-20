@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Search, AlertTriangle, Phone, FileText, ChevronRight } from 'lucide-react';
+import { Search, AlertTriangle, Phone, FileText, ChevronRight, ClipboardList } from 'lucide-react';
 import { AppLayout } from '@/components/AppLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { safetyReferences } from '@/data/mockData';
 import { toast } from 'sonner';
+import { IncidentReportForm } from '@/components/IncidentReportForm';
 
 const emergencyContacts = [
   { name: 'Site Emergency', number: '911', icon: Phone },
@@ -15,7 +16,7 @@ const emergencyContacts = [
 
 export default function SafetyPage() {
   const [search, setSearch] = useState('');
-
+  const [showIncidentForm, setShowIncidentForm] = useState(false);
   const filteredReferences = safetyReferences.filter((ref) =>
     ref.title.toLowerCase().includes(search.toLowerCase()) ||
     ref.category.toLowerCase().includes(search.toLowerCase())
@@ -62,6 +63,22 @@ export default function SafetyPage() {
               </div>
             </CardContent>
           </Card>
+        </motion.div>
+
+        {/* Report Incident Button */}
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05 }}
+        >
+          <Button
+            size="lg"
+            onClick={() => setShowIncidentForm(true)}
+            className="gap-2"
+          >
+            <ClipboardList className="w-5 h-5" />
+            Report an Incident
+          </Button>
         </motion.div>
 
         {/* Search */}
@@ -151,6 +168,12 @@ export default function SafetyPage() {
             </div>
           </motion.section>
         </div>
+
+        {/* Incident Report Form */}
+        <IncidentReportForm
+          open={showIncidentForm}
+          onOpenChange={setShowIncidentForm}
+        />
       </div>
     </AppLayout>
   );
