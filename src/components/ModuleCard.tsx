@@ -21,6 +21,11 @@ const statusConfig = {
 export function ModuleCard({ module, onClick }: ModuleCardProps) {
   const status = statusConfig[module.status];
   const StatusIcon = status.icon;
+  
+  // Use FileText icon for PDFs, otherwise use status icon
+  const DisplayIcon = module.contentType === 'pdf' && module.status !== 'complete' 
+    ? FileText 
+    : StatusIcon;
 
   return (
     <Card
@@ -46,7 +51,7 @@ export function ModuleCard({ module, onClick }: ModuleCardProps) {
               module.status === 'pending' && 'bg-muted'
             )}
           >
-            <StatusIcon
+            <DisplayIcon
               className={cn(
                 'w-6 h-6',
                 module.status === 'complete' && 'text-success',
