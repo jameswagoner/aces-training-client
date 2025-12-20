@@ -79,16 +79,18 @@ export function ModuleCard({ module, onClick }: ModuleCardProps) {
           </div>
         </div>
 
-        {/* Progress bar for in-progress modules */}
-        {module.status === 'in_progress' && (
-          <div className="mb-3">
-            <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-              <span>Progress</span>
-              <span>{module.progress}%</span>
-            </div>
-            <Progress value={module.progress} size="sm" status="warning" />
-          </div>
-        )}
+        {/* Progress bar section - fixed height for consistency */}
+        <div className="h-10 mb-3">
+          {module.status === 'in_progress' && (
+            <>
+              <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
+                <span>Progress</span>
+                <span>{module.progress}%</span>
+              </div>
+              <Progress value={module.progress} size="sm" status="warning" />
+            </>
+          )}
+        </div>
 
         {/* Footer - full width, pushed to bottom */}
         <div className="flex flex-wrap items-center justify-between gap-2 mt-auto">
