@@ -1,21 +1,21 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Send, Shield, CheckCircle2, Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { toast } from 'sonner';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { Send, Shield, CheckCircle2, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const [step, setStep] = useState<'phone' | 'sent'>('phone');
-  const [phone, setPhone] = useState('');
+  const [step, setStep] = useState<"phone" | "sent">("phone");
+  const [phone, setPhone] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSendLink = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!phone.trim()) {
-      toast.error('Please enter your phone number');
+      toast.error("Please enter your phone number");
       return;
     }
 
@@ -23,24 +23,20 @@ export default function LoginPage() {
     // Simulate sending magic link
     await new Promise((resolve) => setTimeout(resolve, 1500));
     setIsLoading(false);
-    setStep('sent');
-    toast.success('Login link sent!');
+    setStep("sent");
+    toast.success("Login link sent!");
 
     // Auto-login after 2 seconds for demo
     setTimeout(() => {
-      navigate('/dashboard');
+      navigate("/dashboard");
     }, 2000);
   };
 
   return (
     <div className="min-h-screen bg-gradient-hero flex flex-col">
       {/* Header */}
-      <header className="safe-top px-4 pt-20 pb-4">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex items-center gap-3"
-        >
+      <header className="safe-top px-6 pt-8 pb-4 mt-24">
+        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-2xl bg-gradient-primary flex items-center justify-center shadow-glow">
             <span className="text-primary-foreground font-bold text-xl">A</span>
           </div>
@@ -59,18 +55,14 @@ export default function LoginPage() {
           transition={{ delay: 0.1 }}
           className="max-w-sm mx-auto w-full"
         >
-          {step === 'phone' ? (
+          {step === "phone" ? (
             <>
               <div className="text-center mb-8">
                 <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/10 mb-4">
                   <Shield className="w-10 h-10 text-primary" />
                 </div>
-                <h2 className="text-2xl font-bold text-foreground mb-2">
-                  Welcome Back
-                </h2>
-                <p className="text-muted-foreground">
-                  Enter your phone number to receive a secure login link
-                </p>
+                <h2 className="text-2xl font-bold text-foreground mb-2">Welcome Back</h2>
+                <p className="text-muted-foreground">Enter your phone number to receive a secure login link</p>
               </div>
 
               <form onSubmit={handleSendLink} className="space-y-4">
@@ -88,13 +80,7 @@ export default function LoginPage() {
                   />
                 </div>
 
-                <Button
-                  type="submit"
-                  variant="hero"
-                  size="lg"
-                  className="w-full"
-                  disabled={isLoading}
-                >
+                <Button type="submit" variant="hero" size="lg" className="w-full" disabled={isLoading}>
                   {isLoading ? (
                     <>
                       <Loader2 className="w-5 h-5 animate-spin" />
@@ -122,15 +108,11 @@ export default function LoginPage() {
               <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-success/10 mb-4">
                 <CheckCircle2 className="w-10 h-10 text-success" />
               </div>
-              <h2 className="text-2xl font-bold text-foreground mb-2">
-                Check Your Phone
-              </h2>
+              <h2 className="text-2xl font-bold text-foreground mb-2">Check Your Phone</h2>
               <p className="text-muted-foreground mb-4">
                 We sent a login link to <span className="text-foreground font-medium">{phone}</span>
               </p>
-              <p className="text-sm text-muted-foreground">
-                Tap the link to sign in instantly.
-              </p>
+              <p className="text-sm text-muted-foreground">Tap the link to sign in instantly.</p>
 
               <div className="mt-8 flex items-center justify-center gap-2 text-sm text-muted-foreground">
                 <Loader2 className="w-4 h-4 animate-spin" />
