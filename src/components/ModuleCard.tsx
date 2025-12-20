@@ -1,4 +1,4 @@
-import { Clock, Download, CheckCircle2, AlertCircle, PlayCircle } from 'lucide-react';
+import { Clock, Download, CheckCircle2, AlertCircle, PlayCircle, FileText } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -87,7 +87,11 @@ export function ModuleCard({ module, onClick }: ModuleCardProps) {
             <div className="flex items-center justify-between mt-auto">
               <div className="flex items-center gap-3 text-sm text-muted-foreground">
                 <span className="flex items-center gap-1">
-                  <Clock className="w-4 h-4" />
+                  {module.contentType === 'pdf' ? (
+                    <FileText className="w-4 h-4" />
+                  ) : (
+                    <Clock className="w-4 h-4" />
+                  )}
                   {module.duration}
                 </span>
                 {module.dueDate && module.status !== 'complete' && (
