@@ -85,7 +85,7 @@ export default function DashboardPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15 }}
           >
-            <Card variant="glass" className="h-full">
+            <Card variant="gradient" className="h-full">
               <CardContent className="p-5 lg:p-6">
                 <div className="flex items-center gap-4">
                   <div className={`w-14 h-14 rounded-full flex items-center justify-center ${
