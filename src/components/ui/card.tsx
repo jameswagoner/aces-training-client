@@ -11,8 +11,8 @@ const cardVariants = cva(
         elevated: "shadow-md hover:shadow-lg",
         interactive: "shadow-sm hover:shadow-md hover:bg-card/80 cursor-pointer active:scale-[0.99]",
         gradient: "bg-gradient-to-b from-card to-secondary/30 border-0 shadow-md",
-        glass: "bg-card/80 backdrop-blur-sm border-border/50",
-        status: "border-l-4",
+        glass: "bg-card/80 backdrop-blur-sm border-border/50 shadow-sm",
+        status: "border-l-4 shadow-sm",
       },
     },
     defaultVariants: {
