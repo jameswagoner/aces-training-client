@@ -33,24 +33,23 @@ export default function SafetyPage() {
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="max-w-2xl"
         >
           <Card variant="status" className="border-l-danger bg-danger/5">
             <CardContent className="p-4 md:p-5 space-y-4">
               {/* Emergency Section */}
-              <div>
+              <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-danger/20 flex items-center justify-center flex-shrink-0">
                     <AlertTriangle className="w-5 h-5 text-danger" />
                   </div>
-                  <div className="flex-1">
+                  <div>
                     <h3 className="font-semibold text-foreground">Emergency?</h3>
                     <p className="text-sm text-muted-foreground">
                       Tap below to call for immediate help
                     </p>
                   </div>
                 </div>
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2">
                   {emergencyContacts.map((contact) => (
                     <Button
                       key={contact.number}
@@ -69,7 +68,7 @@ export default function SafetyPage() {
               <div className="border-t border-border/50" />
 
               {/* Incident Reporting Section */}
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-warning/20 flex items-center justify-center flex-shrink-0">
                     <ClipboardList className="w-5 h-5 text-warning" />
