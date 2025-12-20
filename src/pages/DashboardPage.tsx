@@ -48,7 +48,7 @@ export default function DashboardPage() {
         </motion.div>
 
         {/* Stats Grid - Responsive */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
           {/* Progress Overview Card */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}

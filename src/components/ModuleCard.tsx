@@ -88,8 +88,8 @@ export function ModuleCard({ module, onClick }: ModuleCardProps) {
               </div>
             )}
 
-            {/* Footer - pushed to bottom */}
-            <div className="flex items-center justify-between mt-auto">
+            {/* Footer - pushed to bottom, full width on tablet grid */}
+            <div className="flex flex-wrap items-center justify-between gap-2 mt-auto">
               <div className="flex items-center gap-3 text-sm text-muted-foreground">
                 <span className="flex items-center gap-1">
                   {module.contentType === 'pdf' ? (
