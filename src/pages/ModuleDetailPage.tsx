@@ -9,6 +9,8 @@ import {
   Pause,
   CheckCircle2,
   HelpCircle,
+  FileText,
+  BookOpen,
 } from 'lucide-react';
 import { AppLayout } from '@/components/AppLayout';
 import { Button } from '@/components/ui/button';
@@ -38,19 +40,33 @@ export default function ModuleDetailPage() {
   }
 
   const handleStartTraining = () => {
-    setIsPlaying(true);
-    toast.success('Training started!');
-    // Simulate video progress
-    const interval = setInterval(() => {
-      setVideoProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setIsPlaying(false);
-          return 100;
-        }
-        return prev + 5;
-      });
-    }, 500);
+    if (module.contentType === 'pdf') {
+      toast.success('Opening PDF document...');
+      // Simulate reading progress
+      const interval = setInterval(() => {
+        setVideoProgress((prev) => {
+          if (prev >= 100) {
+            clearInterval(interval);
+            return 100;
+          }
+          return prev + 10;
+        });
+      }, 800);
+    } else {
+      setIsPlaying(true);
+      toast.success('Training started!');
+      // Simulate video progress
+      const interval = setInterval(() => {
+        setVideoProgress((prev) => {
+          if (prev >= 100) {
+            clearInterval(interval);
+            setIsPlaying(false);
+            return 100;
+          }
+          return prev + 5;
+        });
+      }, 500);
+    }
   };
 
   const handleDownload = () => {
@@ -83,26 +99,53 @@ export default function ModuleDetailPage() {
           >
             <Card variant="elevated" className="overflow-hidden">
               <div className="aspect-video bg-secondary relative flex items-center justify-center">
-                {/* Video Background */}
+                {/* Background */}
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20" />
                 
-                {/* Play Button */}
-                <motion.button
-                  whileTap={{ scale: 0.95 }}
-                  onClick={isPlaying ? () => setIsPlaying(false) : handleStartTraining}
-                  className={cn(
-                    'relative z-10 w-20 h-20 rounded-full flex items-center justify-center transition-all',
-                    isPlaying
-                      ? 'bg-foreground/20 backdrop-blur-sm'
-                      : 'bg-gradient-to-br from-primary to-accent shadow-glow'
-                  )}
-                >
-                  {isPlaying ? (
-                    <Pause className="w-8 h-8 text-foreground" />
-                  ) : (
-                    <Play className="w-8 h-8 text-primary-foreground ml-1" />
-                  )}
-                </motion.button>
+                {/* Play/Read Button */}
+                {module.contentType === 'pdf' ? (
+                  <motion.button
+                    whileTap={{ scale: 0.95 }}
+                    onClick={handleStartTraining}
+                    className="relative z-10 w-20 h-20 rounded-full flex items-center justify-center bg-gradient-to-br from-primary to-accent shadow-glow"
+                  >
+                    <BookOpen className="w-8 h-8 text-primary-foreground" />
+                  </motion.button>
+                ) : (
+                  <motion.button
+                    whileTap={{ scale: 0.95 }}
+                    onClick={isPlaying ? () => setIsPlaying(false) : handleStartTraining}
+                    className={cn(
+                      'relative z-10 w-20 h-20 rounded-full flex items-center justify-center transition-all',
+                      isPlaying
+                        ? 'bg-foreground/20 backdrop-blur-sm'
+                        : 'bg-gradient-to-br from-primary to-accent shadow-glow'
+                    )}
+                  >
+                    {isPlaying ? (
+                      <Pause className="w-8 h-8 text-foreground" />
+                    ) : (
+                      <Play className="w-8 h-8 text-primary-foreground ml-1" />
+                    )}
+                  </motion.button>
+                )}
+
+                {/* Content Type Badge */}
+                <div className="absolute top-4 left-4">
+                  <Badge variant="secondary" className="bg-background/80 backdrop-blur-sm">
+                    {module.contentType === 'pdf' ? (
+                      <>
+                        <FileText className="w-3 h-3 mr-1" />
+                        PDF Document
+                      </>
+                    ) : (
+                      <>
+                        <Play className="w-3 h-3 mr-1" />
+                        Video
+                      </>
+                    )}
+                  </Badge>
+                </div>
 
                 {/* Duration Badge */}
                 <div className="absolute bottom-4 right-4">
@@ -113,7 +156,7 @@ export default function ModuleDetailPage() {
                 </div>
               </div>
 
-              {/* Video Progress */}
+              {/* Progress */}
               {videoProgress > 0 && (
                 <div className="px-4 py-2 bg-secondary/50">
                   <Progress value={videoProgress} size="sm" status="gradient" />
@@ -188,8 +231,17 @@ export default function ModuleDetailPage() {
                 className="w-full"
                 onClick={handleStartTraining}
               >
-                <Play className="w-5 h-5" />
-                {module.progress > 0 ? 'Continue Training' : 'Start Training'}
+                {module.contentType === 'pdf' ? (
+                  <>
+                    <BookOpen className="w-5 h-5" />
+                    {module.progress > 0 ? 'Continue Reading' : 'Start Reading'}
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-5 h-5" />
+                    {module.progress > 0 ? 'Continue Training' : 'Start Training'}
+                  </>
+                )}
               </Button>
 
               {!module.isDownloaded && (
