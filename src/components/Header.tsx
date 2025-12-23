@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { Bell, Wifi, WifiOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import logoIconColor from '@/assets/logo_icon_color.png';
 
 interface HeaderProps {
   title?: string;
@@ -17,9 +18,7 @@ export function Header({ title = 'ACES', showNotifications = true, isOffline = f
         <div className="flex items-center gap-2 min-w-0 flex-1">
           {headerLeft}
           {!headerLeft && (
-            <div className="w-8 h-8 rounded-lg bg-gradient-primary flex items-center justify-center flex-shrink-0">
-              <span className="text-primary-foreground font-bold text-sm">A</span>
-            </div>
+            <img src={logoIconColor} alt="ACES Logo" className="w-8 h-8 flex-shrink-0" />
           )}
           <span className="font-bold text-lg text-foreground">
             {title.length > 16 ? `${title.slice(0, 16)}...` : title}
