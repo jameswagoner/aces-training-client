@@ -5,6 +5,7 @@ import { Send, Shield, CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import logoIconColor from "@/assets/logo_icon_color.png";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -37,12 +38,10 @@ export default function LoginPage() {
       {/* Header */}
       <header className="safe-top px-4 pt-4 pb-4">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-primary flex items-center justify-center shadow-glow">
-            <span className="text-primary-foreground font-bold text-xl">A</span>
-          </div>
+          <img src={logoIconColor} alt="ACES Logo" className="w-12 h-12" />
           <div>
             <h1 className="text-2xl font-bold text-foreground">ACES</h1>
-            <p className="text-sm text-muted-foreground">Training Platform</p>
+            <p className="text-sm text-muted-foreground">Training Group</p>
           </div>
         </motion.div>
       </header>
