@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
-import logoIconColor from '@/assets/logo_icon_color.png';
+import logoFullColor from '@/assets/logo_full_color.png';
 
 const navItems = [
   { to: '/dashboard', icon: Home, label: 'Home' },
@@ -24,12 +24,8 @@ export function DesktopSidebar() {
   return (
     <aside className="hidden md:flex flex-col w-64 lg:w-72 bg-card border-r border-border h-screen sticky top-0">
       {/* Logo */}
-      <div className="flex items-center gap-3 p-6 border-b border-border">
-        <img src={logoIconColor} alt="ACES Logo" className="w-10 h-10" />
-        <div>
-          <h1 className="text-xl font-bold text-foreground">ACES</h1>
-          <p className="text-xs text-muted-foreground">Training Group</p>
-        </div>
+      <div className="flex items-center justify-center p-6 border-b border-border">
+        <img src={logoFullColor} alt="ACES Training Group" className="h-12" />
       </div>
 
       {/* Navigation */}
