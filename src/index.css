@@ -224,30 +224,15 @@
   height: 3em;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   padding: 0 0.75em;
 }
 
 /* All controls should be vertically centered */
-.video-js .vjs-control {
+.video-js .vjs-control-bar > * {
   display: flex !important;
   align-items: center !important;
-  justify-content: center;
   height: 3em;
-  width: auto;
-  padding: 0 0.5em;
-}
-
-/* Ensure fullscreen button is visible */
-.video-js .vjs-fullscreen-control {
-  display: flex !important;
-}
-
-/* Spacer pushes right controls to the end */
-.video-js .vjs-custom-control-spacer {
-  flex: 1 1 auto !important;
-  display: block !important;
-  visibility: visible !important;
-  min-width: 1em;
 }
 
 /* Hide the progress bar - using custom one below player */
@@ -262,22 +247,76 @@
 .video-js .vjs-audio-button,
 .video-js .vjs-chapters-button,
 .video-js .vjs-descriptions-button,
-.video-js .vjs-picture-in-picture-control,
-.video-js .vjs-skip-backward,
-.video-js .vjs-skip-forward,
-.video-js .vjs-skip-back,
-.video-js .vjs-skip-ahead,
+.video-js .vjs-picture-in-picture-control {
+  display: none !important;
+}
+
+/* Create left group: play + time */
+.video-js .vjs-play-control {
+  order: 1;
+}
+
+.video-js .vjs-current-time {
+  order: 2;
+}
+
+.video-js .vjs-time-divider {
+  order: 3;
+}
+
+.video-js .vjs-duration {
+  order: 4;
+}
+
+.video-js .vjs-remaining-time {
+  order: 5;
+  display: flex !important;
+}
+
+/* Push everything after this to the right */
+.video-js .vjs-custom-control-spacer {
+  order: 6;
+  flex: 1 1 auto !important;
+  display: block !important;
+  visibility: visible !important;
+  width: auto !important;
+}
+
+/* Right group: volume, speed, fullscreen */
+.video-js .vjs-volume-panel {
+  order: 7;
+}
+
+.video-js .vjs-playback-rate {
+  order: 8;
+}
+
+.video-js .vjs-fullscreen-control {
+  order: 9;
+}
+
+/* Hide remaining time since we use custom progress */
 .video-js .vjs-remaining-time {
   display: none !important;
 }
 
-/* Time controls styling */
+/* Better touch targets for controls */
+.video-js .vjs-control {
+  width: 3em;
+}
+
 .video-js .vjs-time-control {
   min-width: auto;
-  padding: 0 0.15em;
+  padding: 0 0.25em;
   display: flex !important;
   align-items: center !important;
+  height: 3em;
   line-height: 1;
+}
+
+.video-js .vjs-current-time,
+.video-js .vjs-duration,
+.video-js .vjs-time-divider {
   font-size: 0.9em;
 }
 

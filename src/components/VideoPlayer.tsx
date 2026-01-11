@@ -34,7 +34,7 @@ export function VideoPlayer({
     videoElement.classList.add('vjs-big-play-centered', 'vjs-fluid');
     videoRef.current.appendChild(videoElement);
 
-    // Initialize player with explicit control bar children
+    // Initialize player
     const player = videojs(videoElement, {
       controls: true,
       responsive: true,
@@ -42,18 +42,6 @@ export function VideoPlayer({
       playbackRates: [0.5, 1, 1.25, 1.5, 2],
       sources: src ? [{ src, type: 'video/mp4' }] : [],
       poster,
-      controlBar: {
-        children: [
-          'playToggle',
-          'currentTimeDisplay',
-          'timeDivider',
-          'durationDisplay',
-          'customControlSpacer',
-          'volumePanel',
-          'playbackRateMenuButton',
-          'fullscreenToggle',
-        ],
-      },
     });
 
     playerRef.current = player;
