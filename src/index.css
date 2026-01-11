@@ -221,18 +221,6 @@
 
 .video-js .vjs-control-bar {
   background: linear-gradient(0deg, hsl(0 0% 0% / 0.8) 0%, hsl(0 0% 0% / 0.4) 70%, transparent 100%);
-  height: 3em;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 0.75em;
-}
-
-/* All controls should be vertically centered */
-.video-js .vjs-control-bar > * {
-  display: flex !important;
-  align-items: center !important;
-  height: 3em;
 }
 
 /* Hide the progress bar - using custom one below player */
@@ -308,25 +296,11 @@
   display: none !important;
 }
 
-/* Better touch targets for controls */
-.video-js .vjs-control {
-  width: 3em;
-}
-
 .video-js .vjs-time-control {
   min-width: auto;
   padding: 0 0.25em;
-  display: flex !important;
-  align-items: center !important;
-  height: 3em;
-  line-height: 1;
 }
 
-.video-js .vjs-current-time,
-.video-js .vjs-duration,
-.video-js .vjs-time-divider {
-  font-size: 0.9em;
-}
 
 .video-js .vjs-big-play-button {
   width: 5rem;
