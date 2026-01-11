@@ -247,7 +247,15 @@
 .video-js .vjs-audio-button,
 .video-js .vjs-chapters-button,
 .video-js .vjs-descriptions-button,
-.video-js .vjs-picture-in-picture-control {
+.video-js .vjs-picture-in-picture-control,
+.video-js .vjs-skip-forward-5,
+.video-js .vjs-skip-backward-5,
+.video-js .vjs-skip-forward-10,
+.video-js .vjs-skip-backward-10,
+.video-js .vjs-skip-forward-30,
+.video-js .vjs-skip-backward-30,
+.video-js [class*="vjs-skip-forward"],
+.video-js [class*="vjs-skip-backward"] {
   display: none !important;
 }
 
