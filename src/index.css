@@ -264,7 +264,11 @@
 .video-js .vjs-audio-button,
 .video-js .vjs-chapters-button,
 .video-js .vjs-descriptions-button,
-.video-js .vjs-picture-in-picture-control {
+.video-js .vjs-picture-in-picture-control,
+.video-js .vjs-skip-backward,
+.video-js .vjs-skip-forward,
+.video-js .vjs-skip-back,
+.video-js .vjs-skip-ahead {
   display: none !important;
 }
 

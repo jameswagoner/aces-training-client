@@ -42,6 +42,19 @@ export function VideoPlayer({
       playbackRates: [0.5, 1, 1.25, 1.5, 2],
       sources: src ? [{ src, type: 'video/mp4' }] : [],
       poster,
+      controlBar: {
+        // Explicitly define controls so hidden/extra buttons don't reserve space
+        children: [
+          'playToggle',
+          'currentTimeDisplay',
+          'timeDivider',
+          'durationDisplay',
+          'spacer',
+          'volumePanel',
+          'playbackRateMenuButton',
+          'fullscreenToggle',
+        ],
+      },
     });
 
     playerRef.current = player;
