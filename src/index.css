@@ -292,6 +292,15 @@
   padding: 0 0.25em;
   display: flex !important;
   align-items: center;
+  line-height: 3.5em;
+  height: 3.5em;
+}
+
+.video-js .vjs-current-time,
+.video-js .vjs-duration,
+.video-js .vjs-time-divider {
+  font-size: 1em;
+  line-height: 3.5em;
 }
 
 .video-js .vjs-big-play-button {
