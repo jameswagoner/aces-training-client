@@ -235,7 +235,8 @@
   font-size: 2rem;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  margin-top: -2.5rem;
+  margin-left: -2.5rem;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -246,7 +247,7 @@
 }
 
 .video-js:hover .vjs-big-play-button {
-  transform: translate(-50%, -50%) scale(1.05);
+  transform: scale(1.05);
 }
 
 .video-js .vjs-play-progress,
