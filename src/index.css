@@ -225,7 +225,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 0.5em;
+  padding: 0;
 }
 
 /* All controls should be vertically centered */
@@ -235,9 +235,20 @@
   height: 3em;
 }
 
-/* Reduce control button width for tighter spacing */
+/* Reduce control button width and remove extra padding */
 .video-js .vjs-control {
   width: 2.5em;
+  margin: 0;
+}
+
+/* First control flush to left edge */
+.video-js .vjs-play-control {
+  margin-left: 0.25em;
+}
+
+/* Last control flush to right edge */
+.video-js .vjs-fullscreen-control {
+  margin-right: 0.25em;
 }
 
 /* Hide the progress bar - using custom one below player */
