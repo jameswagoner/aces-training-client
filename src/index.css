@@ -224,7 +224,7 @@
   height: 3em;
   display: flex;
   align-items: center;
-  padding: 0 0.5em;
+  padding: 0 0.75em;
 }
 
 /* All controls should be vertically centered */
@@ -234,12 +234,20 @@
   justify-content: center;
   height: 3em;
   width: auto;
-  padding: 0 0.3em;
+  padding: 0 0.5em;
+}
+
+/* Ensure fullscreen button is visible */
+.video-js .vjs-fullscreen-control {
+  display: flex !important;
 }
 
 /* Spacer pushes right controls to the end */
 .video-js .vjs-custom-control-spacer {
-  flex: 1 1 auto;
+  flex: 1 1 auto !important;
+  display: block !important;
+  visibility: visible !important;
+  min-width: 1em;
 }
 
 /* Hide the progress bar - using custom one below player */
