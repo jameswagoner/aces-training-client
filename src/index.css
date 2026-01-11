@@ -221,29 +221,77 @@
 
 .video-js .vjs-control-bar {
   background: linear-gradient(0deg, hsl(0 0% 0% / 0.8) 0%, hsl(0 0% 0% / 0.4) 70%, transparent 100%);
-  height: 3em;
+  height: 3.5em;
   display: flex;
   align-items: center;
-  padding: 0 0.5em;
+  justify-content: space-between;
+  padding: 0 0.75em;
 }
 
+/* Hide the progress bar - using custom one below player */
 .video-js .vjs-progress-control {
-  position: absolute;
-  bottom: 3em;
-  left: 0;
-  right: 0;
-  width: 100%;
-  height: 0.5em;
-  background: hsl(0 0% 0% / 0.5);
+  display: none !important;
 }
 
-.video-js .vjs-progress-control .vjs-progress-holder {
-  margin: 0;
-  height: 100%;
+/* Create left group: play + time */
+.video-js .vjs-play-control {
+  order: 1;
 }
 
-.video-js .vjs-progress-control:hover {
-  height: 0.75em;
+.video-js .vjs-current-time {
+  order: 2;
+}
+
+.video-js .vjs-time-divider {
+  order: 3;
+}
+
+.video-js .vjs-duration {
+  order: 4;
+}
+
+.video-js .vjs-remaining-time {
+  order: 5;
+  display: flex !important;
+}
+
+/* Push everything after this to the right */
+.video-js .vjs-custom-control-spacer {
+  order: 6;
+  flex: 1 1 auto !important;
+  display: block !important;
+  visibility: visible !important;
+  width: auto !important;
+}
+
+/* Right group: volume, speed, fullscreen */
+.video-js .vjs-volume-panel {
+  order: 7;
+}
+
+.video-js .vjs-playback-rate {
+  order: 8;
+}
+
+.video-js .vjs-fullscreen-control {
+  order: 9;
+}
+
+/* Hide remaining time since we use custom progress */
+.video-js .vjs-remaining-time {
+  display: none !important;
+}
+
+/* Better touch targets for controls */
+.video-js .vjs-control {
+  width: 3em;
+}
+
+.video-js .vjs-time-control {
+  min-width: auto;
+  padding: 0 0.25em;
+  display: flex !important;
+  align-items: center;
 }
 
 .video-js .vjs-big-play-button {
