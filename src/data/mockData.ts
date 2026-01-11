@@ -23,6 +23,7 @@ export const mockModules: TrainingModule[] = [
     category: 'Heavy Equipment',
     isDownloaded: true,
     contentType: 'video',
+    videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
     questionsCount: 5,
   },
   {
