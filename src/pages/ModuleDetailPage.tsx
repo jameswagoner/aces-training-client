@@ -6,7 +6,6 @@ import {
   Clock, 
   Download, 
   Play, 
-  Pause,
   CheckCircle2,
   HelpCircle,
   FileText,
@@ -17,8 +16,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { VideoPlayer } from '@/components/VideoPlayer';
 import { mockModules } from '@/data/mockData';
-import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
 export default function ModuleDetailPage() {
@@ -98,12 +97,12 @@ export default function ModuleDetailPage() {
             className="lg:col-span-3"
           >
             <Card variant="elevated" className="overflow-hidden">
-              <div className="aspect-video bg-secondary relative flex items-center justify-center">
-                {/* Background */}
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20" />
-                
-                {/* Play/Read Button */}
-                {module.contentType === 'pdf' ? (
+              {module.contentType === 'pdf' ? (
+                <div className="aspect-video bg-secondary relative flex items-center justify-center">
+                  {/* Background */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20" />
+                  
+                  {/* PDF Open Button */}
                   <motion.button
                     whileTap={{ scale: 0.95 }}
                     onClick={handleStartTraining}
@@ -111,50 +110,35 @@ export default function ModuleDetailPage() {
                   >
                     <BookOpen className="w-8 h-8 text-primary-foreground" />
                   </motion.button>
-                ) : (
-                  <motion.button
-                    whileTap={{ scale: 0.95 }}
-                    onClick={isPlaying ? () => setIsPlaying(false) : handleStartTraining}
-                    className={cn(
-                      'relative z-10 w-20 h-20 rounded-full flex items-center justify-center transition-all',
-                      isPlaying
-                        ? 'bg-foreground/20 backdrop-blur-sm'
-                        : 'bg-gradient-to-br from-primary to-accent shadow-glow'
-                    )}
-                  >
-                    {isPlaying ? (
-                      <Pause className="w-8 h-8 text-foreground" />
-                    ) : (
-                      <Play className="w-8 h-8 text-primary-foreground ml-1" />
-                    )}
-                  </motion.button>
-                )}
 
-                {/* Content Type Badge */}
-                <div className="absolute top-4 left-4">
-                  <Badge variant="secondary" className="bg-background/80 backdrop-blur-sm">
-                    {module.contentType === 'pdf' ? (
-                      <>
-                        <FileText className="w-3 h-3 mr-1" />
-                        PDF Document
-                      </>
-                    ) : (
-                      <>
-                        <Play className="w-3 h-3 mr-1" />
-                        Video
-                      </>
-                    )}
-                  </Badge>
-                </div>
+                  {/* Content Type Badge */}
+                  <div className="absolute top-4 left-4">
+                    <Badge variant="secondary" className="bg-background/80 backdrop-blur-sm">
+                      <FileText className="w-3 h-3 mr-1" />
+                      PDF Document
+                    </Badge>
+                  </div>
 
-                {/* Duration Badge */}
-                <div className="absolute bottom-4 right-4">
-                  <Badge variant="secondary" className="bg-background/80 backdrop-blur-sm">
-                    <Clock className="w-3 h-3 mr-1" />
-                    {module.duration}
-                  </Badge>
+                  {/* Duration Badge */}
+                  <div className="absolute bottom-4 right-4">
+                    <Badge variant="secondary" className="bg-background/80 backdrop-blur-sm">
+                      <Clock className="w-3 h-3 mr-1" />
+                      {module.duration}
+                    </Badge>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <VideoPlayer
+                  src={module.videoUrl}
+                  onProgress={(percent) => setVideoProgress(percent)}
+                  onPlay={() => setIsPlaying(true)}
+                  onPause={() => setIsPlaying(false)}
+                  onEnded={() => {
+                    setIsPlaying(false);
+                    toast.success('Video completed!');
+                  }}
+                />
+              )}
 
               {/* Progress */}
               {videoProgress > 0 && (
