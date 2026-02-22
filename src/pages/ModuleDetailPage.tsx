@@ -77,7 +77,7 @@ export default function ModuleDetailPage() {
     <Button
       variant="ghost"
       size="sm"
-      onClick={() => navigate(-1)}
+      onClick={() => navigate('/training')}
       className="-ml-2"
     >
       <ArrowLeft className="w-5 h-5" />
