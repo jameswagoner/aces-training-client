@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import { 
   ArrowLeft, 
   Clock, 
-  Download, 
   Play, 
   CheckCircle2,
   HelpCircle,
@@ -68,9 +67,6 @@ export default function ModuleDetailPage() {
     }
   };
 
-  const handleDownload = () => {
-    toast.success('Module downloaded for offline use');
-  };
 
   const headerLeft = (
     <Button
@@ -159,12 +155,6 @@ export default function ModuleDetailPage() {
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
                 <Badge variant="secondary">{module.category}</Badge>
-                {module.isDownloaded && (
-                  <Badge variant="success" size="sm">
-                    <Download className="w-3 h-3 mr-1" />
-                    Offline Ready
-                  </Badge>
-                )}
               </div>
               <h2 className="text-xl md:text-2xl font-bold text-foreground mb-2">
                 {module.title}
@@ -228,17 +218,6 @@ export default function ModuleDetailPage() {
                 )}
               </Button>
 
-              {!module.isDownloaded && (
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="w-full"
-                  onClick={handleDownload}
-                >
-                  <Download className="w-5 h-5" />
-                  Download for Offline
-                </Button>
-              )}
             </div>
           </motion.div>
         </div>

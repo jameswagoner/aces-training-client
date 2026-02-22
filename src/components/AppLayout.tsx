@@ -7,7 +7,6 @@ interface AppLayoutProps {
   children: ReactNode;
   title?: string;
   showHeader?: boolean;
-  isOffline?: boolean;
   headerLeft?: ReactNode;
 }
 
@@ -15,7 +14,6 @@ export function AppLayout({
   children, 
   title = 'ACES', 
   showHeader = true,
-  isOffline = false,
   headerLeft
 }: AppLayoutProps) {
   return (
@@ -26,7 +24,7 @@ export function AppLayout({
         {/* Mobile Header - hidden on desktop */}
         {showHeader && (
           <div className="md:hidden">
-            <Header title={title} isOffline={isOffline} headerLeft={headerLeft} />
+            <Header title={title} headerLeft={headerLeft} />
           </div>
         )}
         
@@ -35,18 +33,6 @@ export function AppLayout({
           <div className="flex items-center gap-2">
             {headerLeft}
             <h1 className="text-xl font-semibold text-foreground">{title}</h1>
-          </div>
-          <div className="flex items-center gap-4">
-            <div
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium ${
-                isOffline
-                  ? 'bg-warning/20 text-warning'
-                  : 'bg-success/20 text-success'
-              }`}
-            >
-              <span className={`w-2 h-2 rounded-full ${isOffline ? 'bg-warning' : 'bg-success'}`} />
-              {isOffline ? 'Offline' : 'Online'}
-            </div>
           </div>
         </header>
 
