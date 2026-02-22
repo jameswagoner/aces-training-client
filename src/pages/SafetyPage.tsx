@@ -29,32 +29,31 @@ export default function SafetyPage() {
   return (
     <AppLayout title="Safety">
       <div className="px-4 py-4 md:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-6">
-        {/* Emergency & Incident Banner */}
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <Card variant="status" className="border-l-danger bg-danger/5">
-            <CardContent className="p-4 md:p-5 space-y-4">
-              {/* Emergency Section */}
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-danger/20 flex items-center justify-center flex-shrink-0">
-                    <AlertTriangle className="w-5 h-5 text-danger" />
+        {/* Emergency & Incident Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {/* Emergency Card */}
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <Card variant="status" className="border-l-danger bg-danger/5">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-9 h-9 rounded-full bg-danger/20 flex items-center justify-center flex-shrink-0">
+                    <AlertTriangle className="w-4 h-4 text-danger" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground">Emergency?</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Tap below to call for immediate help
-                    </p>
+                    <h3 className="font-semibold text-foreground text-sm">Emergency?</h3>
+                    <p className="text-xs text-muted-foreground">Call for immediate help</p>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-2 pl-[52px] sm:pl-0">
+                <div className="flex flex-col gap-2">
                   {emergencyContacts.map((contact) => (
                     <Button
                       key={contact.number}
                       variant="danger"
                       size="sm"
+                      className="w-full justify-center"
                       onClick={() => handleEmergencyCall(contact.number)}
                     >
                       <Phone className="w-4 h-4" />
@@ -62,36 +61,39 @@ export default function SafetyPage() {
                     </Button>
                   ))}
                 </div>
-              </div>
+              </CardContent>
+            </Card>
+          </motion.div>
 
-              {/* Divider */}
-              <div className="border-t border-border/50" />
-
-              {/* Incident Reporting Section */}
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-warning/20 flex items-center justify-center flex-shrink-0">
-                    <ClipboardList className="w-5 h-5 text-warning" />
+          {/* Incident Report Card */}
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.05 }}
+          >
+            <Card variant="status" className="border-l-warning bg-warning/5 h-full">
+              <CardContent className="p-4 flex flex-col h-full">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-9 h-9 rounded-full bg-warning/20 flex items-center justify-center flex-shrink-0">
+                    <ClipboardList className="w-4 h-4 text-warning" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground">Report an Incident</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Document safety concerns or near-misses
-                    </p>
+                    <h3 className="font-semibold text-foreground text-sm">Report an Incident</h3>
+                    <p className="text-xs text-muted-foreground">Document concerns or near-misses</p>
                   </div>
                 </div>
                 <Button
                   size="sm"
                   onClick={() => setShowIncidentForm(true)}
-                  className="gap-1.5 ml-[52px] sm:ml-0 w-fit"
+                  className="w-full justify-center gap-1.5 mt-auto"
                 >
                   <ClipboardList className="w-4 h-4" />
                   Report Incident
                 </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </div>
 
         {/* Search */}
         <motion.div
