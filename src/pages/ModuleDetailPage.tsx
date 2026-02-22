@@ -16,6 +16,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { VideoPlayer } from '@/components/VideoPlayer';
+import { ModuleQuiz } from '@/components/ModuleQuiz';
 import { mockModules } from '@/data/mockData';
 import { toast } from 'sonner';
 
@@ -24,6 +25,8 @@ export default function ModuleDetailPage() {
   const navigate = useNavigate();
   const [isPlaying, setIsPlaying] = useState(false);
   const [videoProgress, setVideoProgress] = useState(0);
+  const [contentCompleted, setContentCompleted] = useState(false);
+  const [showQuiz, setShowQuiz] = useState(false);
 
   const module = mockModules.find((m) => m.id === id);
 
@@ -45,6 +48,7 @@ export default function ModuleDetailPage() {
         setVideoProgress((prev) => {
           if (prev >= 100) {
             clearInterval(interval);
+            setContentCompleted(true);
             return 100;
           }
           return prev + 10;
@@ -59,6 +63,7 @@ export default function ModuleDetailPage() {
           if (prev >= 100) {
             clearInterval(interval);
             setIsPlaying(false);
+            setContentCompleted(true);
             return 100;
           }
           return prev + 5;
@@ -131,7 +136,8 @@ export default function ModuleDetailPage() {
                   onPause={() => setIsPlaying(false)}
                   onEnded={() => {
                     setIsPlaying(false);
-                    toast.success('Video completed!');
+                    setContentCompleted(true);
+                    toast.success('Video completed! Take the quiz to finish the module.');
                   }}
                 />
               )}
@@ -199,57 +205,90 @@ export default function ModuleDetailPage() {
 
             {/* Actions */}
             <div className="space-y-3">
-              <Button
-                variant="hero"
-                size="lg"
-                className="w-full"
-                onClick={handleStartTraining}
-              >
-                {module.contentType === 'pdf' ? (
-                  <>
-                    <BookOpen className="w-5 h-5" />
-                    {module.progress > 0 ? 'Continue Reading' : 'Start Reading'}
-                  </>
-                ) : (
-                  <>
-                    <Play className="w-5 h-5" />
-                    {module.progress > 0 ? 'Continue Training' : 'Start Training'}
-                  </>
-                )}
-              </Button>
-
+              {contentCompleted && module.questions && !showQuiz ? (
+                <Button
+                  variant="hero"
+                  size="lg"
+                  className="w-full"
+                  onClick={() => setShowQuiz(true)}
+                >
+                  <HelpCircle className="w-5 h-5" />
+                  Take Quiz ({module.questions.length} Questions)
+                </Button>
+              ) : !showQuiz ? (
+                <Button
+                  variant="hero"
+                  size="lg"
+                  className="w-full"
+                  onClick={handleStartTraining}
+                >
+                  {module.contentType === 'pdf' ? (
+                    <>
+                      <BookOpen className="w-5 h-5" />
+                      {module.progress > 0 ? 'Continue Reading' : 'Start Reading'}
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-5 h-5" />
+                      {module.progress > 0 ? 'Continue Training' : 'Start Training'}
+                    </>
+                  )}
+                </Button>
+              ) : null}
             </div>
           </motion.div>
         </div>
 
+        {/* Quiz Section */}
+        {showQuiz && module.questions && (
+          <motion.section
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="max-w-3xl"
+          >
+            <h3 className="font-semibold text-foreground mb-3">Assessment</h3>
+            <ModuleQuiz
+              questions={module.questions}
+              moduleTitle={module.title}
+              onComplete={(score, total) => {
+                toast.success(`Quiz complete: ${score}/${total}`);
+              }}
+              onRetry={() => {}}
+            />
+          </motion.section>
+        )}
+
         {/* What You'll Learn */}
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="max-w-3xl"
-        >
-          <h3 className="font-semibold text-foreground mb-3">What You'll Learn</h3>
-          <Card variant="glass">
-            <CardContent className="p-4 md:p-5">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {[
-                  'Safety protocols and guidelines',
-                  'Proper equipment operation techniques',
-                  'Emergency procedures',
-                  'Best practices for your role',
-                ].map((item, index) => (
-                  <div key={index} className="flex items-center gap-3">
-                    <div className="w-6 h-6 rounded-full bg-success/20 flex items-center justify-center flex-shrink-0">
-                      <CheckCircle2 className="w-4 h-4 text-success" />
+        {!showQuiz && (
+          <motion.section
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="max-w-3xl"
+          >
+            <h3 className="font-semibold text-foreground mb-3">What You'll Learn</h3>
+            <Card variant="glass">
+              <CardContent className="p-4 md:p-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {[
+                    'Safety protocols and guidelines',
+                    'Proper equipment operation techniques',
+                    'Emergency procedures',
+                    'Best practices for your role',
+                  ].map((item, index) => (
+                    <div key={index} className="flex items-center gap-3">
+                      <div className="w-6 h-6 rounded-full bg-success/20 flex items-center justify-center flex-shrink-0">
+                        <CheckCircle2 className="w-4 h-4 text-success" />
+                      </div>
+                      <span className="text-sm text-foreground">{item}</span>
                     </div>
-                    <span className="text-sm text-foreground">{item}</span>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </motion.section>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </motion.section>
+        )}
       </main>
     </AppLayout>
   );
