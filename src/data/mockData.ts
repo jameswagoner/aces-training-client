@@ -25,6 +25,38 @@ export const mockModules: TrainingModule[] = [
     contentType: 'video',
     videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
     questionsCount: 5,
+    questions: [
+      {
+        id: 'q1-1',
+        question: 'What is the maximum load capacity of the XL2000 crane?',
+        options: ['5,000 lbs', '10,000 lbs', '15,000 lbs', '20,000 lbs'],
+        correctAnswer: 2,
+      },
+      {
+        id: 'q1-2',
+        question: 'Before operating the crane, what must you check first?',
+        options: ['Weather conditions', 'Ground stability and outrigger placement', 'Radio frequency', 'Fuel level only'],
+        correctAnswer: 1,
+      },
+      {
+        id: 'q1-3',
+        question: 'What signal indicates an emergency stop?',
+        options: ['One short blast', 'Two short blasts', 'Three short blasts', 'One long continuous blast'],
+        correctAnswer: 3,
+      },
+      {
+        id: 'q1-4',
+        question: 'How often must the XL2000 undergo a full safety inspection?',
+        options: ['Weekly', 'Monthly', 'Quarterly', 'Annually'],
+        correctAnswer: 1,
+      },
+      {
+        id: 'q1-5',
+        question: 'What is the minimum safe distance from power lines?',
+        options: ['5 feet', '10 feet', '20 feet', '50 feet'],
+        correctAnswer: 2,
+      },
+    ],
   },
   {
     id: '2',
@@ -37,7 +69,27 @@ export const mockModules: TrainingModule[] = [
     category: 'Personal Safety',
     isDownloaded: true,
     contentType: 'video',
-    questionsCount: 8,
+    questionsCount: 3,
+    questions: [
+      {
+        id: 'q2-1',
+        question: 'At what height is fall protection required?',
+        options: ['4 feet', '6 feet', '10 feet', '12 feet'],
+        correctAnswer: 1,
+      },
+      {
+        id: 'q2-2',
+        question: 'Which type of fall protection is considered the best?',
+        options: ['Safety nets', 'Guardrails', 'Personal fall arrest systems', 'Warning line systems'],
+        correctAnswer: 1,
+      },
+      {
+        id: 'q2-3',
+        question: 'How often should a harness be inspected?',
+        options: ['Once a year', 'Before each use', 'Once a month', 'Only after a fall'],
+        correctAnswer: 1,
+      },
+    ],
   },
   {
     id: '3',

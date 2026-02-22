@@ -1,13 +1,20 @@
 export type ModuleStatus = 'pending' | 'in_progress' | 'complete' | 'overdue';
 export type ContentType = 'video' | 'pdf';
 
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  correctAnswer: number; // index of correct option
+}
+
 export interface TrainingModule {
   id: string;
   title: string;
   description: string;
-  duration: string; // e.g., "4 min" for videos, "5 min read" for PDFs
+  duration: string;
   status: ModuleStatus;
-  progress: number; // 0-100
+  progress: number;
   dueDate?: string;
   category: string;
   thumbnail?: string;
@@ -16,6 +23,7 @@ export interface TrainingModule {
   videoUrl?: string;
   pdfUrl?: string;
   questionsCount?: number;
+  questions?: QuizQuestion[];
 }
 
 export interface UserProfile {
