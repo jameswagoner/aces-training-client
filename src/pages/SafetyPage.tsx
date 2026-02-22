@@ -37,7 +37,7 @@ export default function SafetyPage() {
           <Card variant="status" className="border-l-danger bg-danger/5">
             <CardContent className="p-4 md:p-5 space-y-4">
               {/* Emergency Section */}
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-danger/20 flex items-center justify-center flex-shrink-0">
                     <AlertTriangle className="w-5 h-5 text-danger" />
@@ -49,7 +49,7 @@ export default function SafetyPage() {
                     </p>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 pl-[52px] sm:pl-0">
                   {emergencyContacts.map((contact) => (
                     <Button
                       key={contact.number}
@@ -68,7 +68,7 @@ export default function SafetyPage() {
               <div className="border-t border-border/50" />
 
               {/* Incident Reporting Section */}
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-warning/20 flex items-center justify-center flex-shrink-0">
                     <ClipboardList className="w-5 h-5 text-warning" />
@@ -83,7 +83,7 @@ export default function SafetyPage() {
                 <Button
                   size="sm"
                   onClick={() => setShowIncidentForm(true)}
-                  className="gap-1.5"
+                  className="gap-1.5 ml-[52px] sm:ml-0 w-fit"
                 >
                   <ClipboardList className="w-4 h-4" />
                   Report Incident
