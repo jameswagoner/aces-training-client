@@ -11,7 +11,7 @@ import { mockUser, mockModules, mockCertificates } from '@/data/mockData';
 
 export default function DashboardPage() {
   const navigate = useNavigate();
-  const [isOffline] = useState(false);
+  
 
   const progressPercent = Math.round(
     (mockUser.completedModules / mockUser.totalModules) * 100
@@ -31,7 +31,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <AppLayout title="Dashboard" isOffline={isOffline}>
+    <AppLayout title="Dashboard">
       <div className="px-4 py-6 md:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-6 lg:space-y-8">
         {/* Welcome Section */}
         <motion.div

@@ -1,18 +1,16 @@
 import { ReactNode } from 'react';
-import { Bell, Wifi, WifiOff } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import logoIconColor from '@/assets/logo_icon_color.png';
 import logoFullColor from '@/assets/logo_full_color.png';
 
 interface HeaderProps {
   title?: string;
   showNotifications?: boolean;
-  isOffline?: boolean;
   headerLeft?: ReactNode;
 }
 
-export function Header({ title = 'ACES', showNotifications = true, isOffline = false, headerLeft }: HeaderProps) {
+export function Header({ title = 'ACES', showNotifications = true, headerLeft }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border safe-top">
       <div className="flex items-center justify-between h-14 px-4 max-w-lg mx-auto">
@@ -30,28 +28,6 @@ export function Header({ title = 'ACES', showNotifications = true, isOffline = f
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Offline indicator */}
-          <div
-            className={cn(
-              'flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all',
-              isOffline
-                ? 'bg-warning/20 text-warning'
-                : 'bg-success/20 text-success'
-            )}
-          >
-            {isOffline ? (
-              <>
-                <WifiOff className="w-3 h-3" />
-                <span>Offline</span>
-              </>
-            ) : (
-              <>
-                <Wifi className="w-3 h-3" />
-                <span>Online</span>
-              </>
-            )}
-          </div>
-
           {showNotifications && (
             <Button variant="ghost" size="icon-sm" className="relative">
               <Bell className="w-5 h-5" />
