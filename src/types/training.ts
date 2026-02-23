@@ -1,34 +1,33 @@
 export type ModuleStatus = 'pending' | 'in_progress' | 'complete' | 'overdue';
 export type ContentType = 'video' | 'pdf' | 'form';
 
-export type FormFieldType = 'text' | 'textarea' | 'select' | 'date' | 'number' | 'image_upload' | 'checkbox';
-
-export interface FormFieldOption {
-  label: string;
-  value: string;
-}
+export type FormFieldType = 'section' | 'text' | 'textarea' | 'select' | 'date' | 'number' | 'image' | 'checkbox' | 'toggle' | 'radio';
 
 export interface FormField {
-  id: string;
-  label: string;
+  field_key: string;
   type: FormFieldType;
-  placeholder?: string;
-  required?: boolean;
-  options?: FormFieldOption[];
+  label: string;
+  required: boolean;
+  options: string[] | null;
+  placeholder: string | null;
+  description: string | null;
+  position: number;
 }
 
-export interface FormSection {
-  id: string;
-  title: string;
-  description?: string;
+export interface FormDefinition {
+  formType: string;
+  formId: string;
+  formTitle: string;
+  schemaVersion: string;
   fields: FormField[];
+  submission: any | null;
 }
 
 export interface QuizQuestion {
   id: string;
   question: string;
   options: string[];
-  correctAnswer: number; // index of correct option
+  correctAnswer: number;
 }
 
 export interface TrainingModule {
@@ -47,7 +46,7 @@ export interface TrainingModule {
   pdfUrl?: string;
   questionsCount?: number;
   questions?: QuizQuestion[];
-  formSections?: FormSection[];
+  formDefinition?: FormDefinition;
 }
 
 export interface UserProfile {

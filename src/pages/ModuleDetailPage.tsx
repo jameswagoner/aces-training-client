@@ -93,7 +93,7 @@ export default function ModuleDetailPage() {
 
       <main className="px-3 py-4 md:px-6 lg:px-8 max-w-5xl mx-auto space-y-4 lg:space-y-6 overflow-hidden">
         {/* Form modules get a different layout */}
-        {module.contentType === 'form' && module.formSections ? (
+        {module.contentType === 'form' && module.formDefinition ? (
           <>
             {/* Form Header */}
             <motion.div
@@ -120,7 +120,7 @@ export default function ModuleDetailPage() {
                 </div>
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted">
                   <ClipboardList className="w-4 h-4 text-primary" />
-                  <span className="text-sm font-medium text-foreground">{module.formSections.length} Sections</span>
+                  <span className="text-sm font-medium text-foreground">{module.formDefinition.fields.filter(f => f.type === 'section').length} Sections</span>
                 </div>
               </div>
             </motion.div>
@@ -129,8 +129,7 @@ export default function ModuleDetailPage() {
             {showForm ? (
               <div className="max-w-3xl">
                 <ModuleForm
-                  sections={module.formSections}
-                  moduleTitle={module.title}
+                  formDefinition={module.formDefinition}
                   onComplete={() => {
                     toast.success('Form submitted successfully!');
                   }}
