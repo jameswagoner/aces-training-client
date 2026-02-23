@@ -228,7 +228,7 @@ function FormFieldRenderer({
         </Label>
       )}
       {field.description && field.type !== 'toggle' && (
-        <p className="text-xs text-muted-foreground">{field.description}</p>
+        <p className="text-xs text-muted-foreground -mt-1">{field.description}</p>
       )}
 
       {field.type === 'text' && (
@@ -304,7 +304,7 @@ function FormFieldRenderer({
       )}
 
       {field.type === 'radio' && field.options && (
-        <RadioGroup value={value || ''} onValueChange={onValueChange}>
+        <RadioGroup value={value || ''} onValueChange={onValueChange} className="mt-2">
           {field.options.map((opt) => (
             <div key={opt} className="flex items-center gap-3">
               <RadioGroupItem value={opt} id={`${field.field_key}_${opt}`} />
