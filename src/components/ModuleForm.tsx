@@ -8,27 +8,61 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FormSection } from '@/types/training';
+import { Switch } from '@/components/ui/switch';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { FormField, FormDefinition } from '@/types/training';
 import { toast } from 'sonner';
 
 interface ModuleFormProps {
-  sections: FormSection[];
-  moduleTitle: string;
+  formDefinition: FormDefinition;
   onComplete: () => void;
 }
 
-export function ModuleForm({ sections, moduleTitle, onComplete }: ModuleFormProps) {
+// Group flat fields into sections
+function groupFieldsIntoSections(fields: FormField[]) {
+  const sorted = [...fields].sort((a, b) => a.position - b.position);
+  const sections: { key: string; label: string; description: string | null; fields: FormField[] }[] = [];
+
+  for (const field of sorted) {
+    if (field.type === 'section') {
+      sections.push({ key: field.field_key, label: field.label, description: field.description, fields: [] });
+    } else {
+      if (sections.length === 0) {
+        sections.push({ key: '_default', label: '', description: null, fields: [] });
+      }
+      sections[sections.length - 1].fields.push(field);
+    }
+  }
+
+  return sections;
+}
+
+export function ModuleForm({ formDefinition, onComplete }: ModuleFormProps) {
   const [formData, setFormData] = useState<Record<string, any>>({});
   const [photos, setPhotos] = useState<Record<string, string[]>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
-  const updateField = (fieldId: string, value: any) => {
-    setFormData((prev) => ({ ...prev, [fieldId]: value }));
+  const sections = groupFieldsIntoSections(formDefinition.fields);
+
+  const updateField = (fieldKey: string, value: any) => {
+    setFormData((prev) => ({ ...prev, [fieldKey]: value }));
   };
 
-  const handlePhotoUpload = (fieldId: string, e: React.ChangeEvent<HTMLInputElement>) => {
+  const toggleCheckboxOption = (fieldKey: string, option: string) => {
+    setFormData((prev) => {
+      const current: string[] = prev[fieldKey] || [];
+      return {
+        ...prev,
+        [fieldKey]: current.includes(option)
+          ? current.filter((o: string) => o !== option)
+          : [...current, option],
+      };
+    });
+  };
+
+  const handlePhotoUpload = (fieldKey: string, e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files) return;
 
@@ -38,30 +72,30 @@ export function ModuleForm({ sections, moduleTitle, onComplete }: ModuleFormProp
       reader.onload = (ev) => {
         setPhotos((prev) => ({
           ...prev,
-          [fieldId]: [...(prev[fieldId] || []), ev.target?.result as string],
+          [fieldKey]: [...(prev[fieldKey] || []), ev.target?.result as string],
         }));
       };
       reader.readAsDataURL(file);
     });
   };
 
-  const removePhoto = (fieldId: string, index: number) => {
+  const removePhoto = (fieldKey: string, index: number) => {
     setPhotos((prev) => ({
       ...prev,
-      [fieldId]: (prev[fieldId] || []).filter((_, i) => i !== index),
+      [fieldKey]: (prev[fieldKey] || []).filter((_, i) => i !== index),
     }));
   };
 
   const handleSubmit = () => {
-    // Check required fields
     const missingFields: string[] = [];
-    sections.forEach((section) => {
-      section.fields.forEach((field) => {
-        if (field.required && !formData[field.id] && field.type !== 'image_upload' && field.type !== 'checkbox') {
+    for (const field of formDefinition.fields) {
+      if (field.required && field.type !== 'section' && field.type !== 'image' && field.type !== 'checkbox') {
+        const val = formData[field.field_key];
+        if (val === undefined || val === null || val === '') {
           missingFields.push(field.label);
         }
-      });
-    });
+      }
+    }
 
     if (missingFields.length > 0) {
       toast.error(`Please fill in: ${missingFields.slice(0, 3).join(', ')}${missingFields.length > 3 ? '...' : ''}`);
@@ -78,10 +112,7 @@ export function ModuleForm({ sections, moduleTitle, onComplete }: ModuleFormProp
 
   if (isSubmitted) {
     return (
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-      >
+      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
         <Card variant="glass">
           <CardContent className="p-8 text-center space-y-4">
             <div className="w-16 h-16 rounded-full bg-success/20 flex items-center justify-center mx-auto">
@@ -89,7 +120,7 @@ export function ModuleForm({ sections, moduleTitle, onComplete }: ModuleFormProp
             </div>
             <h3 className="text-xl font-bold text-foreground">Form Submitted!</h3>
             <p className="text-muted-foreground">
-              Your response for "{moduleTitle}" has been recorded successfully.
+              Your response for "{formDefinition.formTitle}" has been recorded successfully.
             </p>
           </CardContent>
         </Card>
@@ -101,151 +132,36 @@ export function ModuleForm({ sections, moduleTitle, onComplete }: ModuleFormProp
     <div className="space-y-6">
       {sections.map((section, sIndex) => (
         <motion.div
-          key={section.id}
+          key={section.key}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: sIndex * 0.1 }}
         >
           <Card variant="glass">
             <CardContent className="p-4 md:p-6 space-y-5">
-              {/* Section Header */}
-              <div>
-                <h3 className="text-lg font-semibold text-foreground">{section.title}</h3>
-                {section.description && (
-                  <p className="text-sm text-muted-foreground mt-1">{section.description}</p>
-                )}
-              </div>
+              {section.label && (
+                <div>
+                  <h3 className="text-lg font-semibold text-foreground">{section.label}</h3>
+                  {section.description && (
+                    <p className="text-sm text-muted-foreground mt-1">{section.description}</p>
+                  )}
+                </div>
+              )}
 
-              {/* Fields */}
               <div className="space-y-4">
                 {section.fields.map((field) => (
-                  <div key={field.id} className="space-y-2">
-                    {field.type !== 'checkbox' && (
-                      <Label htmlFor={field.id}>
-                        {field.label}
-                        {field.required && <span className="text-destructive ml-1">*</span>}
-                      </Label>
-                    )}
-
-                    {field.type === 'text' && (
-                      <Input
-                        id={field.id}
-                        placeholder={field.placeholder}
-                        value={formData[field.id] || ''}
-                        onChange={(e) => updateField(field.id, e.target.value)}
-                      />
-                    )}
-
-                    {field.type === 'number' && (
-                      <Input
-                        id={field.id}
-                        type="number"
-                        placeholder={field.placeholder}
-                        value={formData[field.id] || ''}
-                        onChange={(e) => updateField(field.id, e.target.value)}
-                      />
-                    )}
-
-                    {field.type === 'date' && (
-                      <Input
-                        id={field.id}
-                        type="date"
-                        value={formData[field.id] || ''}
-                        onChange={(e) => updateField(field.id, e.target.value)}
-                      />
-                    )}
-
-                    {field.type === 'textarea' && (
-                      <Textarea
-                        id={field.id}
-                        placeholder={field.placeholder}
-                        value={formData[field.id] || ''}
-                        onChange={(e) => updateField(field.id, e.target.value)}
-                        rows={3}
-                      />
-                    )}
-
-                    {field.type === 'select' && field.options && (
-                      <Select
-                        value={formData[field.id] || ''}
-                        onValueChange={(val) => updateField(field.id, val)}
-                      >
-                        <SelectTrigger id={field.id}>
-                          <SelectValue placeholder="Select an option" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {field.options.map((opt) => (
-                            <SelectItem key={opt.value} value={opt.value}>
-                              {opt.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-
-                    {field.type === 'checkbox' && (
-                      <div className="flex items-center gap-3">
-                        <Checkbox
-                          id={field.id}
-                          checked={!!formData[field.id]}
-                          onCheckedChange={(checked) => updateField(field.id, checked)}
-                        />
-                        <Label htmlFor={field.id} className="cursor-pointer">
-                          {field.label}
-                        </Label>
-                      </div>
-                    )}
-
-                    {field.type === 'image_upload' && (
-                      <div className="space-y-3">
-                        <input
-                          ref={(el) => { fileInputRefs.current[field.id] = el; }}
-                          type="file"
-                          accept="image/*"
-                          multiple
-                          className="hidden"
-                          onChange={(e) => handlePhotoUpload(field.id, e)}
-                        />
-
-                        {/* Photo Previews */}
-                        <AnimatePresence>
-                          {(photos[field.id] || []).length > 0 && (
-                            <div className="grid grid-cols-3 gap-2">
-                              {photos[field.id].map((photo, i) => (
-                                <motion.div
-                                  key={i}
-                                  initial={{ opacity: 0, scale: 0.8 }}
-                                  animate={{ opacity: 1, scale: 1 }}
-                                  exit={{ opacity: 0, scale: 0.8 }}
-                                  className="relative aspect-square rounded-lg overflow-hidden"
-                                >
-                                  <img src={photo} alt="" className="w-full h-full object-cover" />
-                                  <button
-                                    type="button"
-                                    onClick={() => removePhoto(field.id, i)}
-                                    className="absolute top-1 right-1 w-6 h-6 rounded-full bg-destructive/80 flex items-center justify-center"
-                                  >
-                                    <X className="w-3 h-3 text-destructive-foreground" />
-                                  </button>
-                                </motion.div>
-                              ))}
-                            </div>
-                          )}
-                        </AnimatePresence>
-
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => fileInputRefs.current[field.id]?.click()}
-                          className="gap-2"
-                        >
-                          <Camera className="w-4 h-4" />
-                          Add Photos
-                        </Button>
-                      </div>
-                    )}
-                  </div>
+                  <FormFieldRenderer
+                    key={field.field_key}
+                    field={field}
+                    value={formData[field.field_key]}
+                    photos={photos[field.field_key] || []}
+                    onValueChange={(val) => updateField(field.field_key, val)}
+                    onCheckboxToggle={(opt) => toggleCheckboxOption(field.field_key, opt)}
+                    onPhotoUpload={(e) => handlePhotoUpload(field.field_key, e)}
+                    onRemovePhoto={(i) => removePhoto(field.field_key, i)}
+                    fileInputRef={(el) => { fileInputRefs.current[field.field_key] = el; }}
+                    onTriggerUpload={() => fileInputRefs.current[field.field_key]?.click()}
+                  />
                 ))}
               </div>
             </CardContent>
@@ -253,19 +169,12 @@ export function ModuleForm({ sections, moduleTitle, onComplete }: ModuleFormProp
         </motion.div>
       ))}
 
-      {/* Submit */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: sections.length * 0.1 }}
       >
-        <Button
-          variant="hero"
-          size="lg"
-          className="w-full"
-          onClick={handleSubmit}
-          disabled={isSubmitting}
-        >
+        <Button variant="hero" size="lg" className="w-full" onClick={handleSubmit} disabled={isSubmitting}>
           {isSubmitting ? (
             <>
               <Loader2 className="w-5 h-5 animate-spin" />
@@ -279,6 +188,193 @@ export function ModuleForm({ sections, moduleTitle, onComplete }: ModuleFormProp
           )}
         </Button>
       </motion.div>
+    </div>
+  );
+}
+
+// ---------- Field Renderer ----------
+
+interface FormFieldRendererProps {
+  field: FormField;
+  value: any;
+  photos: string[];
+  onValueChange: (val: any) => void;
+  onCheckboxToggle: (opt: string) => void;
+  onPhotoUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onRemovePhoto: (index: number) => void;
+  fileInputRef: (el: HTMLInputElement | null) => void;
+  onTriggerUpload: () => void;
+}
+
+function FormFieldRenderer({
+  field,
+  value,
+  photos,
+  onValueChange,
+  onCheckboxToggle,
+  onPhotoUpload,
+  onRemovePhoto,
+  fileInputRef,
+  onTriggerUpload,
+}: FormFieldRendererProps) {
+  const showLabel = field.type !== 'toggle';
+
+  return (
+    <div className="space-y-2">
+      {showLabel && (
+        <Label htmlFor={field.field_key}>
+          {field.label}
+          {field.required && <span className="text-destructive ml-1">*</span>}
+        </Label>
+      )}
+      {field.description && field.type !== 'toggle' && (
+        <p className="text-xs text-muted-foreground">{field.description}</p>
+      )}
+
+      {field.type === 'text' && (
+        <Input
+          id={field.field_key}
+          placeholder={field.placeholder || ''}
+          value={value || ''}
+          onChange={(e) => onValueChange(e.target.value)}
+        />
+      )}
+
+      {field.type === 'number' && (
+        <Input
+          id={field.field_key}
+          type="number"
+          placeholder={field.placeholder || ''}
+          value={value || ''}
+          onChange={(e) => onValueChange(e.target.value)}
+        />
+      )}
+
+      {field.type === 'date' && (
+        <Input
+          id={field.field_key}
+          type="date"
+          value={value || ''}
+          onChange={(e) => onValueChange(e.target.value)}
+        />
+      )}
+
+      {field.type === 'textarea' && (
+        <Textarea
+          id={field.field_key}
+          placeholder={field.placeholder || ''}
+          value={value || ''}
+          onChange={(e) => onValueChange(e.target.value)}
+          rows={3}
+        />
+      )}
+
+      {field.type === 'select' && field.options && (
+        <Select value={value || ''} onValueChange={onValueChange}>
+          <SelectTrigger id={field.field_key}>
+            <SelectValue placeholder={field.placeholder || 'Select an option'} />
+          </SelectTrigger>
+          <SelectContent>
+            {field.options.map((opt) => (
+              <SelectItem key={opt} value={opt}>
+                {opt}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+
+      {field.type === 'toggle' && (
+        <div className="flex items-center justify-between gap-4 py-1">
+          <div className="space-y-0.5">
+            <Label htmlFor={field.field_key} className="cursor-pointer">
+              {field.label}
+              {field.required && <span className="text-destructive ml-1">*</span>}
+            </Label>
+            {field.description && (
+              <p className="text-xs text-muted-foreground">{field.description}</p>
+            )}
+          </div>
+          <Switch
+            id={field.field_key}
+            checked={!!value}
+            onCheckedChange={onValueChange}
+          />
+        </div>
+      )}
+
+      {field.type === 'radio' && field.options && (
+        <RadioGroup value={value || ''} onValueChange={onValueChange}>
+          {field.options.map((opt) => (
+            <div key={opt} className="flex items-center gap-3">
+              <RadioGroupItem value={opt} id={`${field.field_key}_${opt}`} />
+              <Label htmlFor={`${field.field_key}_${opt}`} className="cursor-pointer font-normal">
+                {opt}
+              </Label>
+            </div>
+          ))}
+        </RadioGroup>
+      )}
+
+      {field.type === 'checkbox' && field.options && (
+        <div className="space-y-2">
+          {field.options.map((opt) => (
+            <div key={opt} className="flex items-center gap-3">
+              <Checkbox
+                id={`${field.field_key}_${opt}`}
+                checked={(value || []).includes(opt)}
+                onCheckedChange={() => onCheckboxToggle(opt)}
+              />
+              <Label htmlFor={`${field.field_key}_${opt}`} className="cursor-pointer font-normal">
+                {opt}
+              </Label>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {field.type === 'image' && (
+        <div className="space-y-3">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            onChange={onPhotoUpload}
+          />
+
+          <AnimatePresence>
+            {photos.length > 0 && (
+              <div className="grid grid-cols-3 gap-2">
+                {photos.map((photo, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    className="relative aspect-square rounded-lg overflow-hidden"
+                  >
+                    <img src={photo} alt="" className="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => onRemovePhoto(i)}
+                      className="absolute top-1 right-1 w-6 h-6 rounded-full bg-destructive/80 flex items-center justify-center"
+                    >
+                      <X className="w-3 h-3 text-destructive-foreground" />
+                    </button>
+                  </motion.div>
+                ))}
+              </div>
+            )}
+          </AnimatePresence>
+
+          <Button type="button" variant="outline" size="sm" onClick={onTriggerUpload} className="gap-2">
+            <Camera className="w-4 h-4" />
+            Add Photos
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

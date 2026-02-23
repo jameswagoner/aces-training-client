@@ -26,36 +26,11 @@ export const mockModules: TrainingModule[] = [
     videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
     questionsCount: 5,
     questions: [
-      {
-        id: 'q1-1',
-        question: 'What is the maximum load capacity of the XL2000 crane?',
-        options: ['5,000 lbs', '10,000 lbs', '15,000 lbs', '20,000 lbs'],
-        correctAnswer: 2,
-      },
-      {
-        id: 'q1-2',
-        question: 'Before operating the crane, what must you check first?',
-        options: ['Weather conditions', 'Ground stability and outrigger placement', 'Radio frequency', 'Fuel level only'],
-        correctAnswer: 1,
-      },
-      {
-        id: 'q1-3',
-        question: 'What signal indicates an emergency stop?',
-        options: ['One short blast', 'Two short blasts', 'Three short blasts', 'One long continuous blast'],
-        correctAnswer: 3,
-      },
-      {
-        id: 'q1-4',
-        question: 'How often must the XL2000 undergo a full safety inspection?',
-        options: ['Weekly', 'Monthly', 'Quarterly', 'Annually'],
-        correctAnswer: 1,
-      },
-      {
-        id: 'q1-5',
-        question: 'What is the minimum safe distance from power lines?',
-        options: ['5 feet', '10 feet', '20 feet', '50 feet'],
-        correctAnswer: 2,
-      },
+      { id: 'q1-1', question: 'What is the maximum load capacity of the XL2000 crane?', options: ['5,000 lbs', '10,000 lbs', '15,000 lbs', '20,000 lbs'], correctAnswer: 2 },
+      { id: 'q1-2', question: 'Before operating the crane, what must you check first?', options: ['Weather conditions', 'Ground stability and outrigger placement', 'Radio frequency', 'Fuel level only'], correctAnswer: 1 },
+      { id: 'q1-3', question: 'What signal indicates an emergency stop?', options: ['One short blast', 'Two short blasts', 'Three short blasts', 'One long continuous blast'], correctAnswer: 3 },
+      { id: 'q1-4', question: 'How often must the XL2000 undergo a full safety inspection?', options: ['Weekly', 'Monthly', 'Quarterly', 'Annually'], correctAnswer: 1 },
+      { id: 'q1-5', question: 'What is the minimum safe distance from power lines?', options: ['5 feet', '10 feet', '20 feet', '50 feet'], correctAnswer: 2 },
     ],
   },
   {
@@ -71,24 +46,9 @@ export const mockModules: TrainingModule[] = [
     contentType: 'video',
     questionsCount: 3,
     questions: [
-      {
-        id: 'q2-1',
-        question: 'At what height is fall protection required?',
-        options: ['4 feet', '6 feet', '10 feet', '12 feet'],
-        correctAnswer: 1,
-      },
-      {
-        id: 'q2-2',
-        question: 'Which type of fall protection is considered the best?',
-        options: ['Safety nets', 'Guardrails', 'Personal fall arrest systems', 'Warning line systems'],
-        correctAnswer: 1,
-      },
-      {
-        id: 'q2-3',
-        question: 'How often should a harness be inspected?',
-        options: ['Once a year', 'Before each use', 'Once a month', 'Only after a fall'],
-        correctAnswer: 1,
-      },
+      { id: 'q2-1', question: 'At what height is fall protection required?', options: ['4 feet', '6 feet', '10 feet', '12 feet'], correctAnswer: 1 },
+      { id: 'q2-2', question: 'Which type of fall protection is considered the best?', options: ['Safety nets', 'Guardrails', 'Personal fall arrest systems', 'Warning line systems'], correctAnswer: 1 },
+      { id: 'q2-3', question: 'How often should a harness be inspected?', options: ['Once a year', 'Before each use', 'Once a month', 'Only after a fall'], correctAnswer: 1 },
     ],
   },
   {
@@ -169,7 +129,7 @@ export const mockModules: TrainingModule[] = [
   },
   {
     id: '9',
-    title: 'Daily Site Inspection Report',
+    title: 'Daily Safety Inspection',
     description: 'Complete this form to document your daily site safety inspection findings.',
     duration: '15 min',
     status: 'pending',
@@ -179,48 +139,24 @@ export const mockModules: TrainingModule[] = [
     isDownloaded: false,
     contentType: 'form',
     questionsCount: 0,
-    formSections: [
-      {
-        id: 'fs-1',
-        title: 'General Information',
-        description: 'Provide basic details about the inspection.',
-        fields: [
-          { id: 'f-1', label: 'Inspector Name', type: 'text', placeholder: 'Your full name', required: true },
-          { id: 'f-2', label: 'Inspection Date', type: 'date', required: true },
-          { id: 'f-3', label: 'Site Location', type: 'text', placeholder: 'e.g. Building A, Floor 3', required: true },
-          { id: 'f-4', label: 'Weather Conditions', type: 'select', required: true, options: [
-            { label: 'Clear', value: 'clear' },
-            { label: 'Rainy', value: 'rainy' },
-            { label: 'Windy', value: 'windy' },
-            { label: 'Extreme Heat', value: 'extreme_heat' },
-          ]},
-        ],
-      },
-      {
-        id: 'fs-2',
-        title: 'Hazard Identification',
-        description: 'Document any hazards observed during the inspection.',
-        fields: [
-          { id: 'f-5', label: 'Hazards Found', type: 'checkbox', required: false },
-          { id: 'f-6', label: 'Hazard Description', type: 'textarea', placeholder: 'Describe any hazards found on site...', required: false },
-          { id: 'f-7', label: 'Severity Level', type: 'select', required: false, options: [
-            { label: 'Low', value: 'low' },
-            { label: 'Medium', value: 'medium' },
-            { label: 'High', value: 'high' },
-            { label: 'Critical', value: 'critical' },
-          ]},
-        ],
-      },
-      {
-        id: 'fs-3',
-        title: 'Photo Evidence',
-        description: 'Upload photos of any findings or conditions.',
-        fields: [
-          { id: 'f-8', label: 'Site Photos', type: 'image_upload', required: false },
-          { id: 'f-9', label: 'Additional Notes', type: 'textarea', placeholder: 'Any additional observations...', required: false },
-        ],
-      },
-    ],
+    formDefinition: {
+      formType: 'form',
+      formId: '3',
+      formTitle: 'Daily Safety Inspection',
+      schemaVersion: '1.0',
+      fields: [
+        { field_key: 'section_general', type: 'section', label: 'General Information', required: false, options: null, placeholder: null, description: null, position: 1 },
+        { field_key: 'inspector_name', type: 'text', label: 'Inspector Name', required: true, options: null, placeholder: 'Enter your full name', description: null, position: 2 },
+        { field_key: 'job_site', type: 'select', label: 'Job Site', required: true, options: ['North Campus', 'South Campus', 'Warehouse A', 'Warehouse B'], placeholder: 'Select a job site', description: null, position: 3 },
+        { field_key: 'section_inspection', type: 'section', label: 'Inspection Details', required: false, options: null, placeholder: null, description: null, position: 4 },
+        { field_key: 'ppe_worn', type: 'toggle', label: 'All PPE worn correctly?', required: true, options: null, placeholder: null, description: 'Verify hard hat, safety glasses, and high-vis vest', position: 5 },
+        { field_key: 'hazard_level', type: 'radio', label: 'Hazard Level', required: true, options: ['None', 'Low', 'Medium', 'High'], placeholder: null, description: null, position: 6 },
+        { field_key: 'issues_found', type: 'checkbox', label: 'Issues Found', required: false, options: ['Wet floors', 'Exposed wiring', 'Missing signage', 'Blocked exits'], placeholder: null, description: 'Select all that apply', position: 7 },
+        { field_key: 'notes', type: 'textarea', label: 'Additional Notes', required: false, options: null, placeholder: 'Describe any additional observations...', description: null, position: 8 },
+        { field_key: 'site_photos', type: 'image', label: 'Site Photos', required: false, options: null, placeholder: null, description: 'Upload photos of any hazards or issues found', position: 9 },
+      ],
+      submission: null,
+    },
   },
   {
     id: '10',
@@ -234,77 +170,36 @@ export const mockModules: TrainingModule[] = [
     isDownloaded: false,
     contentType: 'form',
     questionsCount: 0,
-    formSections: [
-      {
-        id: 'fs-4',
-        title: 'Equipment Details',
-        fields: [
-          { id: 'f-10', label: 'Equipment Type', type: 'select', required: true, options: [
-            { label: 'Excavator', value: 'excavator' },
-            { label: 'Crane', value: 'crane' },
-            { label: 'Forklift', value: 'forklift' },
-            { label: 'Bulldozer', value: 'bulldozer' },
-          ]},
-          { id: 'f-11', label: 'Equipment ID / Serial Number', type: 'text', placeholder: 'e.g. EX-2024-001', required: true },
-          { id: 'f-12', label: 'Hours on Meter', type: 'number', placeholder: '0', required: true },
-        ],
-      },
-      {
-        id: 'fs-5',
-        title: 'Safety Checks',
-        description: 'Confirm all safety checks have been performed.',
-        fields: [
-          { id: 'f-13', label: 'Fluid levels checked', type: 'checkbox' },
-          { id: 'f-14', label: 'Lights and signals working', type: 'checkbox' },
-          { id: 'f-15', label: 'Brakes tested', type: 'checkbox' },
-          { id: 'f-16', label: 'Deficiencies or Issues', type: 'textarea', placeholder: 'Describe any issues found...', required: false },
-          { id: 'f-17', label: 'Photo of Equipment Condition', type: 'image_upload', required: false },
-        ],
-      },
-    ],
+    formDefinition: {
+      formType: 'form',
+      formId: '4',
+      formTitle: 'Equipment Pre-Use Checklist',
+      schemaVersion: '1.0',
+      fields: [
+        { field_key: 'section_equipment', type: 'section', label: 'Equipment Details', required: false, options: null, placeholder: null, description: null, position: 1 },
+        { field_key: 'equipment_type', type: 'select', label: 'Equipment Type', required: true, options: ['Excavator', 'Crane', 'Forklift', 'Bulldozer'], placeholder: 'Select equipment type', description: null, position: 2 },
+        { field_key: 'equipment_id', type: 'text', label: 'Equipment ID / Serial Number', required: true, options: null, placeholder: 'e.g. EX-2024-001', description: null, position: 3 },
+        { field_key: 'hours_meter', type: 'number', label: 'Hours on Meter', required: true, options: null, placeholder: '0', description: null, position: 4 },
+        { field_key: 'section_safety', type: 'section', label: 'Safety Checks', required: false, options: null, placeholder: null, description: 'Confirm all safety checks have been performed.', position: 5 },
+        { field_key: 'fluids_checked', type: 'toggle', label: 'Fluid levels checked', required: false, options: null, placeholder: null, description: null, position: 6 },
+        { field_key: 'lights_working', type: 'toggle', label: 'Lights and signals working', required: false, options: null, placeholder: null, description: null, position: 7 },
+        { field_key: 'brakes_tested', type: 'toggle', label: 'Brakes tested', required: false, options: null, placeholder: null, description: null, position: 8 },
+        { field_key: 'deficiencies', type: 'textarea', label: 'Deficiencies or Issues', required: false, options: null, placeholder: 'Describe any issues found...', description: null, position: 9 },
+        { field_key: 'equipment_photo', type: 'image', label: 'Photo of Equipment Condition', required: false, options: null, placeholder: null, description: null, position: 10 },
+      ],
+      submission: null,
+    },
   },
 ];
 
 export const mockCertificates: Certificate[] = [
-  {
-    id: 'cert-1',
-    moduleId: '4',
-    moduleName: 'Emergency Evacuation Procedures',
-    completedAt: '2024-11-15',
-    expiresAt: '2025-11-15',
-  },
-  {
-    id: 'cert-2',
-    moduleId: '6',
-    moduleName: 'Electrical Safety Basics',
-    completedAt: '2024-10-20',
-    expiresAt: '2025-10-20',
-  },
+  { id: 'cert-1', moduleId: '4', moduleName: 'Emergency Evacuation Procedures', completedAt: '2024-11-15', expiresAt: '2025-11-15' },
+  { id: 'cert-2', moduleId: '6', moduleName: 'Electrical Safety Basics', completedAt: '2024-10-20', expiresAt: '2025-10-20' },
 ];
 
 export const safetyReferences = [
-  {
-    id: 'ref-1',
-    title: 'Emergency Shutdown Procedures',
-    category: 'Emergency',
-    icon: '🚨',
-  },
-  {
-    id: 'ref-2',
-    title: 'First Aid Basics',
-    category: 'Medical',
-    icon: '🏥',
-  },
-  {
-    id: 'ref-3',
-    title: 'Fire Extinguisher Usage',
-    category: 'Fire Safety',
-    icon: '🧯',
-  },
-  {
-    id: 'ref-4',
-    title: 'PPE Requirements',
-    category: 'Equipment',
-    icon: '🦺',
-  },
+  { id: 'ref-1', title: 'Emergency Shutdown Procedures', category: 'Emergency', icon: '🚨' },
+  { id: 'ref-2', title: 'First Aid Basics', category: 'Medical', icon: '🏥' },
+  { id: 'ref-3', title: 'Fire Extinguisher Usage', category: 'Fire Safety', icon: '🧯' },
+  { id: 'ref-4', title: 'PPE Requirements', category: 'Equipment', icon: '🦺' },
 ];
