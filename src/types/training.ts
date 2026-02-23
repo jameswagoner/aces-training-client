@@ -1,5 +1,28 @@
 export type ModuleStatus = 'pending' | 'in_progress' | 'complete' | 'overdue';
-export type ContentType = 'video' | 'pdf';
+export type ContentType = 'video' | 'pdf' | 'form';
+
+export type FormFieldType = 'text' | 'textarea' | 'select' | 'date' | 'number' | 'image_upload' | 'checkbox';
+
+export interface FormFieldOption {
+  label: string;
+  value: string;
+}
+
+export interface FormField {
+  id: string;
+  label: string;
+  type: FormFieldType;
+  placeholder?: string;
+  required?: boolean;
+  options?: FormFieldOption[];
+}
+
+export interface FormSection {
+  id: string;
+  title: string;
+  description?: string;
+  fields: FormField[];
+}
 
 export interface QuizQuestion {
   id: string;
@@ -24,6 +47,7 @@ export interface TrainingModule {
   pdfUrl?: string;
   questionsCount?: number;
   questions?: QuizQuestion[];
+  formSections?: FormSection[];
 }
 
 export interface UserProfile {

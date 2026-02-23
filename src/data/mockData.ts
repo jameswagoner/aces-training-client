@@ -167,6 +167,102 @@ export const mockModules: TrainingModule[] = [
     contentType: 'pdf',
     questionsCount: 7,
   },
+  {
+    id: '9',
+    title: 'Daily Site Inspection Report',
+    description: 'Complete this form to document your daily site safety inspection findings.',
+    duration: '15 min',
+    status: 'pending',
+    progress: 0,
+    dueDate: '2024-12-12',
+    category: 'Inspections',
+    isDownloaded: false,
+    contentType: 'form',
+    questionsCount: 0,
+    formSections: [
+      {
+        id: 'fs-1',
+        title: 'General Information',
+        description: 'Provide basic details about the inspection.',
+        fields: [
+          { id: 'f-1', label: 'Inspector Name', type: 'text', placeholder: 'Your full name', required: true },
+          { id: 'f-2', label: 'Inspection Date', type: 'date', required: true },
+          { id: 'f-3', label: 'Site Location', type: 'text', placeholder: 'e.g. Building A, Floor 3', required: true },
+          { id: 'f-4', label: 'Weather Conditions', type: 'select', required: true, options: [
+            { label: 'Clear', value: 'clear' },
+            { label: 'Rainy', value: 'rainy' },
+            { label: 'Windy', value: 'windy' },
+            { label: 'Extreme Heat', value: 'extreme_heat' },
+          ]},
+        ],
+      },
+      {
+        id: 'fs-2',
+        title: 'Hazard Identification',
+        description: 'Document any hazards observed during the inspection.',
+        fields: [
+          { id: 'f-5', label: 'Hazards Found', type: 'checkbox', required: false },
+          { id: 'f-6', label: 'Hazard Description', type: 'textarea', placeholder: 'Describe any hazards found on site...', required: false },
+          { id: 'f-7', label: 'Severity Level', type: 'select', required: false, options: [
+            { label: 'Low', value: 'low' },
+            { label: 'Medium', value: 'medium' },
+            { label: 'High', value: 'high' },
+            { label: 'Critical', value: 'critical' },
+          ]},
+        ],
+      },
+      {
+        id: 'fs-3',
+        title: 'Photo Evidence',
+        description: 'Upload photos of any findings or conditions.',
+        fields: [
+          { id: 'f-8', label: 'Site Photos', type: 'image_upload', required: false },
+          { id: 'f-9', label: 'Additional Notes', type: 'textarea', placeholder: 'Any additional observations...', required: false },
+        ],
+      },
+    ],
+  },
+  {
+    id: '10',
+    title: 'Equipment Pre-Use Checklist',
+    description: 'Complete this checklist before operating heavy equipment on site.',
+    duration: '10 min',
+    status: 'overdue',
+    progress: 0,
+    dueDate: '2024-11-28',
+    category: 'Heavy Equipment',
+    isDownloaded: false,
+    contentType: 'form',
+    questionsCount: 0,
+    formSections: [
+      {
+        id: 'fs-4',
+        title: 'Equipment Details',
+        fields: [
+          { id: 'f-10', label: 'Equipment Type', type: 'select', required: true, options: [
+            { label: 'Excavator', value: 'excavator' },
+            { label: 'Crane', value: 'crane' },
+            { label: 'Forklift', value: 'forklift' },
+            { label: 'Bulldozer', value: 'bulldozer' },
+          ]},
+          { id: 'f-11', label: 'Equipment ID / Serial Number', type: 'text', placeholder: 'e.g. EX-2024-001', required: true },
+          { id: 'f-12', label: 'Hours on Meter', type: 'number', placeholder: '0', required: true },
+        ],
+      },
+      {
+        id: 'fs-5',
+        title: 'Safety Checks',
+        description: 'Confirm all safety checks have been performed.',
+        fields: [
+          { id: 'f-13', label: 'Fluid levels checked', type: 'checkbox' },
+          { id: 'f-14', label: 'Lights and signals working', type: 'checkbox' },
+          { id: 'f-15', label: 'Brakes tested', type: 'checkbox' },
+          { id: 'f-16', label: 'Deficiencies or Issues', type: 'textarea', placeholder: 'Describe any issues found...', required: false },
+          { id: 'f-17', label: 'Photo of Equipment Condition', type: 'image_upload', required: false },
+        ],
+      },
+    ],
+  },
 ];
 
 export const mockCertificates: Certificate[] = [

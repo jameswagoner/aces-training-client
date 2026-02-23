@@ -1,4 +1,4 @@
-import { Clock, Download, CheckCircle2, AlertCircle, PlayCircle, FileText } from 'lucide-react';
+import { Clock, Download, CheckCircle2, AlertCircle, PlayCircle, FileText, ClipboardList } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -22,10 +22,12 @@ export function ModuleCard({ module, onClick }: ModuleCardProps) {
   const status = statusConfig[module.status];
   const StatusIcon = status.icon;
   
-  // Use FileText icon for PDFs, otherwise use status icon
-  const DisplayIcon = module.contentType === 'pdf' && module.status !== 'complete' 
-    ? FileText 
-    : StatusIcon;
+  // Use contextual icon based on content type
+  const DisplayIcon = module.contentType === 'form' && module.status !== 'complete'
+    ? ClipboardList
+    : module.contentType === 'pdf' && module.status !== 'complete' 
+      ? FileText 
+      : StatusIcon;
 
   return (
     <Card
@@ -96,7 +98,9 @@ export function ModuleCard({ module, onClick }: ModuleCardProps) {
         <div className="flex flex-wrap items-center justify-between gap-2 mt-auto">
           <div className="flex items-center gap-3 text-sm text-muted-foreground">
             <span className="flex items-center gap-1">
-              {module.contentType === 'pdf' ? (
+              {module.contentType === 'form' ? (
+                <ClipboardList className="w-4 h-4" />
+              ) : module.contentType === 'pdf' ? (
                 <FileText className="w-4 h-4" />
               ) : (
                 <Clock className="w-4 h-4" />
