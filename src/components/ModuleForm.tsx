@@ -148,7 +148,7 @@ export function ModuleForm({ formDefinition, onComplete }: ModuleFormProps) {
                 </div>
               )}
 
-              <div className="space-y-4">
+              <div className="space-y-6 divide-y divide-border/50 [&>*:not(:first-child)]:pt-6">
                 {section.fields.map((field) => (
                   <FormFieldRenderer
                     key={field.field_key}
