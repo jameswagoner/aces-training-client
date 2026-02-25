@@ -28,10 +28,10 @@ Decimal phases appear between their surrounding integers in numeric order.
   1. Running `npm install` succeeds and `hls.js` appears in node_modules with TypeScript types available
   2. Player CSS custom properties (--player-*) resolve correctly when referenced in a component's styles
   3. Tailwind classes using player color tokens (e.g., `bg-player-controls`) compile without error
-**Plans**: TBD
+**Plans:** 1 plan
 
 Plans:
-- [ ] 01-01: TBD
+- [ ] 01-01-PLAN.md -- Install hls.js, merge player CSS tokens, extend Tailwind config
 
 ### Phase 2: Component Migration and Core Playback
 **Goal**: A working HLS.js video player renders in the app with play/pause, seek, volume, quality selection, buffering indicator, and the callback API that ModuleDetailPage needs
@@ -104,7 +104,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation Setup | 0/? | Not started | - |
+| 1. Foundation Setup | 0/1 | Not started | - |
 | 2. Component Migration and Core Playback | 0/? | Not started | - |
 | 3. Player Polish and Mobile Hardening | 0/? | Not started | - |
 | 4. ModuleDetailPage Integration | 0/? | Not started | - |
