@@ -63,11 +63,11 @@ Plans:
   4. User can select playback speed (0.5x, 1x, 1.25x, 1.5x, 2x) and video plays at the selected rate
   5. All player controls (timeline scrub, volume, quality selector, play/pause) respond to touch events on mobile devices
   6. On iOS Safari, video plays using native HLS support with graceful UX when quality selection is unavailable
-**Plans**: TBD
+**Plans:** 2 plans
 
 Plans:
-- [ ] 03-01: TBD
-- [ ] 03-02: TBD
+- [ ] 03-01-PLAN.md -- Keyboard shortcuts with focus guard, auto-hide controls, enhanced error recovery
+- [ ] 03-02-PLAN.md -- Speed control selector, touch events for mobile, iOS Safari fallback with playsInline
 
 ### Phase 4: ModuleDetailPage Integration
 **Goal**: The new HLS player is fully wired into ModuleDetailPage, completion tracking works end-to-end, and the player visually matches the existing app design system across desktop and mobile layouts
