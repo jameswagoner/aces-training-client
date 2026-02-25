@@ -45,10 +45,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Integration
 
-- [ ] **INTG-01**: ModuleDetailPage uses new HLS player with existing completion tracking flow
-- [ ] **INTG-02**: Video progress callbacks correctly trigger quiz unlocking after video completion
-- [ ] **INTG-03**: Player matches existing app design system (colors, spacing, border-radius)
-- [ ] **INTG-04**: Player works within AppLayout responsive layout (desktop sidebar + mobile nav)
+- [x] **INTG-01**: ModuleDetailPage uses new HLS player with existing completion tracking flow
+- [x] **INTG-02**: Video progress callbacks correctly trigger quiz unlocking after video completion
+- [x] **INTG-03**: Player matches existing app design system (colors, spacing, border-radius)
+- [x] **INTG-04**: Player works within AppLayout responsive layout (desktop sidebar + mobile nav)
 
 ### Bug Prevention (From Pitfalls Research)
 
@@ -130,10 +130,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | MUST-02 | Phase 3 | Complete |
 | MUST-03 | Phase 2 | Complete |
 | MUST-04 | Phase 3 | Complete |
-| INTG-01 | Phase 4 | Pending |
-| INTG-02 | Phase 4 | Pending |
-| INTG-03 | Phase 4 | Pending |
-| INTG-04 | Phase 4 | Pending |
+| INTG-01 | Phase 4 | Complete |
+| INTG-02 | Phase 4 | Complete |
+| INTG-03 | Phase 4 | Complete |
+| INTG-04 | Phase 4 | Complete |
 | BUGP-01 | Phase 2 | Complete |
 | BUGP-02 | Phase 2 | Complete |
 | BUGP-03 | Phase 3 | Complete |
