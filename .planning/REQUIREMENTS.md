@@ -1,4 +1,4 @@
-# Requirements: ACES Training Client — Video Player Migration
+# Requirements: ACES Training Client -- Video Player Migration
 
 **Defined:** 2026-02-25
 **Core Value:** Workers can reliably watch training videos with adaptive quality on any connection
@@ -106,47 +106,47 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FOUN-01 | TBD | Pending |
-| FOUN-02 | TBD | Pending |
-| FOUN-03 | TBD | Pending |
-| COMP-01 | TBD | Pending |
-| COMP-02 | TBD | Pending |
-| COMP-03 | TBD | Pending |
-| COMP-04 | TBD | Pending |
-| COMP-05 | TBD | Pending |
-| PLAY-01 | TBD | Pending |
-| PLAY-02 | TBD | Pending |
-| PLAY-03 | TBD | Pending |
-| PLAY-04 | TBD | Pending |
-| PLAY-05 | TBD | Pending |
-| PLAY-06 | TBD | Pending |
-| PLAY-07 | TBD | Pending |
-| PLAY-08 | TBD | Pending |
-| PLAY-09 | TBD | Pending |
-| PLAY-10 | TBD | Pending |
-| PLAY-11 | TBD | Pending |
-| PLAY-12 | TBD | Pending |
-| MUST-01 | TBD | Pending |
-| MUST-02 | TBD | Pending |
-| MUST-03 | TBD | Pending |
-| MUST-04 | TBD | Pending |
-| INTG-01 | TBD | Pending |
-| INTG-02 | TBD | Pending |
-| INTG-03 | TBD | Pending |
-| INTG-04 | TBD | Pending |
-| BUGP-01 | TBD | Pending |
-| BUGP-02 | TBD | Pending |
-| BUGP-03 | TBD | Pending |
-| CLEN-01 | TBD | Pending |
-| CLEN-02 | TBD | Pending |
-| CLEN-03 | TBD | Pending |
-| CLEN-04 | TBD | Pending |
+| FOUN-01 | Phase 1 | Pending |
+| FOUN-02 | Phase 1 | Pending |
+| FOUN-03 | Phase 1 | Pending |
+| COMP-01 | Phase 2 | Pending |
+| COMP-02 | Phase 2 | Pending |
+| COMP-03 | Phase 2 | Pending |
+| COMP-04 | Phase 2 | Pending |
+| COMP-05 | Phase 2 | Pending |
+| PLAY-01 | Phase 2 | Pending |
+| PLAY-02 | Phase 2 | Pending |
+| PLAY-03 | Phase 2 | Pending |
+| PLAY-04 | Phase 2 | Pending |
+| PLAY-05 | Phase 2 | Pending |
+| PLAY-06 | Phase 2 | Pending |
+| PLAY-07 | Phase 2 | Pending |
+| PLAY-08 | Phase 3 | Pending |
+| PLAY-09 | Phase 3 | Pending |
+| PLAY-10 | Phase 3 | Pending |
+| PLAY-11 | Phase 2 | Pending |
+| PLAY-12 | Phase 3 | Pending |
+| MUST-01 | Phase 2 | Pending |
+| MUST-02 | Phase 3 | Pending |
+| MUST-03 | Phase 2 | Pending |
+| MUST-04 | Phase 3 | Pending |
+| INTG-01 | Phase 4 | Pending |
+| INTG-02 | Phase 4 | Pending |
+| INTG-03 | Phase 4 | Pending |
+| INTG-04 | Phase 4 | Pending |
+| BUGP-01 | Phase 2 | Pending |
+| BUGP-02 | Phase 2 | Pending |
+| BUGP-03 | Phase 3 | Pending |
+| CLEN-01 | Phase 5 | Pending |
+| CLEN-02 | Phase 5 | Pending |
+| CLEN-03 | Phase 5 | Pending |
+| CLEN-04 | Phase 5 | Pending |
 
 **Coverage:**
 - v1 requirements: 35 total
-- Mapped to phases: 0
-- Unmapped: 35 ⚠️
+- Mapped to phases: 35
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-02-25*
-*Last updated: 2026-02-25 after initial definition*
+*Last updated: 2026-02-25 after roadmap creation*
