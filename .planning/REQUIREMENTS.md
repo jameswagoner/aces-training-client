@@ -30,18 +30,18 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **PLAY-05**: User sees buffering indicator showing load progress in timeline
 - [x] **PLAY-06**: User gets adaptive bitrate streaming that auto-adjusts to connection quality
 - [x] **PLAY-07**: User can manually select video quality (Auto, 720p, 1080p, 4K)
-- [ ] **PLAY-08**: User can use keyboard shortcuts (Space=play/pause, M=mute, F=fullscreen, arrows=seek)
-- [ ] **PLAY-09**: Player controls auto-hide during playback and reappear on interaction
-- [ ] **PLAY-10**: Player recovers from network errors and media errors automatically
+- [x] **PLAY-08**: User can use keyboard shortcuts (Space=play/pause, M=mute, F=fullscreen, arrows=seek)
+- [x] **PLAY-09**: Player controls auto-hide during playback and reappear on interaction
+- [x] **PLAY-10**: Player recovers from network errors and media errors automatically
 - [x] **PLAY-11**: Non-HLS content (MP4) falls back to native video element
-- [ ] **PLAY-12**: iOS Safari uses native HLS playback when MediaSource Extensions unavailable
+- [x] **PLAY-12**: iOS Safari uses native HLS playback when MediaSource Extensions unavailable
 
 ### Must-Build Features (Gaps in Prototype)
 
 - [x] **MUST-01**: Video player exposes callback props: onProgress, onPlay, onPause, onEnded
-- [ ] **MUST-02**: User can control playback speed (0.5x, 1x, 1.25x, 1.5x, 2x)
+- [x] **MUST-02**: User can control playback speed (0.5x, 1x, 1.25x, 1.5x, 2x)
 - [x] **MUST-03**: User sees loading spinner during initial HLS manifest parse and rebuffering
-- [ ] **MUST-04**: Player supports touch events for mobile control interaction (not just mouse)
+- [x] **MUST-04**: Player supports touch events for mobile control interaction (not just mouse)
 
 ### Integration
 
@@ -54,7 +54,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [x] **BUGP-01**: HLS.js backBufferLength set to finite value (30s) to prevent memory leaks on mobile
 - [x] **BUGP-02**: Double-source race condition fixed (remove src attribute when using HLS.js)
-- [ ] **BUGP-03**: iOS Safari fallback provides graceful UX when quality selection unavailable
+- [x] **BUGP-03**: iOS Safari fallback provides graceful UX when quality selection unavailable
 
 ### Cleanup
 
@@ -121,22 +121,22 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PLAY-05 | Phase 2 | Complete |
 | PLAY-06 | Phase 2 | Complete |
 | PLAY-07 | Phase 2 | Complete |
-| PLAY-08 | Phase 3 | Pending |
-| PLAY-09 | Phase 3 | Pending |
-| PLAY-10 | Phase 3 | Pending |
+| PLAY-08 | Phase 3 | Complete |
+| PLAY-09 | Phase 3 | Complete |
+| PLAY-10 | Phase 3 | Complete |
 | PLAY-11 | Phase 2 | Complete |
-| PLAY-12 | Phase 3 | Pending |
+| PLAY-12 | Phase 3 | Complete |
 | MUST-01 | Phase 2 | Complete |
-| MUST-02 | Phase 3 | Pending |
+| MUST-02 | Phase 3 | Complete |
 | MUST-03 | Phase 2 | Complete |
-| MUST-04 | Phase 3 | Pending |
+| MUST-04 | Phase 3 | Complete |
 | INTG-01 | Phase 4 | Pending |
 | INTG-02 | Phase 4 | Pending |
 | INTG-03 | Phase 4 | Pending |
 | INTG-04 | Phase 4 | Pending |
 | BUGP-01 | Phase 2 | Complete |
 | BUGP-02 | Phase 2 | Complete |
-| BUGP-03 | Phase 3 | Pending |
+| BUGP-03 | Phase 3 | Complete |
 | CLEN-01 | Phase 5 | Pending |
 | CLEN-02 | Phase 5 | Pending |
 | CLEN-03 | Phase 5 | Pending |

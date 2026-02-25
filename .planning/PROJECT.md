@@ -96,5 +96,10 @@ The new HLS.js player:
 | backBufferLength: 30 for memory safety | Prevents mobile devices from accumulating unbounded back-buffer during long sessions | Phase 2 |
 | Remove src from video element when HLS.js manages source | Prevents double-source race condition between native and HLS.js playback | Phase 2 |
 
+| Focus guard for keyboard shortcuts | Checks activeElement tagName (INPUT/TEXTAREA/SELECT) and contentEditable to prevent shortcuts in forms | Phase 3 |
+| retryKey state pattern for HLS re-init | Incrementing state triggers useEffect cleanup+re-run, ensuring all event handlers re-attach | Phase 3 |
+| Touch events mirror mouse handlers | onTouchStart/Move/End use e.touches[0].clientX matching mouse clientX pattern | Phase 3 |
+| playsInline for iOS | Required attribute for inline video playback on iOS devices | Phase 3 |
+
 ---
-*Last updated: 2026-02-25 after Phase 2*
+*Last updated: 2026-02-25 after Phase 3*
