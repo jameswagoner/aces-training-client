@@ -92,10 +92,10 @@ Plans:
   2. No file in `src/` imports from `video.js` or references the old `VideoPlayer` component
   3. No `.video-js` CSS selectors remain in index.css or any stylesheet
   4. The app builds successfully with no TypeScript errors and all existing functionality (training modules, quizzes, forms) still works
-**Plans**: TBD
+**Plans:** 1 plan
 
 Plans:
-- [ ] 05-01: TBD
+- [ ] 05-01-PLAN.md -- Delete old VideoPlayer, remove video.js CSS, uninstall video.js dependency
 
 ## Progress
 
