@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { VideoPlayer } from '@/components/VideoPlayer';
+import { VideoPlayer } from '@/components/video-player';
 import { ModuleQuiz } from '@/components/ModuleQuiz';
 import { ModuleForm } from '@/components/ModuleForm';
 import { mockModules } from '@/data/mockData';
@@ -191,6 +191,7 @@ export default function ModuleDetailPage() {
                   ) : (
                     <VideoPlayer
                       src={module.videoUrl}
+                      title={module.title}
                       onProgress={(percent) => setVideoProgress(percent)}
                       onPlay={() => setIsPlaying(true)}
                       onPause={() => setIsPlaying(false)}
