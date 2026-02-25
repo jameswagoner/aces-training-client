@@ -79,6 +79,13 @@
     --shadow-md: 0 4px 16px hsl(220 25% 12% / 0.12);
     --shadow-lg: 0 8px 32px hsl(220 25% 12% / 0.16);
     --shadow-glow: 0 0 20px hsl(25 95% 53% / 0.3);
+
+    /* Video Player */
+    --player-bg: 220 20% 8%;
+    --player-controls-bg: 220 20% 8% / 0.85;
+    --player-progress: 25 95% 53%;
+    --player-buffer: 220 14% 40%;
+    --player-track: 220 14% 25%;
   }
 }
 
@@ -165,6 +172,43 @@
   }
   .safe-top {
     padding-top: env(safe-area-inset-top, 0px);
+  }
+}
+
+@layer components {
+  .player-control-btn {
+    @apply flex items-center justify-center w-10 h-10 rounded-lg text-white/90
+           hover:text-white hover:bg-white/10 transition-all duration-200
+           focus:outline-none focus:ring-2 focus:ring-primary/50;
+  }
+
+  .player-slider-track {
+    @apply h-1 rounded-full bg-[hsl(var(--player-track))] cursor-pointer;
+  }
+
+  .player-slider-buffer {
+    @apply absolute h-full rounded-full bg-[hsl(var(--player-buffer))];
+  }
+
+  .player-slider-progress {
+    @apply absolute h-full rounded-full bg-primary;
+  }
+
+  .player-slider-thumb {
+    @apply absolute w-3.5 h-3.5 -mt-[5px] rounded-full bg-white shadow-md
+           opacity-0 group-hover:opacity-100 transition-opacity duration-200
+           cursor-grab active:cursor-grabbing;
+  }
+}
+
+@layer utilities {
+  .player-gradient-overlay {
+    background: linear-gradient(
+      to top,
+      hsl(var(--player-bg)) 0%,
+      hsl(var(--player-bg) / 0.7) 30%,
+      transparent 100%
+    );
   }
 }
 

@@ -82,6 +82,13 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        player: {
+          bg: "hsl(var(--player-bg))",
+          controls: "hsl(var(--player-controls-bg))",
+          progress: "hsl(var(--player-progress))",
+          buffer: "hsl(var(--player-buffer))",
+          track: "hsl(var(--player-track))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
