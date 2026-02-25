@@ -45,6 +45,8 @@ Recent decisions affecting current work:
 - Copy components from video-player/ into src/components/ (avoid cross-package imports)
 - Use HLS.js directly instead of video.js HLS plugin
 - Maintain existing callback prop API for ModuleDetailPage compatibility
+- hls.js@^1.6.15 version locked to match video-player prototype (Phase 1)
+- Player CSS tokens placed in existing :root block following hsl(var(--name)) pattern (Phase 1)
 
 ### Pending Todos
 
@@ -58,5 +60,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-25
-Stopped at: Completed 01-01-PLAN.md
+Stopped at: Phase 1 complete, ready to plan Phase 2
 Resume file: None

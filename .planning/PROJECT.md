@@ -89,6 +89,8 @@ The new HLS.js player:
 | Copy components from video-player/ into src/components/ rather than importing from sibling directory | Keeps main app self-contained, avoids cross-package import complexity | — Pending |
 | Use HLS.js directly instead of video.js HLS plugin | video-player/ already has working HLS.js integration with quality selection; cleaner, smaller bundle | — Pending |
 | Maintain existing callback prop API | ModuleDetailPage depends on onProgress/onPlay/onPause/onEnded callbacks for module completion tracking | — Pending |
+| hls.js@^1.6.15 version locked to match prototype | Ensures consistency between prototype and main app; TypeScript types bundled in package | Phase 1 |
+| Player CSS tokens in existing :root block | Single source of truth; follows existing hsl(var(--name)) pattern | Phase 1 |
 
 ---
-*Last updated: 2026-02-25 after initialization*
+*Last updated: 2026-02-25 after Phase 1*
