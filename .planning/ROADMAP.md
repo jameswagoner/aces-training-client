@@ -105,7 +105,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation Setup | 1/1 | Complete | 2026-02-25 |
-| 2. Component Migration and Core Playback | 0/? | Not started | - |
+| 2. Component Migration and Core Playback | 2/2 | In progress | - |
 | 3. Player Polish and Mobile Hardening | 0/? | Not started | - |
 | 4. ModuleDetailPage Integration | 0/? | Not started | - |
 | 5. Cleanup and video.js Removal | 0/? | Not started | - |
