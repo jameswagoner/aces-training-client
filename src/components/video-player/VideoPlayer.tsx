@@ -11,13 +11,21 @@ interface VideoPlayerProps {
   poster?: string;
   title?: string;
   className?: string;
+  onProgress?: (percent: number) => void;
+  onPlay?: () => void;
+  onPause?: () => void;
+  onEnded?: () => void;
 }
 
 export function VideoPlayer({
   src = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
   poster,
   title = "Safety Training Video",
-  className
+  className,
+  onProgress,
+  onPlay,
+  onPause,
+  onEnded,
 }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -31,6 +39,7 @@ export function VideoPlayer({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [quality, setQuality] = useState('Auto');
   const [qualities, setQualities] = useState<string[]>(['Auto']);
+  const [isBuffering, setIsBuffering] = useState(true); // Start as true for initial load
   const hlsRef = useRef<Hls | null>(null);
 
   // Controls always visible in Phase 2 (auto-hide added in Phase 3)
@@ -133,6 +142,11 @@ export function VideoPlayer({
   const handleTimeUpdate = () => {
     if (videoRef.current) {
       setCurrentTime(videoRef.current.currentTime);
+      const dur = videoRef.current.duration || 0;
+      const cur = videoRef.current.currentTime || 0;
+      if (dur > 0) {
+        onProgress?.((cur / dur) * 100);
+      }
     }
   };
 
@@ -214,13 +228,33 @@ export function VideoPlayer({
         onTimeUpdate={handleTimeUpdate}
         onLoadedMetadata={handleLoadedMetadata}
         onProgress={handleProgress}
-        onPlay={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
+        onPlay={() => {
+          setIsPlaying(true);
+          setIsBuffering(false);
+          onPlay?.();
+        }}
+        onPause={() => {
+          setIsPlaying(false);
+          onPause?.();
+        }}
+        onEnded={() => {
+          setIsPlaying(false);
+          onEnded?.();
+        }}
+        onWaiting={() => setIsBuffering(true)}
+        onCanPlay={() => setIsBuffering(false)}
         onClick={handlePlayPause}
       />
 
-      {/* Large Center Play Button (shown when paused) */}
-      {!isPlaying && (
+      {/* Loading Spinner */}
+      {isBuffering && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+          <div className="w-12 h-12 border-4 border-white/20 border-t-primary rounded-full animate-spin" />
+        </div>
+      )}
+
+      {/* Large Center Play Button (shown when paused and not buffering) */}
+      {!isPlaying && !isBuffering && (
         <button
           onClick={handlePlayPause}
           className="absolute inset-0 flex items-center justify-center bg-black/20
