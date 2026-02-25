@@ -58,10 +58,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Cleanup
 
-- [ ] **CLEN-01**: video.js dependency removed from package.json
-- [ ] **CLEN-02**: Old src/components/VideoPlayer.tsx removed
-- [ ] **CLEN-03**: video.js CSS (~170 lines of .video-js selectors) removed from index.css
-- [ ] **CLEN-04**: video.js type imports removed from any remaining files
+- [x] **CLEN-01**: video.js dependency removed from package.json
+- [x] **CLEN-02**: Old src/components/VideoPlayer.tsx removed
+- [x] **CLEN-03**: video.js CSS (~170 lines of .video-js selectors) removed from index.css
+- [x] **CLEN-04**: video.js type imports removed from any remaining files
 
 ## v2 Requirements
 
@@ -137,10 +137,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | BUGP-01 | Phase 2 | Complete |
 | BUGP-02 | Phase 2 | Complete |
 | BUGP-03 | Phase 3 | Complete |
-| CLEN-01 | Phase 5 | Pending |
-| CLEN-02 | Phase 5 | Pending |
-| CLEN-03 | Phase 5 | Pending |
-| CLEN-04 | Phase 5 | Pending |
+| CLEN-01 | Phase 5 | Complete |
+| CLEN-02 | Phase 5 | Complete |
+| CLEN-03 | Phase 5 | Complete |
+| CLEN-04 | Phase 5 | Complete |
 
 **Coverage:**
 - v1 requirements: 35 total

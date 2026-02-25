@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Component Migration and Core Playback** - Copy player components into src/, build adapter with callback API, and deliver working HLS playback with quality selection and volume/timeline controls (completed 2026-02-25)
 - [x] **Phase 3: Player Polish and Mobile Hardening** - Add keyboard shortcuts, auto-hide controls, error recovery, playback speed, touch events, and iOS Safari fallback (completed 2026-02-25)
 - [x] **Phase 4: ModuleDetailPage Integration** - Wire HLS player into ModuleDetailPage, verify completion tracking, match design system, and validate responsive layout (completed 2026-02-25)
-- [ ] **Phase 5: Cleanup and video.js Removal** - Remove video.js dependency, old VideoPlayer component, and all associated CSS
+- [x] **Phase 5: Cleanup and video.js Removal** - Remove video.js dependency, old VideoPlayer component, and all associated CSS (completed 2026-02-25)
 
 ## Phase Details
 
@@ -108,7 +108,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | 2. Component Migration and Core Playback | 2/2 | Complete | 2026-02-25 |
 | 3. Player Polish and Mobile Hardening | 2/2 | Complete | 2026-02-25 |
 | 4. ModuleDetailPage Integration | 1/1 | Complete | 2026-02-25 |
-| 5. Cleanup and video.js Removal | 0/? | Not started | - |
+| 5. Cleanup and video.js Removal | 1/1 | Complete | 2026-02-25 |
 
 ---
 *Roadmap created: 2026-02-25*
