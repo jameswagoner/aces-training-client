@@ -12,7 +12,7 @@ Replace the video.js-based VideoPlayer with a custom HLS.js player from `video-p
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation Setup** - Install HLS.js dependency and merge player CSS tokens and Tailwind config into the main app
+- [x] **Phase 1: Foundation Setup** - Install HLS.js dependency and merge player CSS tokens and Tailwind config into the main app (completed 2026-02-25)
 - [ ] **Phase 2: Component Migration and Core Playback** - Copy player components into src/, build adapter with callback API, and deliver working HLS playback with quality selection and volume/timeline controls
 - [ ] **Phase 3: Player Polish and Mobile Hardening** - Add keyboard shortcuts, auto-hide controls, error recovery, playback speed, touch events, and iOS Safari fallback
 - [ ] **Phase 4: ModuleDetailPage Integration** - Wire HLS player into ModuleDetailPage, verify completion tracking, match design system, and validate responsive layout
@@ -104,7 +104,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation Setup | 0/1 | Not started | - |
+| 1. Foundation Setup | 1/1 | Complete | 2026-02-25 |
 | 2. Component Migration and Core Playback | 0/? | Not started | - |
 | 3. Player Polish and Mobile Hardening | 0/? | Not started | - |
 | 4. ModuleDetailPage Integration | 0/? | Not started | - |
