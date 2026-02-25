@@ -78,10 +78,10 @@ Plans:
   2. Watching a video to completion correctly triggers quiz unlocking (the onEnded/onProgress callbacks drive the existing unlock flow)
   3. Player colors, spacing, and border-radius match the app's shadcn/Tailwind design tokens -- no visual inconsistency with surrounding UI
   4. Player renders correctly within the desktop sidebar layout and the mobile bottom-nav layout without overflow or control clipping
-**Plans**: TBD
+**Plans:** 1 plan
 
 Plans:
-- [ ] 04-01: TBD
+- [ ] 04-01-PLAN.md -- Swap VideoPlayer import in ModuleDetailPage from video.js to HLS.js player
 
 ### Phase 5: Cleanup and video.js Removal
 **Goal**: video.js is completely removed from the project -- no dependency, no component file, no CSS selectors, no type imports -- resulting in a smaller bundle and a single video playback path
