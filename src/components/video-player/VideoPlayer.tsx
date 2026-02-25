@@ -40,15 +40,22 @@ export function VideoPlayer({
   const [quality, setQuality] = useState('Auto');
   const [qualities, setQualities] = useState<string[]>(['Auto']);
   const [isBuffering, setIsBuffering] = useState(true); // Start as true for initial load
+  const [showControls, setShowControls] = useState(true);
+  const [isError, setIsError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const hlsRef = useRef<Hls | null>(null);
-
-  // Controls always visible in Phase 2 (auto-hide added in Phase 3)
-  const showControls = true;
+  const hideControlsTimeoutRef = useRef<NodeJS.Timeout>();
+  const networkRetryCountRef = useRef(0);
+  const mediaRetryCountRef = useRef(0);
+  const [retryKey, setRetryKey] = useState(0);
 
   // Initialize HLS
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !src) return;
+
+    networkRetryCountRef.current = 0;
+    mediaRetryCountRef.current = 0;
 
     const isHlsSource = src.includes('.m3u8');
 
@@ -73,16 +80,37 @@ export function VideoPlayer({
           if (data.fatal) {
             switch (data.type) {
               case Hls.ErrorTypes.NETWORK_ERROR:
-                console.error('HLS network error, trying to recover...');
-                hls.startLoad();
+                if (networkRetryCountRef.current < 3) {
+                  networkRetryCountRef.current++;
+                  console.warn(`HLS network error, retry ${networkRetryCountRef.current}/3...`);
+                  hls.startLoad();
+                } else {
+                  console.error('HLS network error: max retries exceeded');
+                  setIsError(true);
+                  setErrorMessage('Network error. Check your connection and try again.');
+                }
                 break;
               case Hls.ErrorTypes.MEDIA_ERROR:
-                console.error('HLS media error, trying to recover...');
-                hls.recoverMediaError();
+                if (mediaRetryCountRef.current < 2) {
+                  mediaRetryCountRef.current++;
+                  console.warn(`HLS media error, retry ${mediaRetryCountRef.current}/2...`);
+                  if (mediaRetryCountRef.current === 1) {
+                    hls.recoverMediaError();
+                  } else {
+                    hls.swapAudioCodec();
+                    hls.recoverMediaError();
+                  }
+                } else {
+                  console.error('HLS media error: max retries exceeded');
+                  setIsError(true);
+                  setErrorMessage('Media error. The video could not be played.');
+                }
                 break;
               default:
                 console.error('Unrecoverable HLS error');
                 hls.destroy();
+                setIsError(true);
+                setErrorMessage('An unexpected error occurred.');
                 break;
             }
           }
@@ -102,7 +130,7 @@ export function VideoPlayer({
       video.src = src;
       setQualities(['Auto']);
     }
-  }, [src]);
+  }, [src, retryKey]);
 
   // Handle quality change
   const handleQualityChange = useCallback((newQuality: string) => {
@@ -178,15 +206,15 @@ export function VideoPlayer({
     }
   };
 
-  const handleMuteToggle = () => {
+  const handleMuteToggle = useCallback(() => {
     if (videoRef.current) {
       const newMuted = !isMuted;
       videoRef.current.muted = newMuted;
       setIsMuted(newMuted);
     }
-  };
+  }, [isMuted]);
 
-  const handleFullscreen = async () => {
+  const handleFullscreen = useCallback(async () => {
     if (!containerRef.current) return;
 
     if (!isFullscreen) {
@@ -198,7 +226,36 @@ export function VideoPlayer({
         await document.exitFullscreen();
       }
     }
+  }, [isFullscreen]);
+
+  const handleMouseMove = () => {
+    setShowControls(true);
+
+    if (hideControlsTimeoutRef.current) {
+      clearTimeout(hideControlsTimeoutRef.current);
+    }
+
+    if (isPlaying) {
+      hideControlsTimeoutRef.current = setTimeout(() => {
+        setShowControls(false);
+      }, 3000);
+    }
   };
+
+  const handleMouseLeave = () => {
+    if (isPlaying) {
+      hideControlsTimeoutRef.current = setTimeout(() => {
+        setShowControls(false);
+      }, 1000);
+    }
+  };
+
+  const handleRetry = useCallback(() => {
+    setIsError(false);
+    setErrorMessage('');
+    setIsBuffering(true);
+    setRetryKey(k => k + 1);
+  }, []);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -208,8 +265,51 @@ export function VideoPlayer({
     document.addEventListener('fullscreenchange', handleFullscreenChange);
     return () => {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      if (hideControlsTimeoutRef.current) {
+        clearTimeout(hideControlsTimeoutRef.current);
+      }
     };
   }, []);
+
+  // Keyboard shortcuts with focus guard
+  useEffect(() => {
+    const handleKeyPress = (e: KeyboardEvent) => {
+      const activeEl = document.activeElement;
+      if (activeEl) {
+        const tag = activeEl.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if ((activeEl as HTMLElement).contentEditable === 'true') return;
+      }
+
+      switch (e.code) {
+        case 'Space':
+          e.preventDefault();
+          handlePlayPause();
+          break;
+        case 'KeyM':
+          handleMuteToggle();
+          break;
+        case 'KeyF':
+          handleFullscreen();
+          break;
+        case 'ArrowLeft':
+          e.preventDefault();
+          if (videoRef.current) {
+            videoRef.current.currentTime = Math.max(0, videoRef.current.currentTime - 10);
+          }
+          break;
+        case 'ArrowRight':
+          e.preventDefault();
+          if (videoRef.current) {
+            videoRef.current.currentTime = Math.min(duration, videoRef.current.currentTime + 10);
+          }
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyPress);
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  }, [handlePlayPause, handleMuteToggle, handleFullscreen, duration]);
 
   return (
     <div
@@ -217,8 +317,11 @@ export function VideoPlayer({
       className={cn(
         "relative w-full bg-player-bg rounded-xl overflow-hidden shadow-lg group",
         isFullscreen && "rounded-none",
+        !showControls && isPlaying && "cursor-none",
         className
       )}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
     >
       {/* Video Element */}
       <video
@@ -250,6 +353,20 @@ export function VideoPlayer({
       {isBuffering && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/30">
           <div className="w-12 h-12 border-4 border-white/20 border-t-primary rounded-full animate-spin" />
+        </div>
+      )}
+
+      {/* Error Overlay */}
+      {isError && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 z-10">
+          <div className="text-white/80 text-sm mb-4 text-center px-4">{errorMessage}</div>
+          <button
+            onClick={handleRetry}
+            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium
+                       hover:bg-primary/90 transition-colors"
+          >
+            Try Again
+          </button>
         </div>
       )}
 
