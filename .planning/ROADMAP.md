@@ -46,11 +46,11 @@ Plans:
   6. Non-HLS content (MP4 mock URLs) plays correctly through native video fallback
   7. The player exposes onProgress, onPlay, onPause, and onEnded callbacks that fire correctly during playback
   8. A loading spinner displays during initial HLS manifest parse and during rebuffering events
-**Plans**: TBD
+**Plans:** 2 plans
 
 Plans:
-- [ ] 02-01: TBD
-- [ ] 02-02: TBD
+- [ ] 02-01-PLAN.md -- Copy player components, fix double-source bug, add backBufferLength, strip Phase 3 features
+- [ ] 02-02-PLAN.md -- Add callback props (onProgress/onPlay/onPause/onEnded) and loading spinner
 
 ### Phase 3: Player Polish and Mobile Hardening
 **Goal**: The player handles edge cases gracefully -- keyboard shortcuts work without interfering with other page elements, controls auto-hide during playback, errors recover automatically, playback speed is adjustable, touch events work on mobile, and iOS Safari degrades gracefully
