@@ -9,9 +9,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Foundation
 
-- [ ] **FOUN-01**: HLS.js dependency installed in main app package.json
-- [ ] **FOUN-02**: Video player CSS tokens (--player-* variables) merged into main app's index.css
-- [ ] **FOUN-03**: Tailwind player color entries added to tailwind.config.ts
+- [x] **FOUN-01**: HLS.js dependency installed in main app package.json
+- [x] **FOUN-02**: Video player CSS tokens (--player-* variables) merged into main app's index.css
+- [x] **FOUN-03**: Tailwind player color entries added to tailwind.config.ts
 
 ### Component Migration
 
@@ -106,9 +106,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FOUN-01 | Phase 1 | Pending |
-| FOUN-02 | Phase 1 | Pending |
-| FOUN-03 | Phase 1 | Pending |
+| FOUN-01 | Phase 1 | Complete |
+| FOUN-02 | Phase 1 | Complete |
+| FOUN-03 | Phase 1 | Complete |
 | COMP-01 | Phase 2 | Pending |
 | COMP-02 | Phase 2 | Pending |
 | COMP-03 | Phase 2 | Pending |
