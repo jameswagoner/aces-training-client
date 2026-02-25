@@ -4,6 +4,7 @@ import Hls from 'hls.js';
 import { VideoTimeline } from './VideoTimeline';
 import { VolumeControl } from './VolumeControl';
 import { QualitySelector } from './QualitySelector';
+import { SpeedSelector } from './SpeedSelector';
 import { cn } from '@/lib/utils';
 
 interface VideoPlayerProps {
@@ -39,6 +40,8 @@ export function VideoPlayer({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [quality, setQuality] = useState('Auto');
   const [qualities, setQualities] = useState<string[]>(['Auto']);
+  const [speed, setSpeed] = useState(1);
+  const [isSafariNative, setIsSafariNative] = useState(false);
   const [isBuffering, setIsBuffering] = useState(true); // Start as true for initial load
   const [showControls, setShowControls] = useState(true);
   const [isError, setIsError] = useState(false);
@@ -68,6 +71,7 @@ export function VideoPlayer({
         });
 
         hlsRef.current = hls;
+        setIsSafariNative(false);
         hls.loadSource(src);
         hls.attachMedia(video);
 
@@ -124,6 +128,7 @@ export function VideoPlayer({
         // Safari native HLS support
         video.src = src;
         setQualities(['Auto']);
+        setIsSafariNative(true);
       }
     } else {
       // Non-HLS source (regular video file)
@@ -147,6 +152,13 @@ export function VideoPlayer({
           hlsRef.current.currentLevel = levelIndex;
         }
       }
+    }
+  }, []);
+
+  const handleSpeedChange = useCallback((newSpeed: number) => {
+    setSpeed(newSpeed);
+    if (videoRef.current) {
+      videoRef.current.playbackRate = newSpeed;
     }
   }, []);
 
@@ -250,6 +262,20 @@ export function VideoPlayer({
     }
   };
 
+  const handleTouchStart = () => {
+    setShowControls(true);
+
+    if (hideControlsTimeoutRef.current) {
+      clearTimeout(hideControlsTimeoutRef.current);
+    }
+
+    if (isPlaying) {
+      hideControlsTimeoutRef.current = setTimeout(() => {
+        setShowControls(false);
+      }, 3000);
+    }
+  };
+
   const handleRetry = useCallback(() => {
     setIsError(false);
     setErrorMessage('');
@@ -322,11 +348,13 @@ export function VideoPlayer({
       )}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
+      onTouchStart={handleTouchStart}
     >
       {/* Video Element */}
       <video
         ref={videoRef}
         poster={poster}
+        playsInline
         className="w-full aspect-video object-contain bg-black"
         onTimeUpdate={handleTimeUpdate}
         onLoadedMetadata={handleLoadedMetadata}
@@ -438,10 +466,17 @@ export function VideoPlayer({
 
           {/* Right Controls */}
           <div className="flex items-center gap-1">
-            <QualitySelector
-              quality={quality}
-              qualities={qualities}
-              onQualityChange={handleQualityChange}
+            {!isSafariNative && (
+              <QualitySelector
+                quality={quality}
+                qualities={qualities}
+                onQualityChange={handleQualityChange}
+              />
+            )}
+
+            <SpeedSelector
+              speed={speed}
+              onSpeedChange={handleSpeedChange}
             />
 
             <button

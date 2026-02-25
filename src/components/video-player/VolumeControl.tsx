@@ -52,6 +52,26 @@ export function VolumeControl({ volume, isMuted, onVolumeChange, onMuteToggle }:
     }
   };
 
+  const handleSliderTouchStart = (e: React.TouchEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+    setIsHovered(true);
+    const newVolume = getVolumeFromPosition(e.touches[0].clientX);
+    onVolumeChange(newVolume);
+  };
+
+  const handleSliderTouchMove = (e: React.TouchEvent) => {
+    if (isDragging) {
+      e.preventDefault();
+      const newVolume = getVolumeFromPosition(e.touches[0].clientX);
+      onVolumeChange(newVolume);
+    }
+  };
+
+  const handleSliderTouchEnd = () => {
+    setIsDragging(false);
+  };
+
   return (
     <div
       className="flex items-center gap-1"
@@ -80,6 +100,9 @@ export function VolumeControl({ volume, isMuted, onVolumeChange, onMuteToggle }:
           onMouseMove={handleSliderMouseMove}
           onMouseUp={handleSliderMouseUp}
           onMouseLeave={handleSliderMouseLeave}
+          onTouchStart={handleSliderTouchStart}
+          onTouchMove={handleSliderTouchMove}
+          onTouchEnd={handleSliderTouchEnd}
         >
           {/* Volume Fill */}
           <div

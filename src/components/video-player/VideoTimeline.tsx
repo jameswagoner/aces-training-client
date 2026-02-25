@@ -61,6 +61,35 @@ export function VideoTimeline({ currentTime, duration, buffered, onSeek }: Video
     setIsDragging(false);
   };
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+    const time = getTimeFromPosition(e.touches[0].clientX);
+    onSeek(time);
+  };
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    if (!trackRef.current) return;
+    e.preventDefault();
+
+    const rect = trackRef.current.getBoundingClientRect();
+    const position = (e.touches[0].clientX - rect.left) / rect.width;
+    const clampedPosition = Math.max(0, Math.min(1, position));
+
+    setHoverPosition(clampedPosition * 100);
+    setHoverTime(clampedPosition * duration);
+
+    if (isDragging) {
+      const time = getTimeFromPosition(e.touches[0].clientX);
+      onSeek(time);
+    }
+  }, [isDragging, duration, getTimeFromPosition, onSeek]);
+
+  const handleTouchEnd = () => {
+    setIsDragging(false);
+    setHoverTime(null);
+  };
+
   return (
     <div
       ref={trackRef}
@@ -69,6 +98,9 @@ export function VideoTimeline({ currentTime, duration, buffered, onSeek }: Video
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseLeave}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
     >
       {/* Track background */}
       <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1 rounded-full bg-white/20 
