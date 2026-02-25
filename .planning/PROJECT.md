@@ -86,11 +86,15 @@ The new HLS.js player:
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Copy components from video-player/ into src/components/ rather than importing from sibling directory | Keeps main app self-contained, avoids cross-package import complexity | — Pending |
-| Use HLS.js directly instead of video.js HLS plugin | video-player/ already has working HLS.js integration with quality selection; cleaner, smaller bundle | — Pending |
-| Maintain existing callback prop API | ModuleDetailPage depends on onProgress/onPlay/onPause/onEnded callbacks for module completion tracking | — Pending |
+| Copy components from video-player/ into src/components/ rather than importing from sibling directory | Keeps main app self-contained, avoids cross-package import complexity | Phase 2 |
+| Use HLS.js directly instead of video.js HLS plugin | video-player/ already has working HLS.js integration with quality selection; cleaner, smaller bundle | Phase 2 |
+| Maintain existing callback prop API | ModuleDetailPage depends on onProgress/onPlay/onPause/onEnded callbacks for module completion tracking | Phase 2 |
 | hls.js@^1.6.15 version locked to match prototype | Ensures consistency between prototype and main app; TypeScript types bundled in package | Phase 1 |
 | Player CSS tokens in existing :root block | Single source of truth; follows existing hsl(var(--name)) pattern | Phase 1 |
+| CSS-only spinner instead of Loader2 icon | Avoids extra import; animate-spin + border technique is lightweight | Phase 2 |
+| isBuffering starts true for initial load | Provides loading feedback from first render before HLS manifest parses | Phase 2 |
+| backBufferLength: 30 for memory safety | Prevents mobile devices from accumulating unbounded back-buffer during long sessions | Phase 2 |
+| Remove src from video element when HLS.js manages source | Prevents double-source race condition between native and HLS.js playback | Phase 2 |
 
 ---
-*Last updated: 2026-02-25 after Phase 1*
+*Last updated: 2026-02-25 after Phase 2*
