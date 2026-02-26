@@ -53,15 +53,15 @@ Requirements for API integration milestone. Each maps to roadmap phases.
 - [x] **FORM-01**: Form images uploaded via multipart endpoint before form submission
 - [x] **FORM-02**: Form submission sends responses to API with uploaded image paths
 - [x] **FORM-03**: Incident report submitted via multipart with photo attachments
-- [ ] **FORM-04**: Incident form fields match API contract (title, occurred_at ISO datetime, lat/lng, severity enum)
-- [ ] **FORM-05**: Photo state uses File objects with createObjectURL preview (not base64)
+- [x] **FORM-04**: Incident form fields match API contract (title, occurred_at ISO datetime, lat/lng, severity enum)
+- [x] **FORM-05**: Photo state uses File objects with createObjectURL preview (not base64)
 
 ### Safety and Profile
 
 - [x] **SAFE-01**: Safety page displays references from API
 - [x] **SAFE-02**: Safety page displays documents with signed download URLs
 - [x] **SAFE-03**: Safety page displays emergency contacts from API
-- [ ] **SAFE-04**: Profile page displays user data from API
+- [x] **SAFE-04**: Profile page displays user data from API
 - [x] **SAFE-05**: Certificate list on profile page comes from paginated API
 
 ### Loading and Error States
@@ -153,12 +153,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FORM-01 | Phase 10 | Complete |
 | FORM-02 | Phase 10 | Complete |
 | FORM-03 | Phase 10 | Complete |
-| FORM-04 | Phase 10 | Pending |
-| FORM-05 | Phase 10 | Pending |
+| FORM-04 | Phase 10 | Complete |
+| FORM-05 | Phase 10 | Complete |
 | SAFE-01 | Phase 10 | Complete |
 | SAFE-02 | Phase 10 | Complete |
 | SAFE-03 | Phase 10 | Complete |
-| SAFE-04 | Phase 10 | Pending |
+| SAFE-04 | Phase 10 | Complete |
 | SAFE-05 | Phase 10 | Complete |
 | UX-01 | Phase 10 | Complete |
 | UX-02 | Phase 10 | Complete |
