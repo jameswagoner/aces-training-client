@@ -13,6 +13,8 @@ import {
   Loader2,
 } from 'lucide-react';
 import { AppLayout } from '@/components/AppLayout';
+import { ModuleDetailSkeleton } from '@/components/skeletons/ModuleDetailSkeleton';
+import { ErrorState } from '@/components/ErrorState';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -34,7 +36,7 @@ export default function ModuleDetailPage() {
   const [showQuiz, setShowQuiz] = useState(false);
   const [showForm, setShowForm] = useState(false);
 
-  const { data: module, isLoading, isError } = useModuleDetail(id!);
+  const { data: module, isLoading, isError, refetch: refetchModule } = useModuleDetail(id!);
   const { data: videoUrl, refetch: fetchVideoUrl } = useSignedUrl(id!, 'video');
   const { refetch: fetchPdfUrl } = useSignedUrl(id!, 'pdf');
   const startModule = useStartModule(id!);
@@ -68,20 +70,19 @@ export default function ModuleDetailPage() {
 
   if (isLoading) {
     return (
-      <AppLayout title="">
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        </div>
+      <AppLayout title="Module">
+        <ModuleDetailSkeleton />
       </AppLayout>
     );
   }
 
   if (isError || !module) {
     return (
-      <AppLayout title="Module Not Found">
-        <div className="flex items-center justify-center py-20">
-          <p className="text-muted-foreground">Module not found</p>
-        </div>
+      <AppLayout title="Module">
+        <ErrorState
+          message="Failed to load module"
+          onRetry={() => refetchModule()}
+        />
       </AppLayout>
     );
   }
