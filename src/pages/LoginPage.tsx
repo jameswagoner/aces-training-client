@@ -73,16 +73,15 @@ export default function LoginPage() {
     async (code: string) => {
       setIsLoading(true);
       try {
-        const { data: responseData } = await apiClient.post<{ data: ApiAuthResponse }>(
+        const { data: authData } = await apiClient.post<ApiAuthResponse>(
           '/auth/otp/verify',
           {
             phone: phone.trim(),
             otp: code,
           }
         );
-        const authData = responseData.data;
-        console.log('[Auth] OTP verify response:', JSON.stringify(responseData, null, 2));
-        login(authData.access_token, authData.refresh_token, authData.user);
+        console.log('[Auth] OTP verify response:', JSON.stringify(authData, null, 2));
+        login(authData.accessToken, authData.refreshToken, authData.user);
         navigate('/dashboard', { replace: true });
       } catch (err: unknown) {
         const message =

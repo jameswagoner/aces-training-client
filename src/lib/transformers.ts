@@ -9,6 +9,7 @@
  */
 
 import type {
+  ApiAuthUser,
   ApiCertificate,
   ApiFormDefinition,
   ApiFormField,
@@ -129,6 +130,24 @@ export function transformUserProfile(profile: ApiUserProfile): UserProfile {
     avatar: profile.avatar_url ?? undefined,
     completedModules: profile.completed_modules,
     totalModules: profile.total_modules,
+  };
+}
+
+/**
+ * Transform the user object returned by auth endpoints (OTP verify, refresh).
+ * Auth endpoints return camelCase fields and a subset of the full user profile
+ * (no company, avatar_url, etc.).
+ */
+export function transformAuthUser(user: ApiAuthUser): UserProfile {
+  return {
+    id: String(user.id),
+    name: user.name ?? '',
+    email: user.email,
+    phone: user.phone ?? undefined,
+    role: user.role,
+    company: '',
+    completedModules: user.completedModules ?? 0,
+    totalModules: user.totalModules ?? 0,
   };
 }
 

@@ -35,10 +35,31 @@ export interface ApiPaginatedResponse<T> {
 // Authentication
 // ---------------------------------------------------------------------------
 
+/**
+ * User profile as returned by auth endpoints (OTP verify, refresh).
+ * This is a subset of the full ApiUserProfile and uses camelCase field names
+ * as returned by the Laravel auth controller (not the API resource transformer).
+ */
+export interface ApiAuthUser {
+  id: number;
+  name: string | null;
+  email: string;
+  phone: string | null;
+  role: string;
+  completedModules: number | null;
+  totalModules: number | null;
+}
+
+/**
+ * Response from POST /auth/otp/verify and POST /auth/refresh.
+ * Flat (no { data } envelope), camelCase field names.
+ */
 export interface ApiAuthResponse {
-  access_token: string;
-  refresh_token: string;
-  user: ApiUserProfile;
+  message: string;
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+  user: ApiAuthUser;
 }
 
 // ---------------------------------------------------------------------------

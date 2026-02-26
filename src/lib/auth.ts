@@ -50,15 +50,15 @@ export async function refreshAccessToken(): Promise<string> {
     throw new Error('No refresh token available');
   }
 
-  const response = await axios.post<{ data: { access_token: string; refresh_token: string } }>(
+  const response = await axios.post<{ accessToken: string; refreshToken: string }>(
     `${import.meta.env.VITE_API_BASE_URL}/auth/refresh`,
     { refresh_token: refreshToken }
   );
 
-  const { access_token, refresh_token } = response.data.data;
-  setTokens(access_token, refresh_token);
+  const { accessToken, refreshToken: newRefreshToken } = response.data;
+  setTokens(accessToken, newRefreshToken);
 
-  return access_token;
+  return accessToken;
 }
 
 // --- Auth Failure Callback ---

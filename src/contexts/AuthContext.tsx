@@ -16,15 +16,15 @@ import {
   setAuthFailureCallback,
   clearAuthFailureCallback,
 } from '@/lib/auth';
-import { transformUserProfile } from '@/lib/transformers';
+import { transformUserProfile, transformAuthUser } from '@/lib/transformers';
 import type { UserProfile } from '@/types/training';
-import type { ApiUserProfile } from '@/types/api';
+import type { ApiAuthUser, ApiUserProfile } from '@/types/api';
 
 interface AuthContextValue {
   user: UserProfile | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (accessToken: string, refreshToken: string, apiUser: ApiUserProfile) => void;
+  login: (accessToken: string, refreshToken: string, apiUser: ApiAuthUser) => void;
   logout: () => void;
 }
 
@@ -42,9 +42,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [queryClient]);
 
   const login = useCallback(
-    (accessToken: string, refreshToken: string, apiUser: ApiUserProfile) => {
+    (accessToken: string, refreshToken: string, apiUser: ApiAuthUser) => {
       setTokens(accessToken, refreshToken);
-      setUser(transformUserProfile(apiUser));
+      setUser(transformAuthUser(apiUser));
     },
     []
   );
