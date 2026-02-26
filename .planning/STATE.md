@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-02-25)
 
 **Core value:** Workers can access and complete assigned safety training through a mobile-first interface connected to ACETrakx backend
-**Current focus:** Phase 6 - API Foundation
+**Current focus:** Phase 7 - Authentication Flow
 
 ## Current Position
 
-Phase: 6 of 11 (API Foundation)
-Plan: 2 of 2 in current phase
+Phase: 7 of 11 (Authentication Flow)
+Plan: 1 of 2 in current phase
 Status: Executing
-Last activity: 2026-02-25 -- Completed 06-02-PLAN.md (API Types, Transformers, Query Keys)
+Last activity: 2026-02-26 -- Completed 07-01-PLAN.md (Auth Infrastructure)
 
-Progress: [========..............] 36% (5/11 phases complete, phase 6: 1/2 plans done)
+Progress: [============..........] 55% (6/11 phases complete, phase 7: 1/2 plans done)
 
 ## Performance Metrics
 
@@ -29,6 +29,7 @@ Progress: [========..............] 36% (5/11 phases complete, phase 6: 1/2 plans
 |-------|-------|-------|----------|
 | 1-5 (v1.0) | 7 | -- | -- |
 | 6 (API Foundation) | 1 | 2min | 2min |
+| 7 (Auth Flow) | 1 | 2min | 2min |
 
 **Recent Trend:**
 - v1.0 completed in single session
@@ -51,6 +52,9 @@ Recent decisions affecting current work:
 - refetchOnWindowFocus disabled for mobile construction workers on job sites (06-01)
 - Set correctAnswer to -1 as sentinel value for server-side graded quiz questions (06-02)
 - videoUrl/pdfUrl left undefined in transformModuleDetail -- populated from signed URL fetch separately (06-02)
+- AuthProvider placed inside QueryClientProvider, outside BrowserRouter (07-01)
+- Logout order: clearTokens -> queryClient.clear -> setUser(null) to prevent race conditions (07-01)
+- Auth failure callback pattern decouples Axios interceptor from React component tree (07-01)
 
 ### Pending Todos
 
@@ -65,5 +69,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-26
-Stopped at: Completed 06-01-PLAN.md (API Client Foundation)
+Stopped at: Completed 07-01-PLAN.md (Auth Infrastructure)
 Resume file: None
