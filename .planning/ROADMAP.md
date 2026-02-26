@@ -84,10 +84,11 @@ Plans:
   2. Dashboard shows active modules and recent certificates fetched from the API, not mock data
   3. Training page lists all modules from the API with working status filters (all, pending, in progress, complete, overdue)
   4. Training page supports pagination -- user can load additional pages of modules beyond the initial set
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 09-01: TBD
+- [ ] 09-01-PLAN.md -- Query hooks for profile, team ranking, paginated modules, and certificates
+- [ ] 09-02-PLAN.md -- Refactor DashboardPage and TrainingPage to use API hooks with pagination
 
 ### Phase 10: Forms, Uploads, and Safety
 **Goal**: Users can submit forms with photo attachments, report incidents with photos, view safety resources, and see proper loading and error states throughout the app
