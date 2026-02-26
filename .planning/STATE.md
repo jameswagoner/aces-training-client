@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-02-25)
 
 **Core value:** Workers can access and complete assigned safety training through a mobile-first interface connected to ACETrakx backend
-**Current focus:** Phase 8 - Module Content
+**Current focus:** Phase 9 (next phase)
 
 ## Current Position
 
-Phase: 8 of 11 (Module Content)
-Plan: 1 of 2 in current phase (1 complete)
-Status: In Progress
-Last activity: 2026-02-26 -- Completed 08-01-PLAN.md (Module Content Hooks)
+Phase: 8 of 11 (Module Content) -- COMPLETE
+Plan: 2 of 2 in current phase (2 complete)
+Status: Phase Complete
+Last activity: 2026-02-26 -- Completed 08-02-PLAN.md (Module Content Integration)
 
-Progress: [==============........] 68% (7.5/11 phases)
+Progress: [================......] 73% (8/11 phases)
 
 ## Performance Metrics
 
@@ -30,7 +30,7 @@ Progress: [==============........] 68% (7.5/11 phases)
 | 1-5 (v1.0) | 7 | -- | -- |
 | 6 (API Foundation) | 1 | 2min | 2min |
 | 7 (Auth Flow) | 2 | 4min | 2min |
-| 8 (Module Content) | 1 | 1min | 1min |
+| 8 (Module Content) | 2 | 3min | 1.5min |
 
 **Recent Trend:**
 - v1.0 completed in single session
@@ -38,6 +38,7 @@ Progress: [==============........] 68% (7.5/11 phases)
 
 *Updated after each plan completion*
 | Phase 08 P01 | 1min | 2 tasks | 3 files |
+| Phase 08 P02 | 2min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -63,6 +64,9 @@ Recent decisions affecting current work:
 - useReportProgress is plain useCallback (not useMutation) for fire-and-forget progress reporting (08-01)
 - Signed URL staleTime 2min / gcTime 5min -- conservative relative to assumed 5-15min TTL (08-01)
 - useCompleteModule invalidates modules+certificates+profile caches via Promise.all (08-01)
+- VideoPlayer conditionally rendered only when signed URL available, placeholder shown before fetch (08-02)
+- Quiz onComplete signature changed to (passed, score, total) for server-determined pass/fail (08-02)
+- All action buttons show Loader2 spinner + disabled state during mutations (08-02)
 
 ### Pending Todos
 
@@ -77,5 +81,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-26
-Stopped at: Completed 08-01-PLAN.md (Module Content Hooks)
+Stopped at: Completed 08-02-PLAN.md (Module Content Integration) -- Phase 8 complete
 Resume file: None

@@ -36,7 +36,7 @@ Requirements for API integration milestone. Each maps to roadmap phases.
 - [x] **MODC-05**: Video progress reported to API with debouncing (max once per 8 seconds)
 - [x] **MODC-06**: Quiz answers submitted to server for validation (replacing client-side scoring)
 - [x] **MODC-07**: Module completion called after quiz pass or form submission
-- [ ] **MODC-08**: Form definition fetched from API for form-type module steps
+- [x] **MODC-08**: Form definition fetched from API for form-type module steps
 - [x] **MODC-09**: Module completion invalidates module list, module detail, certificates, and profile query caches
 
 ### Dashboard and Training List
@@ -142,7 +142,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | MODC-05 | Phase 8 | Complete |
 | MODC-06 | Phase 8 | Complete |
 | MODC-07 | Phase 8 | Complete |
-| MODC-08 | Phase 8 | Pending |
+| MODC-08 | Phase 8 | Complete |
 | MODC-09 | Phase 8 | Complete |
 | DASH-01 | Phase 9 | Pending |
 | DASH-02 | Phase 9 | Pending |
