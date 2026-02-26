@@ -52,13 +52,33 @@ export async function refreshAccessToken(): Promise<string> {
 
   const response = await axios.post<{ accessToken: string; refreshToken: string }>(
     `${import.meta.env.VITE_API_BASE_URL}/auth/refresh`,
-    { refresh_token: refreshToken }
+    {},
+    { headers: { Authorization: `Bearer ${refreshToken}` } }
   );
 
   const { accessToken, refreshToken: newRefreshToken } = response.data;
   setTokens(accessToken, newRefreshToken);
 
   return accessToken;
+}
+
+/**
+ * Fire-and-forget logout call to the server.
+ * Sends POST /auth/logout with the current access token so the server
+ * can invalidate the session. Errors are silently swallowed -- the
+ * client-side token clearing handles the actual logout.
+ */
+export function logoutFromServer(): void {
+  const token = getAccessToken();
+  if (!token) return;
+
+  axios
+    .post(
+      `${import.meta.env.VITE_API_BASE_URL}/auth/logout`,
+      {},
+      { headers: { Authorization: `Bearer ${token}` } }
+    )
+    .catch(() => {});
 }
 
 // --- Auth Failure Callback ---

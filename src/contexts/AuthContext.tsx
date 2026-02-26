@@ -13,6 +13,7 @@ import {
   clearTokens,
   getRefreshToken,
   refreshAccessToken,
+  logoutFromServer,
   setAuthFailureCallback,
   clearAuthFailureCallback,
 } from '@/lib/auth';
@@ -36,6 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
 
   const logout = useCallback(() => {
+    logoutFromServer(); // fire-and-forget server notification
     clearTokens(); // tokens first to prevent race condition
     queryClient.clear(); // remove all cached data
     setUser(null); // clear user state
