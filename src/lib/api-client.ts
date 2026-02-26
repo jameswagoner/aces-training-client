@@ -1,5 +1,5 @@
 import axios, { type InternalAxiosRequestConfig, type AxiosError } from 'axios';
-import { getAccessToken, refreshAccessToken, clearTokens } from './auth';
+import { getAccessToken, refreshAccessToken, clearTokens, onAuthFailure } from './auth';
 
 /**
  * Axios instance configured for the ACETrakx API.
@@ -86,7 +86,7 @@ apiClient.interceptors.response.use(
       } catch (refreshError) {
         processQueue(refreshError, null);
         clearTokens();
-        window.location.href = '/';
+        onAuthFailure();
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

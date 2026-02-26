@@ -60,3 +60,27 @@ export async function refreshAccessToken(): Promise<string> {
 
   return access_token;
 }
+
+// --- Auth Failure Callback ---
+// Module-scoped callback that AuthContext sets on mount.
+// The Axios interceptor calls onAuthFailure() instead of window.location.href
+// to trigger a React-aware logout without full page reload.
+
+let _onAuthFailure: (() => void) | null = null;
+
+export function setAuthFailureCallback(cb: () => void): void {
+  _onAuthFailure = cb;
+}
+
+export function clearAuthFailureCallback(): void {
+  _onAuthFailure = null;
+}
+
+export function onAuthFailure(): void {
+  if (_onAuthFailure) {
+    _onAuthFailure();
+  } else {
+    // Fallback during bootstrap before AuthContext registers its callback
+    window.location.href = '/';
+  }
+}
