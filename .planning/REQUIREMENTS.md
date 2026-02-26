@@ -1,4 +1,4 @@
-# Requirements: ACES Training Client — v2.0 API Integration
+# Requirements: ACES Training Client -- v2.0 API Integration
 
 **Defined:** 2026-02-25
 **Core Value:** Workers can access and complete assigned safety training through a mobile-first interface connected to ACETrakx backend
@@ -121,58 +121,58 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUTH-01 | — | Pending |
-| AUTH-02 | — | Pending |
-| AUTH-03 | — | Pending |
-| AUTH-04 | — | Pending |
-| AUTH-05 | — | Pending |
-| AUTH-06 | — | Pending |
-| AUTH-07 | — | Pending |
-| AUTH-08 | — | Pending |
-| FLOW-01 | — | Pending |
-| FLOW-02 | — | Pending |
-| FLOW-03 | — | Pending |
-| FLOW-04 | — | Pending |
-| FLOW-05 | — | Pending |
-| FLOW-06 | — | Pending |
-| MODC-01 | — | Pending |
-| MODC-02 | — | Pending |
-| MODC-03 | — | Pending |
-| MODC-04 | — | Pending |
-| MODC-05 | — | Pending |
-| MODC-06 | — | Pending |
-| MODC-07 | — | Pending |
-| MODC-08 | — | Pending |
-| MODC-09 | — | Pending |
-| DASH-01 | — | Pending |
-| DASH-02 | — | Pending |
-| DASH-03 | — | Pending |
-| DASH-04 | — | Pending |
-| DASH-05 | — | Pending |
-| DASH-06 | — | Pending |
-| FORM-01 | — | Pending |
-| FORM-02 | — | Pending |
-| FORM-03 | — | Pending |
-| FORM-04 | — | Pending |
-| FORM-05 | — | Pending |
-| SAFE-01 | — | Pending |
-| SAFE-02 | — | Pending |
-| SAFE-03 | — | Pending |
-| SAFE-04 | — | Pending |
-| SAFE-05 | — | Pending |
-| UX-01 | — | Pending |
-| UX-02 | — | Pending |
-| UX-03 | — | Pending |
-| CLEN-01 | — | Pending |
-| CLEN-02 | — | Pending |
-| CLEN-03 | — | Pending |
-| CLEN-04 | — | Pending |
+| AUTH-01 | Phase 6 | Pending |
+| AUTH-02 | Phase 6 | Pending |
+| AUTH-03 | Phase 6 | Pending |
+| AUTH-04 | Phase 6 | Pending |
+| AUTH-05 | Phase 6 | Pending |
+| AUTH-06 | Phase 6 | Pending |
+| AUTH-07 | Phase 6 | Pending |
+| AUTH-08 | Phase 6 | Pending |
+| FLOW-01 | Phase 7 | Pending |
+| FLOW-02 | Phase 7 | Pending |
+| FLOW-03 | Phase 7 | Pending |
+| FLOW-04 | Phase 7 | Pending |
+| FLOW-05 | Phase 7 | Pending |
+| FLOW-06 | Phase 7 | Pending |
+| MODC-01 | Phase 8 | Pending |
+| MODC-02 | Phase 8 | Pending |
+| MODC-03 | Phase 8 | Pending |
+| MODC-04 | Phase 8 | Pending |
+| MODC-05 | Phase 8 | Pending |
+| MODC-06 | Phase 8 | Pending |
+| MODC-07 | Phase 8 | Pending |
+| MODC-08 | Phase 8 | Pending |
+| MODC-09 | Phase 8 | Pending |
+| DASH-01 | Phase 9 | Pending |
+| DASH-02 | Phase 9 | Pending |
+| DASH-03 | Phase 9 | Pending |
+| DASH-04 | Phase 9 | Pending |
+| DASH-05 | Phase 9 | Pending |
+| DASH-06 | Phase 9 | Pending |
+| FORM-01 | Phase 10 | Pending |
+| FORM-02 | Phase 10 | Pending |
+| FORM-03 | Phase 10 | Pending |
+| FORM-04 | Phase 10 | Pending |
+| FORM-05 | Phase 10 | Pending |
+| SAFE-01 | Phase 10 | Pending |
+| SAFE-02 | Phase 10 | Pending |
+| SAFE-03 | Phase 10 | Pending |
+| SAFE-04 | Phase 10 | Pending |
+| SAFE-05 | Phase 10 | Pending |
+| UX-01 | Phase 10 | Pending |
+| UX-02 | Phase 10 | Pending |
+| UX-03 | Phase 10 | Pending |
+| CLEN-01 | Phase 11 | Pending |
+| CLEN-02 | Phase 11 | Pending |
+| CLEN-03 | Phase 11 | Pending |
+| CLEN-04 | Phase 11 | Pending |
 
 **Coverage:**
-- v2.0 requirements: 45 total
-- Mapped to phases: 0
-- Unmapped: 45
+- v2.0 requirements: 46 total
+- Mapped to phases: 46
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-02-25*
-*Last updated: 2026-02-25 after initial definition*
+*Last updated: 2026-02-25 after roadmap creation*
