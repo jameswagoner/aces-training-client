@@ -140,6 +140,7 @@ export default function ModuleDetailPage() {
               <div className="max-w-3xl">
                 <ModuleForm
                   formDefinition={module.formDefinition}
+                  moduleId={id!}
                   onComplete={async () => {
                     await completeModule.mutateAsync();
                     toast.success('Form submitted successfully!');
