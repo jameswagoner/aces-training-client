@@ -1,12 +1,28 @@
-# ACES Training Client — Video Player Migration
+# ACES Training Client
 
 ## What This Is
 
-A construction safety training platform (React/TypeScript/Vite) that delivers training modules with video content, forms, and quizzes to field workers. The current video player uses video.js and needs to be replaced with a custom HLS.js-based player from the `video-player/` directory, which provides adaptive bitrate streaming, quality selection, and a modern UI.
+A construction safety training platform (React/TypeScript/Vite) that delivers training modules with video content, forms, and quizzes to field workers. The app features a custom HLS.js video player with adaptive streaming, and is being integrated with the ACETrakx Mobile API backend to replace mock data with live data.
 
 ## Core Value
 
-Workers can reliably watch training videos with adaptive quality that works on any connection — replacing the generic video.js player with a purpose-built HLS streaming player that supports quality selection, mobile-optimized controls, and better integration with the existing UI.
+Workers can access and complete their assigned safety training modules — watching videos, filling forms, taking quizzes — through a reliable mobile-first interface connected to the ACETrakx backend.
+
+## Current Milestone: v2.0 API Integration
+
+**Goal:** Replace all mock data with real ACETrakx Mobile API calls, delivering a fully functional crew member experience connected to the backend.
+
+**Target features:**
+- SMS OTP authentication with JWT token management
+- Live training module listing with pagination and filtering
+- Module detail with multi-step content (video, PDF, form)
+- Signed URL content delivery for video and PDF
+- Server-side quiz submission and validation
+- Form submission with multipart image upload
+- Certificate listing from backend
+- Incident reporting with photo upload
+- Safety resources (references, documents, emergency contacts)
+- User profile with live training stats
 
 ## Requirements
 
@@ -14,92 +30,88 @@ Workers can reliably watch training videos with adaptive quality that works on a
 
 <!-- Shipped and confirmed valuable. -->
 
-- ✓ Training module listing and browsing — existing (`src/pages/TrainingPage.tsx`)
-- ✓ Module detail view with video/form/quiz content switching — existing (`src/pages/ModuleDetailPage.tsx`)
-- ✓ Video playback with video.js — existing (`src/components/VideoPlayer.tsx`)
-- ✓ Multi-step quiz system with 80% pass threshold — existing (`src/components/ModuleQuiz.tsx`)
-- ✓ Dynamic form rendering from FormDefinition — existing (`src/components/ModuleForm.tsx`)
-- ✓ Incident report form — existing (`src/components/IncidentReportForm.tsx`)
-- ✓ Dashboard with progress tracking and team ranking — existing (`src/pages/DashboardPage.tsx`)
-- ✓ Responsive layout with desktop sidebar and mobile bottom nav — existing (`src/components/AppLayout.tsx`)
-- ✓ Safety reference page — existing (`src/pages/SafetyPage.tsx`)
-- ✓ User profile page — existing (`src/pages/ProfilePage.tsx`)
-- ✓ Login page with magic link flow (mocked) — existing (`src/pages/LoginPage.tsx`)
-- ✓ PWA support with manifest and service worker — existing (`public/manifest.json`)
+- ✓ Training module listing and browsing — v1.0
+- ✓ Module detail view with video/form/quiz content switching — v1.0
+- ✓ Custom HLS.js video player with adaptive streaming and quality selection — v1.0
+- ✓ Multi-step quiz system with 80% pass threshold — v1.0
+- ✓ Dynamic form rendering from FormDefinition — v1.0
+- ✓ Incident report form — v1.0
+- ✓ Dashboard with progress tracking and team ranking — v1.0
+- ✓ Responsive layout with desktop sidebar and mobile bottom nav — v1.0
+- ✓ Safety reference page — v1.0
+- ✓ User profile page — v1.0
+- ✓ Login page UI — v1.0
+- ✓ PWA support — v1.0
+- ✓ Keyboard shortcuts, auto-hide controls, error recovery — v1.0
+- ✓ Playback speed control, touch events, iOS Safari fallback — v1.0
 
 ### Active
 
 <!-- Current scope. Building toward these. -->
 
-- [ ] Replace video.js VideoPlayer with HLS.js-based player from `video-player/` directory
-- [ ] Integrate quality selection UI (4K, 1080p, 720p, Auto) into training module player
-- [ ] Integrate volume control with mute/unmute toggle
-- [ ] Integrate video timeline/progress bar with seek and buffering indicator
-- [ ] Support fullscreen mode toggle
-- [ ] Maintain existing VideoPlayer callback API (onProgress, onPlay, onPause, onEnded) for ModuleDetailPage integration
-- [ ] Remove video.js dependency from main app after migration
-- [ ] Ensure HLS.js player works with existing mock video URLs and real HLS streams
-- [ ] Mobile-optimized player controls that match existing app's design system
+- [ ] SMS OTP authentication flow replacing magic link mock
+- [ ] JWT token storage, refresh rotation, and auth interceptor
+- [ ] API client layer with base URL configuration
+- [ ] Training module list from paginated API with status filtering
+- [ ] Module detail with multi-step content resolution
+- [ ] Signed URL fetching for video and PDF content
+- [ ] Server-side quiz submission replacing client-side validation
+- [ ] Form submission with multipart image upload
+- [ ] Certificate listing from API
+- [ ] Incident reporting via multipart API endpoint
+- [ ] Safety references, documents, and emergency contacts from API
+- [ ] User profile and team ranking from API
+- [ ] Remove mock data layer entirely
 
 ### Out of Scope
 
-- Backend API integration — mock data layer stays as-is
-- Authentication system changes — login flow stays mocked
-- New page creation — only modifying existing video playback
-- Quiz or form system changes — unrelated to video player swap
-- video-player directory restructuring — use components as-is from that directory
+<!-- Explicit boundaries. Includes reasoning to prevent re-adding. -->
+
+- Department/Foreman admin views — crew member experience only for v2.0
+- Notification system — backend supports it but no UI design yet
+- Profile editing (PATCH /users/me) — read-only profile for now
+- Offline support — requires Service Worker caching strategy, defer to v3
+- Real-time updates / WebSockets — standard request/response sufficient
 
 ## Context
 
-The `video-player/` directory at the project root contains a standalone video player library built with React, TypeScript, and HLS.js. It has its own package.json (separate dependencies including hls.js, vitest, testing-library) and a complete component set:
+The ACETrakx Mobile API (OpenAPI 3.1.0, v2.0) is a Laravel-based backend providing:
+- SMS OTP auth with JWT access/refresh tokens (rotation on refresh)
+- BFF-style module endpoints (`/training/modules`) that wrap assignments into mobile-friendly shapes
+- Signed URLs for video (HLS) and PDF content with TTL
+- Server-side quiz validation with 80% pass threshold
+- Multipart form image upload (not base64)
+- Laravel-style pagination (links, meta with current_page/last_page/total)
+- Role-based access (admin, foreman, crew_member) — only crew_member in scope
 
-- `VideoPlayer.tsx` — Main player component with HLS initialization, play/pause, fullscreen, buffering
-- `QualitySelector.tsx` — Quality selection dropdown for adaptive bitrate streams
-- `VolumeControl.tsx` — Volume slider with mute toggle
-- `VideoTimeline.tsx` — Progress bar with seek and buffer visualization
-- `index.ts` — Exports all public components
+Key API differences from original mock data:
+- Auth: OTP code (6-digit) instead of magic link
+- Modules: Assignment-based with steps, not flat module objects
+- Content: Signed URLs fetched on-demand, not static URLs
+- Forms: `responses` key (not `formData`), image upload via separate endpoint
+- Incidents: `title` field, `occurred_at` datetime, multipart photos, lat/lng
+- Pagination: All list endpoints return `{ data, links, meta }`
+- IDs: Integer (not string) for most entities
 
-The current `src/components/VideoPlayer.tsx` uses video.js which:
-- Only supports MP4 format (`type: 'video/mp4'`)
-- Has no HLS adaptive streaming support
-- Uses imperative DOM manipulation (creates `video-js` element)
-- Provides basic callbacks (onProgress, onPlay, onPause, onEnded)
-
-The new HLS.js player:
-- Supports HLS adaptive bitrate streaming
-- Has quality selection (Auto, 720p, 1080p, 4K)
-- Uses React refs and hooks pattern (no imperative DOM)
-- Includes buffering progress visualization
-- Has mobile-optimized controls with auto-hide
-
-`ModuleDetailPage.tsx` is the primary consumer — it renders the VideoPlayer and tracks video progress to unlock quizzes after completion.
+API base: `https://{host}/api` (configurable)
 
 ## Constraints
 
-- **Dependency**: HLS.js must be added to the main app's package.json (currently only in video-player/)
-- **Compatibility**: The new player must maintain the same callback API surface used by ModuleDetailPage
-- **Styling**: Player must use the existing Tailwind/shadcn design tokens (colors, spacing, radii)
-- **Mobile**: Player UI must work with the existing responsive layout (mobile bottom nav, desktop sidebar)
-- **video.js removal**: video.js and its CSS import must be fully removed after migration
+- **API Contract**: Must conform to the ACETrakx OpenAPI spec exactly — no custom endpoints
+- **Auth**: JWT bearer token required on all endpoints except OTP send/verify
+- **Content Delivery**: Video/PDF URLs are time-limited signed URLs — must fetch fresh URL before playback
+- **File Upload**: Form images and incident photos use multipart/form-data, max 10MB each, max 5 files
+- **Pagination**: Must handle paginated responses for modules, assignments, certificates, incidents
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Copy components from video-player/ into src/components/ rather than importing from sibling directory | Keeps main app self-contained, avoids cross-package import complexity | Phase 2 |
-| Use HLS.js directly instead of video.js HLS plugin | video-player/ already has working HLS.js integration with quality selection; cleaner, smaller bundle | Phase 2 |
-| Maintain existing callback prop API | ModuleDetailPage depends on onProgress/onPlay/onPause/onEnded callbacks for module completion tracking | Phase 2 |
-| hls.js@^1.6.15 version locked to match prototype | Ensures consistency between prototype and main app; TypeScript types bundled in package | Phase 1 |
-| Player CSS tokens in existing :root block | Single source of truth; follows existing hsl(var(--name)) pattern | Phase 1 |
-| CSS-only spinner instead of Loader2 icon | Avoids extra import; animate-spin + border technique is lightweight | Phase 2 |
-| isBuffering starts true for initial load | Provides loading feedback from first render before HLS manifest parses | Phase 2 |
-| backBufferLength: 30 for memory safety | Prevents mobile devices from accumulating unbounded back-buffer during long sessions | Phase 2 |
-| Remove src from video element when HLS.js manages source | Prevents double-source race condition between native and HLS.js playback | Phase 2 |
-
-| Focus guard for keyboard shortcuts | Checks activeElement tagName (INPUT/TEXTAREA/SELECT) and contentEditable to prevent shortcuts in forms | Phase 3 |
-| retryKey state pattern for HLS re-init | Incrementing state triggers useEffect cleanup+re-run, ensuring all event handlers re-attach | Phase 3 |
-| Touch events mirror mouse handlers | onTouchStart/Move/End use e.touches[0].clientX matching mouse clientX pattern | Phase 3 |
-| playsInline for iOS | Required attribute for inline video playback on iOS devices | Phase 3 |
+| Copy components from video-player/ into src/ | Keeps main app self-contained | ✓ Good (v1.0) |
+| HLS.js directly instead of video.js | Cleaner, smaller bundle | ✓ Good (v1.0) |
+| Maintain callback prop API on player | ModuleDetailPage depends on it | ✓ Good (v1.0) |
+| Replace mock data completely (no fallback) | Clean codebase, API is the source of truth | — Pending |
+| Skip department/admin views for v2.0 | Focus on crew member experience | — Pending |
 
 ---
-*Last updated: 2026-02-25 after Phase 3*
+*Last updated: 2026-02-25 after milestone v2.0 started*
