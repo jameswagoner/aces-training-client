@@ -47,13 +47,17 @@ export interface TrainingModule {
 export interface UserProfile {
   id: string;
   name: string;
+  firstName?: string;
+  lastName?: string;
   email: string;
   phone?: string;
-  role: string;
-  company: string;
+  role?: string;
+  company?: string;
   avatar?: string;
   completedModules: number;
   totalModules: number;
+  department?: { id: number; name: string } | null;
+  employeeId?: string | null;
 }
 
 export interface Certificate {

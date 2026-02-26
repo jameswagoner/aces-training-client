@@ -53,7 +53,7 @@ export default function DashboardPage() {
     position: ranking.position,
     totalTeammates: ranking.totalTeamMembers,
   } : { position: 0, totalTeammates: 0 };
-  const userVideosWatched = ranking?.videosWatched ?? 0;
+  const userVideosWatched = ranking?.completedModules ?? 0;
 
   const isInitialLoad = profilePending && modulesPending;
   const isError = profileQuery.isError || modulesQuery.isError;

@@ -117,7 +117,7 @@ export default function SafetyPage() {
                       onClick={() => handleEmergencyCall(contact.phone)}
                     >
                       <Phone className="w-4 h-4" />
-                      {contact.name} - {contact.role}
+                      {contact.label} - {contact.category}
                     </Button>
                   ))}
                 </div>
@@ -222,7 +222,7 @@ export default function SafetyPage() {
               {documents.map((doc) => (
                 <a
                   key={doc.id}
-                  href={doc.file_url}
+                  href={doc.downloadUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block"
@@ -235,8 +235,8 @@ export default function SafetyPage() {
                       <div className="flex-1 min-w-0">
                         <h3 className="font-semibold text-foreground truncate">{doc.title}</h3>
                         <p className="text-sm text-muted-foreground">
-                          {doc.file_type.toUpperCase()}
-                          {doc.file_size !== null && ` - ${formatFileSize(doc.file_size)}`}
+                          {doc.fileType.toUpperCase()}
+                          {doc.fileSize !== null && ` - ${formatFileSize(doc.fileSize)}`}
                         </p>
                       </div>
                       <ChevronRight className="w-5 h-5 text-muted-foreground flex-shrink-0" />

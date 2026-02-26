@@ -2,11 +2,10 @@
  * API Response Types for ACETrakx Backend
  *
  * These types represent the raw shapes returned by the ACETrakx API.
- * All IDs are integers, all field names are snake_case, and list
- * endpoints return Laravel-style paginated envelopes.
+ * All field names are camelCase (as returned by the Laravel API resources).
  *
  * Use transformer functions in @/lib/transformers.ts to convert
- * these to the camelCase UI types in @/types/training.ts.
+ * these to the UI types in @/types/training.ts.
  */
 
 // ---------------------------------------------------------------------------
@@ -67,57 +66,53 @@ export interface ApiAuthResponse {
 // ---------------------------------------------------------------------------
 
 export interface ApiUserProfile {
-  id: number;
-  name: string;
+  id: string;
+  firstName: string;
+  lastName: string;
+  fullName: string;
   email: string;
-  phone: string | null;
-  role: string;
-  company: string;
-  avatar_url: string | null;
-  completed_modules: number;
-  total_modules: number;
+  phone: string;
+  employeeId: string | null;
+  department: { id: number; name: string } | null;
+  completedModules: number;
+  totalModules: number;
+  company: string | null;
 }
 
 // ---------------------------------------------------------------------------
 // Training Modules
 // ---------------------------------------------------------------------------
 
+export type ApiContentType = 'video' | 'pdf' | 'form';
+export type ApiAssignmentStatus = 'pending' | 'in_progress' | 'complete' | 'overdue';
+
 export interface ApiModuleListItem {
   id: number;
   title: string;
-  description: string | null;
-  estimated_duration: string | null;
-  assignment_status: 'pending' | 'in_progress' | 'complete' | 'overdue';
-  completion_percentage: number;
-  due_date: string | null;
-  category_name: string | null;
-  thumbnail_url: string | null;
-  content_type: 'video' | 'pdf' | 'form';
-  quiz_questions_count: number | null;
+  contentType: ApiContentType;
+  status: ApiAssignmentStatus;
+  progress: number;
+  dueDate: string | null;
+  isOverdue: boolean;
+  assignedAt: string;
+  thumbnail: string | null;
 }
 
 export interface ApiModuleStep {
-  id: number;
-  type: 'video' | 'pdf' | 'form' | 'quiz';
-  title: string;
   position: number;
-  content_url: string | null;
-  form_definition: ApiFormDefinition | null;
-  quiz_questions: ApiQuizQuestion[] | null;
+  title: string;
+  contentType: string;
+  contentId: string;
+  isCompleted: boolean;
+  completedAt: string | null;
+  lastPosition: unknown;
+  progressPercentage: number | null;
 }
 
-export interface ApiModuleDetail {
-  id: number;
-  title: string;
-  description: string | null;
-  estimated_duration: string | null;
-  assignment_status: 'pending' | 'in_progress' | 'complete' | 'overdue';
-  completion_percentage: number;
-  due_date: string | null;
-  category_name: string | null;
-  thumbnail_url: string | null;
-  content_type: 'video' | 'pdf' | 'form';
+export interface ApiModuleDetail extends ApiModuleListItem {
   steps: ApiModuleStep[];
+  description: string | null;
+  totalSteps: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -168,10 +163,10 @@ export interface ApiFormField {
 
 export interface ApiCertificate {
   id: number;
-  module_id: number;
-  module_name: string;
-  completed_at: string;
-  expires_at: string | null;
+  moduleName: string;
+  completedAt: string;
+  expiresAt: string | null;
+  assignmentId: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -189,8 +184,8 @@ export interface ApiTeamRanking {
 /** GET /user/team-ranking response -- current user's ranking summary for the dashboard. */
 export interface ApiTeamRankingSummary {
   position: number;
-  total_team_members: number;
-  videos_watched: number;
+  totalMembers: number;
+  completedModules: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -200,36 +195,59 @@ export interface ApiTeamRankingSummary {
 export interface ApiSafetyReference {
   id: number;
   title: string;
-  description: string | null;
   category: string;
+  categoryLabel: string;
+  icon: string | null;
+  content: string;
+  sortOrder: number;
+  isActive: boolean;
 }
 
 export interface ApiSafetyDocument {
   id: number;
   title: string;
-  file_url: string;
-  file_type: string;
-  file_size: number | null;
+  category: string;
+  categoryLabel: string;
+  description: string | null;
+  fileName: string;
+  fileSize: number;
+  fileType: string;
+  downloadUrl: string;
+  sortOrder: number;
+  isActive: boolean;
 }
 
 export interface ApiEmergencyContact {
   id: number;
-  name: string;
-  role: string;
+  label: string;
   phone: string;
-  email: string | null;
+  category: string;
+  description: string | null;
+  sortOrder: number;
+  isActive: boolean;
 }
 
 // ---------------------------------------------------------------------------
 // Incident Reports
 // ---------------------------------------------------------------------------
 
-/** POST /safety/incidents request body. Photos are sent as multipart, not in this JSON body. */
+export type ApiIncidentType =
+  | 'near_miss'
+  | 'minor_injury'
+  | 'major_injury'
+  | 'property_damage'
+  | 'environmental'
+  | 'equipment_failure'
+  | 'other';
+
+/** POST /training/incidents request body. Photos are sent as multipart, not in this JSON body. */
 export interface ApiIncidentReport {
+  type: ApiIncidentType;
   title: string;
   description: string;
   severity: 'low' | 'medium' | 'high' | 'critical';
   occurred_at: string; // ISO 8601
+  location: string | null;
   latitude: number | null;
   longitude: number | null;
 }
@@ -240,5 +258,6 @@ export interface ApiIncidentReport {
 
 export interface ApiSignedUrlResponse {
   url: string;
-  expires_at: string;
+  expiresAt: string;
+  ttlSeconds: number;
 }
