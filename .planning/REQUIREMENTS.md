@@ -20,8 +20,8 @@ Requirements for API integration milestone. Each maps to roadmap phases.
 
 ### Authentication Flow
 
-- [ ] **FLOW-01**: User can enter phone number and receive SMS OTP code
-- [ ] **FLOW-02**: User can enter 6-digit OTP code to authenticate and receive JWT tokens
+- [x] **FLOW-01**: User can enter phone number and receive SMS OTP code
+- [x] **FLOW-02**: User can enter 6-digit OTP code to authenticate and receive JWT tokens
 - [x] **FLOW-03**: User session persists across page refresh via refresh token in localStorage
 - [x] **FLOW-04**: Unauthenticated users are redirected to login page via route guards
 - [x] **FLOW-05**: User can log out, clearing tokens and React Query cache
@@ -129,8 +129,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AUTH-06 | Phase 6 | Complete |
 | AUTH-07 | Phase 6 | Complete |
 | AUTH-08 | Phase 6 | Complete |
-| FLOW-01 | Phase 7 | Pending |
-| FLOW-02 | Phase 7 | Pending |
+| FLOW-01 | Phase 7 | Complete |
+| FLOW-02 | Phase 7 | Complete |
 | FLOW-03 | Phase 7 | Complete |
 | FLOW-04 | Phase 7 | Complete |
 | FLOW-05 | Phase 7 | Complete |
