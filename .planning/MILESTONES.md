@@ -12,3 +12,13 @@ Replaced video.js with custom HLS.js player. Delivered adaptive bitrate streamin
 - Custom HLS.js player at `src/components/video-player/`
 - Callback API (onProgress, onPlay, onPause, onEnded) for module completion tracking
 - CSS tokens and Tailwind extensions for player theming
+
+## v2.0 API Integration (Shipped: 2026-02-26)
+
+**Phases completed:** 11 phases, 20 plans, 0 tasks
+
+**Key accomplishments:**
+- (none recorded)
+
+---
+
