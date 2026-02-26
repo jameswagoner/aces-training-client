@@ -134,7 +134,7 @@ None.
 | # | Description | Date | Commit | Status | Directory |
 |---|-------------|------|--------|--------|-----------|
 | 1 | fix unauthenticated error on profile fetch after OTP verification | 2026-02-26 | 275681c | Needs Review | [1-fix-unauthenticated-error-on-profile-fet](./quick/1-fix-unauthenticated-error-on-profile-fet/) |
-| 2 | fix API endpoint mismatches with OpenAPI spec | 2026-02-26 | 1813958 | Complete | [2-compare-openapi-yaml-to-endpoints-and-fi](./quick/2-compare-openapi-yaml-to-endpoints-and-fi/) |
+| 2 | compare openapi yaml to endpoints and fix mismatches or gaps | 2026-02-26 | 02034aa | Verified | [2-compare-openapi-yaml-to-endpoints-and-fi](./quick/2-compare-openapi-yaml-to-endpoints-and-fi/) |
 
 ## Session Continuity
 
