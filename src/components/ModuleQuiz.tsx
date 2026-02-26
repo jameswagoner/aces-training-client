@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, XCircle, ArrowRight, RotateCcw, Trophy } from 'lucide-react';
+import { CheckCircle2, XCircle, ArrowRight, RotateCcw, Trophy, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -10,58 +10,60 @@ import { cn } from '@/lib/utils';
 interface ModuleQuizProps {
   questions: QuizQuestion[];
   moduleTitle: string;
-  onComplete: (score: number, total: number) => void;
+  onComplete: (passed: boolean, score: number, total: number) => void;
   onRetry: () => void;
+  onSubmit: (answers: Record<string, number>) => Promise<{ passed: boolean; score: number; total_questions: number; correct_answers: number }>;
+  isSubmitting: boolean;
 }
 
-export function ModuleQuiz({ questions, moduleTitle, onComplete, onRetry }: ModuleQuizProps) {
+export function ModuleQuiz({ questions, moduleTitle, onComplete, onRetry, onSubmit, isSubmitting }: ModuleQuizProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
-  const [isAnswered, setIsAnswered] = useState(false);
-  const [correctCount, setCorrectCount] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
   const [showResults, setShowResults] = useState(false);
+  const [quizResult, setQuizResult] = useState<{ passed: boolean; score: number; total_questions: number; correct_answers: number } | null>(null);
 
   const question = questions[currentIndex];
-  const progressPercent = ((currentIndex + (isAnswered ? 1 : 0)) / questions.length) * 100;
-  const isCorrect = selectedAnswer === question?.correctAnswer;
-  const passed = correctCount >= Math.ceil(questions.length * 0.8);
+  const progressPercent = showResults ? 100 : (currentIndex / questions.length) * 100;
+  const isLastQuestion = currentIndex === questions.length - 1;
 
   const handleSelect = (index: number) => {
-    if (isAnswered) return;
     setSelectedAnswer(index);
   };
 
-  const handleConfirm = () => {
-    if (selectedAnswer === null) return;
-    setIsAnswered(true);
-    if (selectedAnswer === question.correctAnswer) {
-      setCorrectCount((prev) => prev + 1);
-    }
+  const handleSubmitQuiz = async (finalAnswers: Record<string, number>) => {
+    const result = await onSubmit(finalAnswers);
+    setQuizResult(result);
+    setShowResults(true);
+    onComplete(result.passed, result.correct_answers, result.total_questions);
   };
 
   const handleNext = () => {
-    if (currentIndex < questions.length - 1) {
+    if (selectedAnswer === null) return;
+
+    const updatedAnswers = { ...answers, [question.id]: selectedAnswer };
+    setAnswers(updatedAnswers);
+
+    if (!isLastQuestion) {
       setCurrentIndex((prev) => prev + 1);
       setSelectedAnswer(null);
-      setIsAnswered(false);
     } else {
-      const finalScore = correctCount + (isCorrect ? 0 : 0); // already counted
-      setShowResults(true);
-      onComplete(finalScore, questions.length);
+      handleSubmitQuiz(updatedAnswers);
     }
   };
 
   const handleRetry = () => {
     setCurrentIndex(0);
     setSelectedAnswer(null);
-    setIsAnswered(false);
-    setCorrectCount(0);
+    setAnswers({});
     setShowResults(false);
+    setQuizResult(null);
     onRetry();
   };
 
-  if (showResults) {
-    const scorePercent = Math.round((correctCount / questions.length) * 100);
+  if (showResults && quizResult) {
+    const scorePercent = quizResult.score;
+    const passed = quizResult.passed;
 
     return (
       <motion.div
@@ -96,7 +98,7 @@ export function ModuleQuiz({ questions, moduleTitle, onComplete, onRetry }: Modu
               {scorePercent}%
             </div>
             <p className="text-sm text-muted-foreground">
-              {correctCount} of {questions.length} correct
+              {quizResult.correct_answers} of {quizResult.total_questions} correct
             </p>
 
             <div className="pt-2 space-y-2">
@@ -107,7 +109,7 @@ export function ModuleQuiz({ questions, moduleTitle, onComplete, onRetry }: Modu
                 </Button>
               )}
               {passed && (
-                <Button variant="hero" size="lg" className="w-full" onClick={() => onComplete(correctCount, questions.length)}>
+                <Button variant="hero" size="lg" className="w-full" onClick={() => onComplete(quizResult.passed, quizResult.correct_answers, quizResult.total_questions)}>
                   <CheckCircle2 className="w-5 h-5" />
                   Complete Module
                 </Button>
@@ -153,18 +155,9 @@ export function ModuleQuiz({ questions, moduleTitle, onComplete, onRetry }: Modu
               <div className="space-y-2">
                 {question.options.map((option, index) => {
                   const isSelected = selectedAnswer === index;
-                  const isCorrectOption = index === question.correctAnswer;
 
                   let optionStyle = 'border-border bg-background hover:border-primary/50 hover:bg-primary/5';
-                  if (isAnswered) {
-                    if (isCorrectOption) {
-                      optionStyle = 'border-success bg-success/10';
-                    } else if (isSelected && !isCorrectOption) {
-                      optionStyle = 'border-danger bg-danger/10';
-                    } else {
-                      optionStyle = 'border-border bg-background opacity-50';
-                    }
-                  } else if (isSelected) {
+                  if (isSelected) {
                     optionStyle = 'border-primary bg-primary/10 ring-2 ring-primary/20';
                   }
 
@@ -172,9 +165,8 @@ export function ModuleQuiz({ questions, moduleTitle, onComplete, onRetry }: Modu
                     <motion.button
                       key={index}
                       type="button"
-                      whileTap={!isAnswered ? { scale: 0.98 } : {}}
+                      whileTap={{ scale: 0.98 }}
                       onClick={() => handleSelect(index)}
-                      disabled={isAnswered}
                       className={cn(
                         'w-full text-left p-3 md:p-4 rounded-xl border-2 transition-all flex items-center gap-3',
                         optionStyle
@@ -182,26 +174,13 @@ export function ModuleQuiz({ questions, moduleTitle, onComplete, onRetry }: Modu
                     >
                       <span className={cn(
                         'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 border-2',
-                        isAnswered && isCorrectOption
-                          ? 'border-success bg-success text-success-foreground'
-                          : isAnswered && isSelected && !isCorrectOption
-                          ? 'border-danger bg-danger text-danger-foreground'
-                          : isSelected
+                        isSelected
                           ? 'border-primary bg-primary text-primary-foreground'
                           : 'border-muted-foreground/30 text-muted-foreground'
                       )}>
-                        {isAnswered && isCorrectOption ? (
-                          <CheckCircle2 className="w-4 h-4" />
-                        ) : isAnswered && isSelected && !isCorrectOption ? (
-                          <XCircle className="w-4 h-4" />
-                        ) : (
-                          String.fromCharCode(65 + index)
-                        )}
+                        {String.fromCharCode(65 + index)}
                       </span>
-                      <span className={cn(
-                        'text-sm font-medium',
-                        isAnswered && isCorrectOption ? 'text-success' : 'text-foreground'
-                      )}>
+                      <span className="text-sm font-medium text-foreground">
                         {option}
                       </span>
                     </motion.button>
@@ -215,33 +194,27 @@ export function ModuleQuiz({ questions, moduleTitle, onComplete, onRetry }: Modu
 
       {/* Action button */}
       <div>
-        {!isAnswered ? (
-          <Button
-            variant="hero"
-            size="lg"
-            className="w-full"
-            disabled={selectedAnswer === null}
-            onClick={handleConfirm}
-          >
-            Confirm Answer
-          </Button>
-        ) : (
-          <Button
-            variant="hero"
-            size="lg"
-            className="w-full"
-            onClick={handleNext}
-          >
-            {currentIndex < questions.length - 1 ? (
-              <>
-                Next Question
-                <ArrowRight className="w-5 h-5" />
-              </>
-            ) : (
-              'See Results'
-            )}
-          </Button>
-        )}
+        <Button
+          variant="hero"
+          size="lg"
+          className="w-full"
+          disabled={selectedAnswer === null || isSubmitting}
+          onClick={handleNext}
+        >
+          {isSubmitting ? (
+            <>
+              <Loader2 className="w-5 h-5 animate-spin" />
+              Submitting...
+            </>
+          ) : isLastQuestion ? (
+            'Submit Quiz'
+          ) : (
+            <>
+              Next Question
+              <ArrowRight className="w-5 h-5" />
+            </>
+          )}
+        </Button>
       </div>
     </div>
   );
