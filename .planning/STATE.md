@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-02-25)
 
 **Core value:** Workers can access and complete assigned safety training through a mobile-first interface connected to ACETrakx backend
-**Current focus:** Phase 8 - Dashboard & Training (next)
+**Current focus:** Phase 8 - Module Content
 
 ## Current Position
 
-Phase: 7 of 11 (Authentication Flow) -- COMPLETE
-Plan: 2 of 2 in current phase (all done)
-Status: Phase Complete
-Last activity: 2026-02-26 -- Completed 07-02-PLAN.md (Login Page OTP Flow)
+Phase: 8 of 11 (Module Content)
+Plan: 1 of 2 in current phase (1 complete)
+Status: In Progress
+Last activity: 2026-02-26 -- Completed 08-01-PLAN.md (Module Content Hooks)
 
-Progress: [==============........] 64% (7/11 phases complete)
+Progress: [==============........] 68% (7.5/11 phases)
 
 ## Performance Metrics
 
@@ -30,12 +30,14 @@ Progress: [==============........] 64% (7/11 phases complete)
 | 1-5 (v1.0) | 7 | -- | -- |
 | 6 (API Foundation) | 1 | 2min | 2min |
 | 7 (Auth Flow) | 2 | 4min | 2min |
+| 8 (Module Content) | 1 | 1min | 1min |
 
 **Recent Trend:**
 - v1.0 completed in single session
 - Trend: Stable
 
 *Updated after each plan completion*
+| Phase 08 P01 | 1min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -58,6 +60,9 @@ Recent decisions affecting current work:
 - InputOTP onComplete auto-submits verification without separate button press (07-02)
 - Resend cooldown set to 60 seconds matching typical SMS OTP rate limits (07-02)
 - Smartphone icon for OTP step (not CheckCircle2) since verification is not yet complete (07-02)
+- useReportProgress is plain useCallback (not useMutation) for fire-and-forget progress reporting (08-01)
+- Signed URL staleTime 2min / gcTime 5min -- conservative relative to assumed 5-15min TTL (08-01)
+- useCompleteModule invalidates modules+certificates+profile caches via Promise.all (08-01)
 
 ### Pending Todos
 
@@ -72,5 +77,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-26
-Stopped at: Completed 07-02-PLAN.md (Login Page OTP Flow) -- Phase 7 complete
+Stopped at: Completed 08-01-PLAN.md (Module Content Hooks)
 Resume file: None

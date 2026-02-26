@@ -29,15 +29,15 @@ Requirements for API integration milestone. Each maps to roadmap phases.
 
 ### Module Content
 
-- [ ] **MODC-01**: User can view module detail with steps from API
-- [ ] **MODC-02**: Video player receives fresh signed URL fetched immediately before playback
-- [ ] **MODC-03**: PDF content uses signed URL fetched on demand
-- [ ] **MODC-04**: Module start lifecycle called when user begins a pending module
-- [ ] **MODC-05**: Video progress reported to API with debouncing (max once per 8 seconds)
-- [ ] **MODC-06**: Quiz answers submitted to server for validation (replacing client-side scoring)
-- [ ] **MODC-07**: Module completion called after quiz pass or form submission
+- [x] **MODC-01**: User can view module detail with steps from API
+- [x] **MODC-02**: Video player receives fresh signed URL fetched immediately before playback
+- [x] **MODC-03**: PDF content uses signed URL fetched on demand
+- [x] **MODC-04**: Module start lifecycle called when user begins a pending module
+- [x] **MODC-05**: Video progress reported to API with debouncing (max once per 8 seconds)
+- [x] **MODC-06**: Quiz answers submitted to server for validation (replacing client-side scoring)
+- [x] **MODC-07**: Module completion called after quiz pass or form submission
 - [ ] **MODC-08**: Form definition fetched from API for form-type module steps
-- [ ] **MODC-09**: Module completion invalidates module list, module detail, certificates, and profile query caches
+- [x] **MODC-09**: Module completion invalidates module list, module detail, certificates, and profile query caches
 
 ### Dashboard and Training List
 
@@ -135,15 +135,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FLOW-04 | Phase 7 | Complete |
 | FLOW-05 | Phase 7 | Complete |
 | FLOW-06 | Phase 7 | Complete |
-| MODC-01 | Phase 8 | Pending |
-| MODC-02 | Phase 8 | Pending |
-| MODC-03 | Phase 8 | Pending |
-| MODC-04 | Phase 8 | Pending |
-| MODC-05 | Phase 8 | Pending |
-| MODC-06 | Phase 8 | Pending |
-| MODC-07 | Phase 8 | Pending |
+| MODC-01 | Phase 8 | Complete |
+| MODC-02 | Phase 8 | Complete |
+| MODC-03 | Phase 8 | Complete |
+| MODC-04 | Phase 8 | Complete |
+| MODC-05 | Phase 8 | Complete |
+| MODC-06 | Phase 8 | Complete |
+| MODC-07 | Phase 8 | Complete |
 | MODC-08 | Phase 8 | Pending |
-| MODC-09 | Phase 8 | Pending |
+| MODC-09 | Phase 8 | Complete |
 | DASH-01 | Phase 9 | Pending |
 | DASH-02 | Phase 9 | Pending |
 | DASH-03 | Phase 9 | Pending |
