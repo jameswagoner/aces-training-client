@@ -72,10 +72,10 @@ Requirements for API integration milestone. Each maps to roadmap phases.
 
 ### Cleanup
 
-- [ ] **CLEN-01**: mockData.ts deleted from src/data/
-- [ ] **CLEN-02**: No file in src/ imports from mockData
-- [ ] **CLEN-03**: All mock-specific type fields removed or updated to match API shapes
-- [ ] **CLEN-04**: App builds successfully with zero TypeScript errors after mock removal
+- [x] **CLEN-01**: mockData.ts deleted from src/data/
+- [x] **CLEN-02**: No file in src/ imports from mockData
+- [x] **CLEN-03**: All mock-specific type fields removed or updated to match API shapes
+- [x] **CLEN-04**: App builds successfully with zero TypeScript errors after mock removal
 
 ## v3 Requirements
 
@@ -163,10 +163,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UX-01 | Phase 10 | Complete |
 | UX-02 | Phase 10 | Complete |
 | UX-03 | Phase 10 | Complete |
-| CLEN-01 | Phase 11 | Pending |
-| CLEN-02 | Phase 11 | Pending |
-| CLEN-03 | Phase 11 | Pending |
-| CLEN-04 | Phase 11 | Pending |
+| CLEN-01 | Phase 11 | Complete |
+| CLEN-02 | Phase 11 | Complete |
+| CLEN-03 | Phase 11 | Complete |
+| CLEN-04 | Phase 11 | Complete |
 
 **Coverage:**
 - v2.0 requirements: 46 total
