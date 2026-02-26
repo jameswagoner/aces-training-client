@@ -50,19 +50,19 @@ Requirements for API integration milestone. Each maps to roadmap phases.
 
 ### Forms and Uploads
 
-- [ ] **FORM-01**: Form images uploaded via multipart endpoint before form submission
-- [ ] **FORM-02**: Form submission sends responses to API with uploaded image paths
-- [ ] **FORM-03**: Incident report submitted via multipart with photo attachments
+- [x] **FORM-01**: Form images uploaded via multipart endpoint before form submission
+- [x] **FORM-02**: Form submission sends responses to API with uploaded image paths
+- [x] **FORM-03**: Incident report submitted via multipart with photo attachments
 - [ ] **FORM-04**: Incident form fields match API contract (title, occurred_at ISO datetime, lat/lng, severity enum)
 - [ ] **FORM-05**: Photo state uses File objects with createObjectURL preview (not base64)
 
 ### Safety and Profile
 
-- [ ] **SAFE-01**: Safety page displays references from API
-- [ ] **SAFE-02**: Safety page displays documents with signed download URLs
-- [ ] **SAFE-03**: Safety page displays emergency contacts from API
+- [x] **SAFE-01**: Safety page displays references from API
+- [x] **SAFE-02**: Safety page displays documents with signed download URLs
+- [x] **SAFE-03**: Safety page displays emergency contacts from API
 - [ ] **SAFE-04**: Profile page displays user data from API
-- [ ] **SAFE-05**: Certificate list on profile page comes from paginated API
+- [x] **SAFE-05**: Certificate list on profile page comes from paginated API
 
 ### Loading and Error States
 
@@ -150,16 +150,16 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DASH-04 | Phase 9 | Complete |
 | DASH-05 | Phase 9 | Complete |
 | DASH-06 | Phase 9 | Complete |
-| FORM-01 | Phase 10 | Pending |
-| FORM-02 | Phase 10 | Pending |
-| FORM-03 | Phase 10 | Pending |
+| FORM-01 | Phase 10 | Complete |
+| FORM-02 | Phase 10 | Complete |
+| FORM-03 | Phase 10 | Complete |
 | FORM-04 | Phase 10 | Pending |
 | FORM-05 | Phase 10 | Pending |
-| SAFE-01 | Phase 10 | Pending |
-| SAFE-02 | Phase 10 | Pending |
-| SAFE-03 | Phase 10 | Pending |
+| SAFE-01 | Phase 10 | Complete |
+| SAFE-02 | Phase 10 | Complete |
+| SAFE-03 | Phase 10 | Complete |
 | SAFE-04 | Phase 10 | Pending |
-| SAFE-05 | Phase 10 | Pending |
+| SAFE-05 | Phase 10 | Complete |
 | UX-01 | Phase 10 | Complete |
 | UX-02 | Phase 10 | Complete |
 | UX-03 | Phase 10 | Complete |

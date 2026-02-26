@@ -10,9 +10,9 @@ See: .planning/PROJECT.md (updated 2026-02-25)
 ## Current Position
 
 Phase: 10 of 11 (Forms and Incident Reports) -- IN PROGRESS
-Plan: 2 of 4 in current phase (1 complete)
+Plan: 3 of 4 in current phase (2 complete)
 Status: In Progress
-Last activity: 2026-02-26 -- Completed 10-02-PLAN.md (UX Building Blocks)
+Last activity: 2026-02-26 -- Completed 10-01-PLAN.md (Safety/Form/Incident Hooks)
 
 Progress: [==================..] 82% (9/11 phases)
 
@@ -43,6 +43,7 @@ Progress: [==================..] 82% (9/11 phases)
 | Phase 09 P01 | 2min | 2 tasks | 6 files |
 | Phase 09 P02 | 2min | 2 tasks | 2 files |
 | Phase 10 P02 | 1min | 2 tasks | 7 files |
+| Phase 10 P01 | 3min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -79,6 +80,9 @@ Recent decisions affecting current work:
 - Total count shown from API meta.total, not local array length (09-02)
 - ErrorState uses destructive/10 background for AlertTriangle icon container -- consistent with shadcn destructive color tokens (10-02)
 - Skeleton components mirror exact page container classes for seamless loading-to-content transitions (10-02)
+- [Phase 10]: Safety API responses wrapped in { data: T[] } envelope, unwrapped in queryFn (10-01)
+- [Phase 10]: FormData text fields appended before file fields for consistent multipart ordering (10-01)
+- [Phase 10]: Axios auto-detects FormData Content-Type -- no manual header override needed (10-01)
 
 ### Pending Todos
 
@@ -93,5 +97,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-26
-Stopped at: Completed 10-02-PLAN.md (UX Building Blocks)
+Stopped at: Completed 10-01-PLAN.md (Safety/Form/Incident Hooks)
 Resume file: None
