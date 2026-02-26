@@ -15,7 +15,7 @@ export function useCertificates() {
   return useQuery({
     queryKey: queryKeys.certificates.list(),
     queryFn: async () => {
-      const response = await apiClient.get<ApiPaginatedResponse<ApiCertificate>>('/certificates');
+      const response = await apiClient.get<ApiPaginatedResponse<ApiCertificate>>('/training/certificates');
       return response.data.data.map(transformCertificate);
     },
   });
@@ -40,7 +40,7 @@ export function usePaginatedCertificates() {
     queryKey: queryKeys.certificates.list({ page: undefined }),
     queryFn: async ({ pageParam }) => {
       const response = await apiClient.get<ApiPaginatedResponse<ApiCertificate>>(
-        '/certificates',
+        '/training/certificates',
         { params: { page: pageParam } }
       );
       return {

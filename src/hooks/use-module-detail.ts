@@ -16,8 +16,8 @@ export function useModuleDetail(id: string) {
   return useQuery({
     queryKey: queryKeys.modules.detail(id),
     queryFn: async () => {
-      const response = await apiClient.get<ApiModuleDetail>(`/modules/${id}`);
-      return transformModuleDetail(response.data);
+      const response = await apiClient.get<{ data: ApiModuleDetail }>(`/training/modules/${id}`);
+      return transformModuleDetail(response.data.data);
     },
     enabled: !!id,
   });

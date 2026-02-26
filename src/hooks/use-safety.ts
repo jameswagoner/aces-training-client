@@ -17,7 +17,7 @@ export function useSafetyReferences() {
     queryKey: queryKeys.safety.references(),
     queryFn: async () => {
       const response = await apiClient.get<{ data: ApiSafetyReference[] }>(
-        '/safety/references'
+        '/training/safety/references'
       );
       return response.data.data;
     },
@@ -33,7 +33,7 @@ export function useSafetyDocuments() {
     queryKey: queryKeys.safety.documents(),
     queryFn: async () => {
       const response = await apiClient.get<{ data: ApiSafetyDocument[] }>(
-        '/safety/documents'
+        '/training/safety/documents'
       );
       return response.data.data;
     },
@@ -49,7 +49,7 @@ export function useEmergencyContacts() {
     queryKey: queryKeys.safety.emergencyContacts(),
     queryFn: async () => {
       const response = await apiClient.get<{ data: ApiEmergencyContact[] }>(
-        '/safety/emergency-contacts'
+        '/training/safety/emergency-contacts'
       );
       return response.data.data;
     },

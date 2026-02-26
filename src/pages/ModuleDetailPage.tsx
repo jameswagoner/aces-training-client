@@ -223,7 +223,7 @@ export default function ModuleDetailPage() {
                         title={module.title}
                         onProgress={(percent) => {
                           setVideoProgress(percent);
-                          reportProgress(percent);
+                          reportProgress('video', percent);
                         }}
                         onPlay={() => setIsPlaying(true)}
                         onPause={() => setIsPlaying(false)}

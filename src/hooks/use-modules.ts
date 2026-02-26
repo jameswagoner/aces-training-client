@@ -24,7 +24,7 @@ export function useModules(params?: UseModulesParams) {
   }>({
     queryKey: queryKeys.modules.list(params),
     queryFn: async ({ pageParam }) => {
-      const response = await apiClient.get<ApiPaginatedResponse<ApiModuleListItem>>('/modules', {
+      const response = await apiClient.get<ApiPaginatedResponse<ApiModuleListItem>>('/training/modules', {
         params: { page: pageParam, status: params?.status },
       });
       return {
@@ -50,7 +50,7 @@ export function useDashboardModules() {
   return useQuery({
     queryKey: queryKeys.modules.list(),
     queryFn: async () => {
-      const response = await apiClient.get<ApiPaginatedResponse<ApiModuleListItem>>('/modules', {
+      const response = await apiClient.get<ApiPaginatedResponse<ApiModuleListItem>>('/training/modules', {
         params: { page: 1 },
       });
       return {

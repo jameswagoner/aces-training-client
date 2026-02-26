@@ -28,7 +28,7 @@ export function useSubmitForm(moduleId: string) {
       photos.forEach((file) => formData.append('photos[]', file));
 
       const response = await apiClient.post(
-        `/modules/${moduleId}/form-submit`,
+        `/training/modules/${moduleId}/form-submit`,
         formData
       );
       return response.data;

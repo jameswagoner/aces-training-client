@@ -23,11 +23,22 @@ import {
 import { useSubmitIncident } from '@/hooks/use-submit-incident';
 import { parseValidationErrors } from '@/lib/validation-errors';
 import { toast } from 'sonner';
+import type { ApiIncidentType } from '@/types/api';
 
 interface IncidentReportFormProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
+
+const incidentTypes: { value: ApiIncidentType; label: string }[] = [
+  { value: 'near_miss', label: 'Near Miss' },
+  { value: 'minor_injury', label: 'Minor Injury' },
+  { value: 'major_injury', label: 'Major Injury' },
+  { value: 'property_damage', label: 'Property Damage' },
+  { value: 'environmental', label: 'Environmental' },
+  { value: 'equipment_failure', label: 'Equipment Failure' },
+  { value: 'other', label: 'Other' },
+];
 
 const severityLevels = [
   { value: 'low', label: 'Low', color: 'bg-success' },
@@ -37,6 +48,7 @@ const severityLevels = [
 ];
 
 export function IncidentReportForm({ open, onOpenChange }: IncidentReportFormProps) {
+  const [incidentType, setIncidentType] = useState('');
   const [title, setTitle] = useState('');
   const [severity, setSeverity] = useState('');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
@@ -67,6 +79,7 @@ export function IncidentReportForm({ open, onOpenChange }: IncidentReportFormPro
   };
 
   const resetForm = () => {
+    setIncidentType('');
     setTitle('');
     setSeverity('');
     setDate(new Date().toISOString().split('T')[0]);
@@ -85,10 +98,12 @@ export function IncidentReportForm({ open, onOpenChange }: IncidentReportFormPro
 
     try {
       await submitIncident.mutateAsync({
+        type: incidentType as ApiIncidentType,
         title,
         description,
         severity: severity as 'low' | 'medium' | 'high' | 'critical',
         occurred_at,
+        location: location || null,
         latitude: null,
         longitude: null,
         photos,
@@ -118,6 +133,26 @@ export function IncidentReportForm({ open, onOpenChange }: IncidentReportFormPro
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Incident Type */}
+          <div className="space-y-2">
+            <Label htmlFor="incidentType">Incident Type *</Label>
+            <Select required value={incidentType} onValueChange={setIncidentType}>
+              <SelectTrigger id="incidentType">
+                <SelectValue placeholder="Select incident type" />
+              </SelectTrigger>
+              <SelectContent>
+                {incidentTypes.map((t) => (
+                  <SelectItem key={t.value} value={t.value}>
+                    {t.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {fieldErrors.type && (
+              <p className="text-sm text-destructive">{fieldErrors.type}</p>
+            )}
+          </div>
+
           {/* Title */}
           <div className="space-y-2">
             <Label htmlFor="title">Title *</Label>

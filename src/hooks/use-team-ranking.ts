@@ -12,8 +12,8 @@ export function useTeamRanking() {
   return useQuery({
     queryKey: queryKeys.user.ranking(),
     queryFn: async () => {
-      const response = await apiClient.get<ApiTeamRankingSummary>('/user/team-ranking');
-      return transformTeamRanking(response.data);
+      const response = await apiClient.get<{ data: ApiTeamRankingSummary }>('/user/team-ranking');
+      return transformTeamRanking(response.data.data);
     },
   });
 }

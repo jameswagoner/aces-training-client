@@ -21,7 +21,7 @@ export function useStartModule(moduleId: string) {
 
   return useMutation({
     mutationFn: async () => {
-      const response = await apiClient.post(`/modules/${moduleId}/start`);
+      const response = await apiClient.post(`/training/modules/${moduleId}/start`);
       return response.data;
     },
     onSuccess: () => {
@@ -45,12 +45,15 @@ export function useStartModule(moduleId: string) {
  *
  * The callback enforces a minimum 8-second interval between API calls
  * to prevent flooding the backend during continuous video playback.
+ *
+ * @param moduleId - The module (assignment) ID
+ * @returns A callback accepting (step, percentage, lastPosition)
  */
 export function useReportProgress(moduleId: string) {
   const lastReportRef = useRef<number>(0);
 
   return useCallback(
-    (progress: number) => {
+    (step: string, percentage: number, lastPosition: unknown = null) => {
       const now = Date.now();
       if (now - lastReportRef.current < PROGRESS_THROTTLE_MS) {
         return;
@@ -59,8 +62,10 @@ export function useReportProgress(moduleId: string) {
       lastReportRef.current = now;
 
       apiClient
-        .post(`/modules/${moduleId}/progress`, {
-          progress: Math.round(progress),
+        .post(`/training/modules/${moduleId}/progress`, {
+          step,
+          percentage: Math.round(percentage),
+          lastPosition,
         })
         .catch(() => {});
     },
@@ -88,7 +93,7 @@ export function useSubmitQuiz(moduleId: string) {
   return useMutation({
     mutationFn: async (answers: Record<string, number>) => {
       const response = await apiClient.post<ApiQuizSubmissionResponse>(
-        `/modules/${moduleId}/quiz-submit`,
+        `/training/modules/${moduleId}/quiz-submit`,
         { answers }
       );
       return response.data;
@@ -114,7 +119,7 @@ export function useCompleteModule(moduleId: string) {
 
   return useMutation({
     mutationFn: async () => {
-      const response = await apiClient.post(`/modules/${moduleId}/complete`);
+      const response = await apiClient.post(`/training/modules/${moduleId}/complete`);
       return response.data;
     },
     onSuccess: () => {
