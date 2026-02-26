@@ -69,11 +69,11 @@ Plans:
   2. Video content plays from a freshly fetched signed URL without 403 errors, and PDF content opens from a signed URL
   3. Watching a video reports progress to the API (debounced, no more than once per 8 seconds) and quiz answers are submitted to the server for grading
   4. Completing a module (quiz pass or form submission) updates the module status, and the dashboard, module list, certificates, and profile all reflect the change without manual refresh
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 08-01: TBD
-- [ ] 08-02: TBD
+- [ ] 08-01-PLAN.md -- React Query hooks for module detail, signed URLs, and lifecycle mutations (start, progress, quiz, complete)
+- [ ] 08-02-PLAN.md -- Refactor ModuleDetailPage and ModuleQuiz to use API hooks with server-side quiz grading
 
 ### Phase 9: Dashboard and Training List
 **Goal**: Users can browse the dashboard and training list with real data from the API -- profile stats, team ranking, active modules, certificates, and paginated module browsing all come from live endpoints
