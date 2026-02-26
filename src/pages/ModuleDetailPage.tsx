@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { 
-  ArrowLeft, 
-  Clock, 
-  Play, 
+import {
+  ArrowLeft,
+  Clock,
+  Play,
   CheckCircle2,
   HelpCircle,
   FileText,
   BookOpen,
   ClipboardList,
+  Loader2,
 } from 'lucide-react';
 import { AppLayout } from '@/components/AppLayout';
 import { Button } from '@/components/ui/button';
@@ -19,7 +20,9 @@ import { Progress } from '@/components/ui/progress';
 import { VideoPlayer } from '@/components/video-player';
 import { ModuleQuiz } from '@/components/ModuleQuiz';
 import { ModuleForm } from '@/components/ModuleForm';
-import { mockModules } from '@/data/mockData';
+import { useModuleDetail } from '@/hooks/use-module-detail';
+import { useSignedUrl } from '@/hooks/use-signed-url';
+import { useStartModule, useReportProgress, useSubmitQuiz, useCompleteModule } from '@/hooks/use-module-mutations';
 import { toast } from 'sonner';
 
 export default function ModuleDetailPage() {
@@ -31,9 +34,49 @@ export default function ModuleDetailPage() {
   const [showQuiz, setShowQuiz] = useState(false);
   const [showForm, setShowForm] = useState(false);
 
-  const module = mockModules.find((m) => m.id === id);
+  const { data: module, isLoading, isError } = useModuleDetail(id!);
+  const { data: videoUrl, refetch: fetchVideoUrl } = useSignedUrl(id!, 'video');
+  const { data: pdfUrl, refetch: fetchPdfUrl } = useSignedUrl(id!, 'pdf');
+  const startModule = useStartModule(id!);
+  const reportProgress = useReportProgress(id!);
+  const submitQuiz = useSubmitQuiz(id!);
+  const completeModule = useCompleteModule(id!);
 
-  if (!module) {
+  const handleStartTraining = async () => {
+    // Start module lifecycle if pending
+    if (module?.status === 'pending') {
+      await startModule.mutateAsync();
+    }
+
+    if (module?.contentType === 'pdf') {
+      const { data: url } = await fetchPdfUrl();
+      if (url) {
+        window.open(url, '_blank');
+      }
+    } else if (module?.contentType === 'video') {
+      await fetchVideoUrl();
+      // videoUrl will be populated from useSignedUrl data after refetch
+    }
+  };
+
+  const handleStartForm = async () => {
+    if (module?.status === 'pending') {
+      await startModule.mutateAsync();
+    }
+    setShowForm(true);
+  };
+
+  if (isLoading) {
+    return (
+      <AppLayout title="">
+        <div className="flex items-center justify-center py-20">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </AppLayout>
+    );
+  }
+
+  if (isError || !module) {
     return (
       <AppLayout title="Module Not Found">
         <div className="flex items-center justify-center py-20">
@@ -42,39 +85,6 @@ export default function ModuleDetailPage() {
       </AppLayout>
     );
   }
-
-  const handleStartTraining = () => {
-    if (module.contentType === 'pdf') {
-      toast.success('Opening PDF document...');
-      // Simulate reading progress
-      const interval = setInterval(() => {
-        setVideoProgress((prev) => {
-          if (prev >= 100) {
-            clearInterval(interval);
-            setContentCompleted(true);
-            return 100;
-          }
-          return prev + 10;
-        });
-      }, 800);
-    } else {
-      setIsPlaying(true);
-      toast.success('Training started!');
-      // Simulate video progress
-      const interval = setInterval(() => {
-        setVideoProgress((prev) => {
-          if (prev >= 100) {
-            clearInterval(interval);
-            setIsPlaying(false);
-            setContentCompleted(true);
-            return 100;
-          }
-          return prev + 5;
-        });
-      }, 500);
-    }
-  };
-
 
   const headerLeft = (
     <Button
@@ -130,7 +140,8 @@ export default function ModuleDetailPage() {
               <div className="max-w-3xl">
                 <ModuleForm
                   formDefinition={module.formDefinition}
-                  onComplete={() => {
+                  onComplete={async () => {
+                    await completeModule.mutateAsync();
                     toast.success('Form submitted successfully!');
                   }}
                 />
@@ -146,10 +157,20 @@ export default function ModuleDetailPage() {
                   variant="hero"
                   size="lg"
                   className="w-full"
-                  onClick={() => setShowForm(true)}
+                  onClick={handleStartForm}
+                  disabled={startModule.isPending}
                 >
-                  <ClipboardList className="w-5 h-5" />
-                  {module.progress > 0 ? 'Continue Form' : 'Start Form'}
+                  {startModule.isPending ? (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                      Starting...
+                    </>
+                  ) : (
+                    <>
+                      <ClipboardList className="w-5 h-5" />
+                      {module.progress > 0 ? 'Continue Form' : 'Start Form'}
+                    </>
+                  )}
                 </Button>
               </motion.div>
             )}
@@ -171,9 +192,14 @@ export default function ModuleDetailPage() {
                       <motion.button
                         whileTap={{ scale: 0.95 }}
                         onClick={handleStartTraining}
+                        disabled={startModule.isPending}
                         className="relative z-10 w-20 h-20 rounded-full flex items-center justify-center bg-gradient-to-br from-primary to-accent shadow-glow"
                       >
-                        <BookOpen className="w-8 h-8 text-primary-foreground" />
+                        {startModule.isPending ? (
+                          <Loader2 className="w-8 h-8 text-primary-foreground animate-spin" />
+                        ) : (
+                          <BookOpen className="w-8 h-8 text-primary-foreground" />
+                        )}
                       </motion.button>
                       <div className="absolute top-4 left-4">
                         <Badge variant="secondary" className="bg-background/80 backdrop-blur-sm">
@@ -189,18 +215,39 @@ export default function ModuleDetailPage() {
                       </div>
                     </div>
                   ) : (
-                    <VideoPlayer
-                      src={module.videoUrl}
-                      title={module.title}
-                      onProgress={(percent) => setVideoProgress(percent)}
-                      onPlay={() => setIsPlaying(true)}
-                      onPause={() => setIsPlaying(false)}
-                      onEnded={() => {
-                        setIsPlaying(false);
-                        setContentCompleted(true);
-                        toast.success('Video completed! Take the quiz to finish the module.');
-                      }}
-                    />
+                    videoUrl ? (
+                      <VideoPlayer
+                        src={videoUrl}
+                        title={module.title}
+                        onProgress={(percent) => {
+                          setVideoProgress(percent);
+                          reportProgress(percent);
+                        }}
+                        onPlay={() => setIsPlaying(true)}
+                        onPause={() => setIsPlaying(false)}
+                        onEnded={() => {
+                          setIsPlaying(false);
+                          setContentCompleted(true);
+                          toast.success('Video completed! Take the quiz to finish the module.');
+                        }}
+                      />
+                    ) : (
+                      <div className="aspect-video bg-secondary relative flex items-center justify-center">
+                        <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20" />
+                        <motion.button
+                          whileTap={{ scale: 0.95 }}
+                          onClick={handleStartTraining}
+                          disabled={startModule.isPending}
+                          className="relative z-10 w-20 h-20 rounded-full flex items-center justify-center bg-gradient-to-br from-primary to-accent shadow-glow"
+                        >
+                          {startModule.isPending ? (
+                            <Loader2 className="w-8 h-8 text-primary-foreground animate-spin" />
+                          ) : (
+                            <Play className="w-8 h-8 text-primary-foreground" />
+                          )}
+                        </motion.button>
+                      </div>
+                    )
                   )}
 
                   {videoProgress > 0 && (
@@ -241,7 +288,7 @@ export default function ModuleDetailPage() {
                     <CheckCircle2 className="w-4 h-4 text-primary" />
                     <span className="text-sm font-medium text-foreground">{module.progress}%</span>
                   </div>
-                  
+
                   <Card variant="glass" className="hidden md:block text-center p-4">
                     <Clock className="w-5 h-5 mx-auto mb-1 text-primary" />
                     <p className="text-lg font-semibold text-foreground">{module.duration}</p>
@@ -276,8 +323,14 @@ export default function ModuleDetailPage() {
                       size="lg"
                       className="w-full"
                       onClick={handleStartTraining}
+                      disabled={startModule.isPending}
                     >
-                      {module.contentType === 'pdf' ? (
+                      {startModule.isPending ? (
+                        <>
+                          <Loader2 className="w-5 h-5 animate-spin" />
+                          Starting...
+                        </>
+                      ) : module.contentType === 'pdf' ? (
                         <>
                           <BookOpen className="w-5 h-5" />
                           {module.progress > 0 ? 'Continue Reading' : 'Start Reading'}
@@ -306,10 +359,18 @@ export default function ModuleDetailPage() {
                 <ModuleQuiz
                   questions={module.questions}
                   moduleTitle={module.title}
-                  onComplete={(score, total) => {
-                    toast.success(`Quiz complete: ${score}/${total}`);
+                  onComplete={async (passed, score, total) => {
+                    if (passed) {
+                      await completeModule.mutateAsync();
+                      toast.success(`Quiz passed! ${score}/${total}`);
+                    }
                   }}
                   onRetry={() => {}}
+                  onSubmit={async (answers) => {
+                    const result = await submitQuiz.mutateAsync(answers);
+                    return result;
+                  }}
+                  isSubmitting={submitQuiz.isPending}
                 />
               </motion.section>
             )}
