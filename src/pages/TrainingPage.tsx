@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Search, ChevronDown, Filter, Loader2 } from 'lucide-react';
+import { Search, Filter, Loader2 } from 'lucide-react';
 import { AppLayout } from '@/components/AppLayout';
 import { ModuleCard } from '@/components/ModuleCard';
 import { Input } from '@/components/ui/input';

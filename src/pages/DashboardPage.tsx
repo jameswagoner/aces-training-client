@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ChevronRight, TrendingUp, Award, Clock, Trophy, Users, Loader2 } from 'lucide-react';
+import { ChevronRight, TrendingUp, Award, Trophy, Loader2 } from 'lucide-react';
 import { AppLayout } from '@/components/AppLayout';
 import { ModuleCard } from '@/components/ModuleCard';
 import { ProgressRing } from '@/components/ProgressRing';
@@ -18,7 +18,7 @@ export default function DashboardPage() {
   const { data: profile, isPending: profilePending } = useProfile();
   const { data: ranking, isPending: rankingPending } = useTeamRanking();
   const { data: modulesData, isPending: modulesPending } = useDashboardModules();
-  const { data: certificates, isPending: certsPending } = useCertificates();
+  const { data: certificates } = useCertificates();
 
   // Use profile for fresh stats, fall back to auth context user
   const displayName = profile?.name ?? user?.name ?? '';
