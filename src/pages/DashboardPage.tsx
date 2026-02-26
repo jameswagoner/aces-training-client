@@ -1,34 +1,61 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ChevronRight, TrendingUp, Award, Clock, Trophy, Users } from 'lucide-react';
+import { ChevronRight, TrendingUp, Award, Clock, Trophy, Users, Loader2 } from 'lucide-react';
 import { AppLayout } from '@/components/AppLayout';
 import { ModuleCard } from '@/components/ModuleCard';
 import { ProgressRing } from '@/components/ProgressRing';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { mockUser, mockModules, mockCertificates } from '@/data/mockData';
+import { useAuth } from '@/contexts/AuthContext';
+import { useProfile } from '@/hooks/use-profile';
+import { useTeamRanking } from '@/hooks/use-team-ranking';
+import { useDashboardModules } from '@/hooks/use-modules';
+import { useCertificates } from '@/hooks/use-certificates';
 
 export default function DashboardPage() {
   const navigate = useNavigate();
-  
+  const { user } = useAuth();
+  const { data: profile, isPending: profilePending } = useProfile();
+  const { data: ranking, isPending: rankingPending } = useTeamRanking();
+  const { data: modulesData, isPending: modulesPending } = useDashboardModules();
+  const { data: certificates, isPending: certsPending } = useCertificates();
 
-  const progressPercent = Math.round(
-    (mockUser.completedModules / mockUser.totalModules) * 100
-  );
+  // Use profile for fresh stats, fall back to auth context user
+  const displayName = profile?.name ?? user?.name ?? '';
+  const completedModules = profile?.completedModules ?? user?.completedModules ?? 0;
+  const totalModules = profile?.totalModules ?? user?.totalModules ?? 0;
+  const userRole = profile?.role ?? user?.role ?? '';
+  const userCompany = profile?.company ?? user?.company ?? '';
 
-  const activeModules = mockModules.filter(
+  const progressPercent = totalModules > 0
+    ? Math.round((completedModules / totalModules) * 100)
+    : 0;
+
+  // Active modules: filter the first page of modules for non-complete statuses
+  const allModules = modulesData?.modules ?? [];
+  const activeModules = allModules.filter(
     (m) => m.status === 'in_progress' || m.status === 'overdue' || m.status === 'pending'
   );
-
   const nextModule = activeModules.find((m) => m.status === 'in_progress') || activeModules[0];
 
-  // Mock ranking data
-  const userVideosWatched = 20;
-  const teamRanking = {
-    position: 1,
-    totalTeammates: 8,
-  };
+  // Team ranking
+  const teamRanking = ranking ? {
+    position: ranking.position,
+    totalTeammates: ranking.totalTeamMembers,
+  } : { position: 0, totalTeammates: 0 };
+  const userVideosWatched = ranking?.videosWatched ?? 0;
+
+  const isInitialLoad = profilePending && modulesPending;
+
+  if (isInitialLoad) {
+    return (
+      <AppLayout title="Dashboard">
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </AppLayout>
+    );
+  }
 
   return (
     <AppLayout title="Dashboard">
@@ -40,10 +67,10 @@ export default function DashboardPage() {
           className="space-y-1"
         >
           <h1 className="text-2xl md:text-3xl font-bold text-foreground">
-            Hey, {mockUser.name.split(' ')[0]}! 👋
+            Hey, {displayName.split(' ')[0]}! 👋
           </h1>
           <p className="text-muted-foreground">
-            {mockUser.role} at {mockUser.company}
+            {userRole} at {userCompany}
           </p>
         </motion.div>
 
@@ -67,7 +94,7 @@ export default function DashboardPage() {
                   <div className="flex-1">
                     <h2 className="font-semibold text-foreground mb-1">Your Progress</h2>
                     <p className="text-sm text-muted-foreground mb-3">
-                      {mockUser.completedModules} of {mockUser.totalModules} modules completed
+                      {completedModules} of {totalModules} modules completed
                     </p>
                     <div className="flex items-center gap-2 text-sm text-success">
                       <TrendingUp className="w-4 h-4" />
@@ -89,35 +116,35 @@ export default function DashboardPage() {
               <CardContent className="p-5 lg:p-6">
                 <div className="flex items-center gap-4">
                   <div className={`w-14 h-14 rounded-full flex items-center justify-center ${
-                    teamRanking.position === 1 
-                      ? 'bg-gradient-to-br from-yellow-400 to-amber-500' 
-                      : teamRanking.position === teamRanking.totalTeammates 
-                        ? 'bg-muted' 
+                    teamRanking.position === 1
+                      ? 'bg-gradient-to-br from-yellow-400 to-amber-500'
+                      : teamRanking.position === teamRanking.totalTeammates
+                        ? 'bg-muted'
                         : 'bg-primary/20'
                   }`}>
                     <Trophy className={`w-7 h-7 ${
-                      teamRanking.position === 1 
-                        ? 'text-white' 
-                        : teamRanking.position === teamRanking.totalTeammates 
-                          ? 'text-muted-foreground' 
+                      teamRanking.position === 1
+                        ? 'text-white'
+                        : teamRanking.position === teamRanking.totalTeammates
+                          ? 'text-muted-foreground'
                           : 'text-primary'
                     }`} />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-2xl font-bold text-foreground">
-                        #{teamRanking.position}
+                        {rankingPending ? '--' : `#${teamRanking.position}`}
                       </span>
                       <span className="text-sm text-muted-foreground">
-                        of {teamRanking.totalTeammates}
+                        of {rankingPending ? '--' : teamRanking.totalTeammates}
                       </span>
                     </div>
                     <p className="text-sm text-muted-foreground">
                       You completed <span className="font-semibold text-foreground">{userVideosWatched} modules</span> this month
-                      {teamRanking.position === 1 && (
+                      {teamRanking.position === 1 && !rankingPending && (
                         <span className="text-success"> — you're in first place! 🎉</span>
                       )}
-                      {teamRanking.position === teamRanking.totalTeammates && (
+                      {teamRanking.position === teamRanking.totalTeammates && teamRanking.totalTeammates > 0 && !rankingPending && (
                         <span className="text-warning"> — time to catch up!</span>
                       )}
                     </p>
@@ -203,7 +230,7 @@ export default function DashboardPage() {
                   Recent Certificates
                 </h3>
                 <div className="space-y-3">
-                  {mockCertificates.map((cert) => (
+                  {(certificates ?? []).map((cert) => (
                     <div
                       key={cert.id}
                       className="flex items-center gap-3 p-3 rounded-lg bg-secondary/50"
