@@ -64,8 +64,6 @@ export function transformModuleDetail(detail: ApiModuleDetail): TrainingModule {
     category: detail.category_name ?? '',
     thumbnail: detail.thumbnail_url ?? undefined,
     contentType: detail.content_type,
-    videoUrl: undefined, // populated from signed URL fetch, not from detail response
-    pdfUrl: undefined, // populated from signed URL fetch, not from detail response
     questions:
       detail.steps
         ?.filter((s) => s.type === 'quiz')
@@ -86,7 +84,6 @@ export function transformQuizQuestion(q: ApiQuizQuestion): QuizQuestion {
     id: String(q.id),
     question: q.question,
     options: q.options,
-    correctAnswer: -1, // server-side grading; client does not know correct answer
   };
 }
 
@@ -101,7 +98,6 @@ export function transformFormDefinition(fd: ApiFormDefinition): FormDefinition {
     formTitle: fd.title,
     schemaVersion: fd.schema_version,
     fields: fd.fields.map(transformFormField),
-    submission: null,
   };
 }
 
