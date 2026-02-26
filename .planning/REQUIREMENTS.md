@@ -41,12 +41,12 @@ Requirements for API integration milestone. Each maps to roadmap phases.
 
 ### Dashboard and Training List
 
-- [ ] **DASH-01**: Dashboard displays user profile from API with real training stats
-- [ ] **DASH-02**: Dashboard displays team ranking from API
-- [ ] **DASH-03**: Dashboard displays active modules from paginated API response
-- [ ] **DASH-04**: Dashboard displays recent certificates from API
-- [ ] **DASH-05**: Training page lists all modules from paginated API with status filtering
-- [ ] **DASH-06**: Training page supports pagination (load more or page navigation)
+- [x] **DASH-01**: Dashboard displays user profile from API with real training stats
+- [x] **DASH-02**: Dashboard displays team ranking from API
+- [x] **DASH-03**: Dashboard displays active modules from paginated API response
+- [x] **DASH-04**: Dashboard displays recent certificates from API
+- [x] **DASH-05**: Training page lists all modules from paginated API with status filtering
+- [x] **DASH-06**: Training page supports pagination (load more or page navigation)
 
 ### Forms and Uploads
 
@@ -144,12 +144,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | MODC-07 | Phase 8 | Complete |
 | MODC-08 | Phase 8 | Complete |
 | MODC-09 | Phase 8 | Complete |
-| DASH-01 | Phase 9 | Pending |
-| DASH-02 | Phase 9 | Pending |
-| DASH-03 | Phase 9 | Pending |
-| DASH-04 | Phase 9 | Pending |
-| DASH-05 | Phase 9 | Pending |
-| DASH-06 | Phase 9 | Pending |
+| DASH-01 | Phase 9 | Complete |
+| DASH-02 | Phase 9 | Complete |
+| DASH-03 | Phase 9 | Complete |
+| DASH-04 | Phase 9 | Complete |
+| DASH-05 | Phase 9 | Complete |
+| DASH-06 | Phase 9 | Complete |
 | FORM-01 | Phase 10 | Pending |
 | FORM-02 | Phase 10 | Pending |
 | FORM-03 | Phase 10 | Pending |

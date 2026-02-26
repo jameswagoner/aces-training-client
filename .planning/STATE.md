@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-02-25)
 
 **Core value:** Workers can access and complete assigned safety training through a mobile-first interface connected to ACETrakx backend
-**Current focus:** Phase 9 (next phase)
+**Current focus:** Phase 9 (Dashboard and Training List)
 
 ## Current Position
 
-Phase: 8 of 11 (Module Content) -- COMPLETE
-Plan: 2 of 2 in current phase (2 complete)
-Status: Phase Complete
-Last activity: 2026-02-26 -- Completed 08-02-PLAN.md (Module Content Integration)
+Phase: 9 of 11 (Dashboard and Training List) -- IN PROGRESS
+Plan: 1 of 2 in current phase (1 complete)
+Status: In Progress
+Last activity: 2026-02-26 -- Completed 09-01-PLAN.md (Dashboard and Training Query Hooks)
 
-Progress: [================......] 73% (8/11 phases)
+Progress: [================......] 77% (8.5/11 phases)
 
 ## Performance Metrics
 
@@ -31,6 +31,7 @@ Progress: [================......] 73% (8/11 phases)
 | 6 (API Foundation) | 1 | 2min | 2min |
 | 7 (Auth Flow) | 2 | 4min | 2min |
 | 8 (Module Content) | 2 | 3min | 1.5min |
+| 9 (Dashboard & Training) | 1 | 2min | 2min |
 
 **Recent Trend:**
 - v1.0 completed in single session
@@ -39,6 +40,7 @@ Progress: [================......] 73% (8/11 phases)
 *Updated after each plan completion*
 | Phase 08 P01 | 1min | 2 tasks | 3 files |
 | Phase 08 P02 | 2min | 2 tasks | 2 files |
+| Phase 09 P01 | 2min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -67,6 +69,8 @@ Recent decisions affecting current work:
 - VideoPlayer conditionally rendered only when signed URL available, placeholder shown before fetch (08-02)
 - Quiz onComplete signature changed to (passed, score, total) for server-determined pass/fail (08-02)
 - All action buttons show Loader2 spinner + disabled state during mutations (08-02)
+- Separate useDashboardModules (useQuery) from useModules (useInfiniteQuery) for different cache/loading semantics (09-01)
+- ApiTeamRankingSummary kept distinct from ApiTeamRanking -- different API responses (09-01)
 
 ### Pending Todos
 
@@ -81,5 +85,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-26
-Stopped at: Completed 08-02-PLAN.md (Module Content Integration) -- Phase 8 complete
+Stopped at: Completed 09-01-PLAN.md (Dashboard and Training Query Hooks)
 Resume file: None
