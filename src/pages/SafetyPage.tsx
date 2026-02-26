@@ -1,29 +1,89 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Search, AlertTriangle, Phone, FileText, ChevronRight, ClipboardList } from 'lucide-react';
+import {
+  Search,
+  AlertTriangle,
+  Phone,
+  FileText,
+  ChevronRight,
+  ClipboardList,
+  Heart,
+  Shield,
+  HardHat,
+  Flame,
+} from 'lucide-react';
 import { AppLayout } from '@/components/AppLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { safetyReferences } from '@/data/mockData';
-import { toast } from 'sonner';
+import { useSafetyReferences, useSafetyDocuments, useEmergencyContacts } from '@/hooks/use-safety';
+import { SafetySkeleton } from '@/components/skeletons/SafetySkeleton';
+import { ErrorState } from '@/components/ErrorState';
 import { IncidentReportForm } from '@/components/IncidentReportForm';
+import type { LucideIcon } from 'lucide-react';
 
-const emergencyContacts = [
-  { name: 'Site Emergency', number: '911', icon: Phone },
-  { name: 'Safety Manager', number: '(555) 123-4567', icon: Phone },
-];
+function getCategoryIcon(category: string): LucideIcon {
+  const lower = category.toLowerCase();
+  if (lower.includes('emergency')) return AlertTriangle;
+  if (lower.includes('medical') || lower.includes('first aid')) return Heart;
+  if (lower.includes('fire')) return Flame;
+  if (lower.includes('ppe') || lower.includes('equipment')) return HardHat;
+  if (lower.includes('security') || lower.includes('hazard')) return Shield;
+  return FileText;
+}
+
+function formatFileSize(bytes: number | null): string {
+  if (bytes === null) return '';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 export default function SafetyPage() {
   const [search, setSearch] = useState('');
   const [showIncidentForm, setShowIncidentForm] = useState(false);
-  const filteredReferences = safetyReferences.filter((ref) =>
+
+  const referencesQuery = useSafetyReferences();
+  const documentsQuery = useSafetyDocuments();
+  const contactsQuery = useEmergencyContacts();
+
+  const isLoading = referencesQuery.isPending && documentsQuery.isPending && contactsQuery.isPending;
+  const isError = referencesQuery.isError || documentsQuery.isError || contactsQuery.isError;
+
+  if (isLoading) {
+    return (
+      <AppLayout title="Safety">
+        <SafetySkeleton />
+      </AppLayout>
+    );
+  }
+
+  if (isError) {
+    return (
+      <AppLayout title="Safety">
+        <ErrorState
+          message="Failed to load safety information"
+          onRetry={() => {
+            referencesQuery.refetch();
+            documentsQuery.refetch();
+            contactsQuery.refetch();
+          }}
+        />
+      </AppLayout>
+    );
+  }
+
+  const references = referencesQuery.data ?? [];
+  const documents = documentsQuery.data ?? [];
+  const emergencyContacts = contactsQuery.data ?? [];
+
+  const filteredReferences = references.filter((ref) =>
     ref.title.toLowerCase().includes(search.toLowerCase()) ||
     ref.category.toLowerCase().includes(search.toLowerCase())
   );
 
-  const handleEmergencyCall = (number: string) => {
-    toast.info(`Calling ${number}...`);
+  const handleEmergencyCall = (phone: string) => {
+    window.location.href = `tel:${phone}`;
   };
 
   return (
@@ -50,14 +110,14 @@ export default function SafetyPage() {
                 <div className="flex flex-col gap-2">
                   {emergencyContacts.map((contact) => (
                     <Button
-                      key={contact.number}
+                      key={contact.id}
                       variant="danger"
                       size="sm"
                       className="w-full justify-center"
-                      onClick={() => handleEmergencyCall(contact.number)}
+                      onClick={() => handleEmergencyCall(contact.phone)}
                     >
                       <Phone className="w-4 h-4" />
-                      {contact.name}
+                      {contact.name} - {contact.role}
                     </Button>
                   ))}
                 </div>
@@ -121,26 +181,31 @@ export default function SafetyPage() {
             className="lg:col-span-2 space-y-3"
           >
             <h2 className="text-lg font-semibold text-foreground">Quick Reference</h2>
-            
+
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 lg:gap-4">
-              {filteredReferences.map((ref, index) => (
-                <motion.div
-                  key={ref.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2 + index * 0.05 }}
-                >
-                  <Card variant="interactive" className="h-full">
-                    <CardContent className="p-4 flex flex-col items-center text-center">
-                      <span className="text-4xl mb-2">{ref.icon}</span>
-                      <h3 className="font-semibold text-foreground text-sm mb-1">
-                        {ref.title}
-                      </h3>
-                      <p className="text-xs text-muted-foreground">{ref.category}</p>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
+              {filteredReferences.map((ref, index) => {
+                const Icon = getCategoryIcon(ref.category);
+                return (
+                  <motion.div
+                    key={ref.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.2 + index * 0.05 }}
+                  >
+                    <Card variant="interactive" className="h-full">
+                      <CardContent className="p-4 flex flex-col items-center text-center">
+                        <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-2">
+                          <Icon className="w-6 h-6 text-primary" />
+                        </div>
+                        <h3 className="font-semibold text-foreground text-sm mb-1">
+                          {ref.title}
+                        </h3>
+                        <p className="text-xs text-muted-foreground">{ref.category}</p>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                );
+              })}
             </div>
           </motion.section>
 
@@ -152,33 +217,33 @@ export default function SafetyPage() {
             className="space-y-3"
           >
             <h2 className="text-lg font-semibold text-foreground">Safety Documents</h2>
-            
-            <div className="space-y-3">
-              <Card variant="interactive">
-                <CardContent className="p-4 flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-info/20 flex items-center justify-center flex-shrink-0">
-                    <FileText className="w-6 h-6 text-info" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-foreground">Site Safety Manual</h3>
-                    <p className="text-sm text-muted-foreground">Complete safety guidelines</p>
-                  </div>
-                  <ChevronRight className="w-5 h-5 text-muted-foreground" />
-                </CardContent>
-              </Card>
 
-              <Card variant="interactive">
-                <CardContent className="p-4 flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-warning/20 flex items-center justify-center flex-shrink-0">
-                    <AlertTriangle className="w-6 h-6 text-warning" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-foreground">Hazard Reports</h3>
-                    <p className="text-sm text-muted-foreground">Report and view hazards</p>
-                  </div>
-                  <ChevronRight className="w-5 h-5 text-muted-foreground" />
-                </CardContent>
-              </Card>
+            <div className="space-y-3">
+              {documents.map((doc) => (
+                <a
+                  key={doc.id}
+                  href={doc.file_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block"
+                >
+                  <Card variant="interactive">
+                    <CardContent className="p-4 flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-xl bg-info/20 flex items-center justify-center flex-shrink-0">
+                        <FileText className="w-6 h-6 text-info" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-foreground truncate">{doc.title}</h3>
+                        <p className="text-sm text-muted-foreground">
+                          {doc.file_type.toUpperCase()}
+                          {doc.file_size !== null && ` - ${formatFileSize(doc.file_size)}`}
+                        </p>
+                      </div>
+                      <ChevronRight className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+                    </CardContent>
+                  </Card>
+                </a>
+              ))}
             </div>
           </motion.section>
         </div>

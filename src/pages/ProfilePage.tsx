@@ -1,38 +1,68 @@
-import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { 
-  User, 
-  Award, 
-  Download, 
-  Settings, 
-  HelpCircle, 
+import {
+  User,
+  Award,
+  Download,
+  Settings,
+  HelpCircle,
   LogOut,
   ChevronRight,
   Building,
-  Briefcase
+  Briefcase,
+  Loader2,
 } from 'lucide-react';
 import { AppLayout } from '@/components/AppLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ProgressRing } from '@/components/ProgressRing';
-import { mockUser, mockCertificates } from '@/data/mockData';
-import { toast } from 'sonner';
+import { useProfile } from '@/hooks/use-profile';
+import { usePaginatedCertificates } from '@/hooks/use-certificates';
+import { useAuth } from '@/contexts/AuthContext';
+import { ProfileSkeleton } from '@/components/skeletons/ProfileSkeleton';
+import { ErrorState } from '@/components/ErrorState';
 
 export default function ProfilePage() {
-  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const profileQuery = useProfile();
+  const certificatesQuery = usePaginatedCertificates();
 
-  const progressPercent = Math.round(
-    (mockUser.completedModules / mockUser.totalModules) * 100
-  );
+  const profile = profileQuery.data;
+  const allCertificates = certificatesQuery.data?.pages.flatMap((p) => p.certificates) ?? [];
+
+  if (profileQuery.isPending) {
+    return (
+      <AppLayout title="Profile">
+        <ProfileSkeleton />
+      </AppLayout>
+    );
+  }
+
+  if (profileQuery.isError) {
+    return (
+      <AppLayout title="Profile">
+        <ErrorState
+          message="Failed to load profile"
+          onRetry={() => profileQuery.refetch()}
+        />
+      </AppLayout>
+    );
+  }
+
+  const displayName = profile?.name ?? user?.name ?? '';
+  const displayRole = profile?.role ?? user?.role ?? '';
+  const displayCompany = profile?.company ?? user?.company ?? '';
+  const completedModules = profile?.completedModules ?? user?.completedModules ?? 0;
+  const totalModules = profile?.totalModules ?? user?.totalModules ?? 1;
+
+  const progressPercent = Math.round((completedModules / totalModules) * 100);
 
   const handleLogout = () => {
-    toast.success('Logged out successfully');
-    navigate('/');
+    logout();
   };
 
   const menuItems = [
-    { icon: Award, label: 'My Certificates', count: mockCertificates.length },
+    { icon: Award, label: 'My Certificates', count: allCertificates.length },
     { icon: Download, label: 'Downloaded Content', count: 3 },
     { icon: Settings, label: 'Settings' },
     { icon: HelpCircle, label: 'Help & Support' },
@@ -60,16 +90,16 @@ export default function ProfilePage() {
                   </ProgressRing>
 
                   <div className="flex-1 text-center sm:text-left">
-                    <h1 className="text-xl md:text-2xl font-bold text-foreground">{mockUser.name}</h1>
+                    <h1 className="text-xl md:text-2xl font-bold text-foreground">{displayName}</h1>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-sm text-muted-foreground mt-2">
                       <span className="flex items-center justify-center sm:justify-start gap-2">
                         <Briefcase className="w-4 h-4" />
-                        {mockUser.role}
+                        {displayRole}
                       </span>
-                      <span className="hidden sm:inline">•</span>
+                      <span className="hidden sm:inline">&#8226;</span>
                       <span className="flex items-center justify-center sm:justify-start gap-2">
                         <Building className="w-4 h-4" />
-                        {mockUser.company}
+                        {displayCompany}
                       </span>
                     </div>
                   </div>
@@ -78,11 +108,11 @@ export default function ProfilePage() {
                 {/* Stats */}
                 <div className="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-border">
                   <div className="text-center">
-                    <p className="text-2xl md:text-3xl font-bold text-foreground">{mockUser.completedModules}</p>
+                    <p className="text-2xl md:text-3xl font-bold text-foreground">{completedModules}</p>
                     <p className="text-xs md:text-sm text-muted-foreground">Completed</p>
                   </div>
                   <div className="text-center">
-                    <p className="text-2xl md:text-3xl font-bold text-foreground">{mockUser.totalModules - mockUser.completedModules}</p>
+                    <p className="text-2xl md:text-3xl font-bold text-foreground">{totalModules - completedModules}</p>
                     <p className="text-xs md:text-sm text-muted-foreground">Remaining</p>
                   </div>
                   <div className="text-center">
@@ -139,9 +169,9 @@ export default function ProfilePage() {
           className="space-y-3"
         >
           <h2 className="text-lg font-semibold text-foreground">Recent Certificates</h2>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {mockCertificates.map((cert, index) => (
+            {allCertificates.map((cert, index) => (
               <motion.div
                 key={cert.id}
                 initial={{ opacity: 0, y: 20 }}
@@ -167,6 +197,25 @@ export default function ProfilePage() {
               </motion.div>
             ))}
           </div>
+
+          {certificatesQuery.hasNextPage && (
+            <div className="flex justify-center pt-2">
+              <Button
+                variant="outline"
+                onClick={() => certificatesQuery.fetchNextPage()}
+                disabled={certificatesQuery.isFetchingNextPage}
+              >
+                {certificatesQuery.isFetchingNextPage ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Loading...
+                  </>
+                ) : (
+                  'Load More Certificates'
+                )}
+              </Button>
+            </div>
+          )}
         </motion.section>
       </div>
     </AppLayout>
