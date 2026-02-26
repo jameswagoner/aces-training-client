@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Search, ChevronDown, Filter } from 'lucide-react';
+import { Search, ChevronDown, Filter, Loader2 } from 'lucide-react';
 import { AppLayout } from '@/components/AppLayout';
 import { ModuleCard } from '@/components/ModuleCard';
 import { Input } from '@/components/ui/input';
@@ -13,26 +13,42 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { mockModules } from '@/data/mockData';
+import { useModules } from '@/hooks/use-modules';
 import { cn } from '@/lib/utils';
 
 const filters = ['All', 'In Progress', 'Not Started', 'Complete', 'Overdue'];
+
+const statusMap: Record<string, string | undefined> = {
+  'All': undefined,
+  'In Progress': 'in_progress',
+  'Not Started': 'pending',
+  'Complete': 'complete',
+  'Overdue': 'overdue',
+};
 
 export default function TrainingPage() {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [activeFilter, setActiveFilter] = useState('All');
 
-  const filteredModules = mockModules.filter((module) => {
-    const matchesSearch = module.title.toLowerCase().includes(search.toLowerCase()) ||
+  const statusParam = statusMap[activeFilter];
+
+  const {
+    data,
+    isPending,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useModules({ status: statusParam });
+
+  // Flatten pages into a single array for rendering
+  const allModules = data?.pages.flatMap(page => page.modules) ?? [];
+  const totalCount = data?.pages[0]?.meta.total ?? 0;
+
+  // Client-side search filter on loaded pages
+  const filteredModules = allModules.filter((module) => {
+    return module.title.toLowerCase().includes(search.toLowerCase()) ||
       module.category.toLowerCase().includes(search.toLowerCase());
-    
-    if (activeFilter === 'All') return matchesSearch;
-    if (activeFilter === 'In Progress') return matchesSearch && module.status === 'in_progress';
-    if (activeFilter === 'Not Started') return matchesSearch && module.status === 'pending';
-    if (activeFilter === 'Complete') return matchesSearch && module.status === 'complete';
-    if (activeFilter === 'Overdue') return matchesSearch && module.status === 'overdue';
-    return matchesSearch;
   });
 
   return (
@@ -94,8 +110,8 @@ export default function TrainingPage() {
               </SelectTrigger>
               <SelectContent className="bg-card border-border z-50">
                 {filters.map((filter) => (
-                  <SelectItem 
-                    key={filter} 
+                  <SelectItem
+                    key={filter}
                     value={filter}
                     className="cursor-pointer"
                   >
@@ -131,39 +147,68 @@ export default function TrainingPage() {
 
         {/* Content with padding */}
         <div className="px-4 md:px-6 lg:px-8 space-y-4">
-          {/* Results Count */}
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">
-              {filteredModules.length} module{filteredModules.length !== 1 ? 's' : ''} found
-            </p>
-          </div>
+          {isPending ? (
+            <div className="flex items-center justify-center h-48">
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            </div>
+          ) : (
+            <>
+              {/* Results Count */}
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-muted-foreground">
+                  {search ? `${filteredModules.length} module${filteredModules.length !== 1 ? 's' : ''} found`
+                    : `${totalCount} module${totalCount !== 1 ? 's' : ''}`}
+                </p>
+              </div>
 
-          {/* Module Grid - Responsive */}
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 lg:gap-4 auto-rows-fr">
-            {filteredModules.map((module, index) => (
-              <motion.div
-                key={module.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 + index * 0.05 }}
-                className="h-full"
-              >
-                <ModuleCard
-                  module={module}
-                  onClick={() => navigate(`/module/${module.id}`)}
-                />
-              </motion.div>
-            ))}
-          </div>
+              {/* Module Grid - Responsive */}
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 lg:gap-4 auto-rows-fr">
+                {filteredModules.map((module, index) => (
+                  <motion.div
+                    key={module.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.1 + index * 0.05 }}
+                    className="h-full"
+                  >
+                    <ModuleCard
+                      module={module}
+                      onClick={() => navigate(`/module/${module.id}`)}
+                    />
+                  </motion.div>
+                ))}
+              </div>
 
-          {filteredModules.length === 0 && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="text-center py-12"
-            >
-              <p className="text-muted-foreground">No modules found matching your criteria.</p>
-            </motion.div>
+              {hasNextPage && (
+                <div className="flex justify-center pt-4">
+                  <Button
+                    variant="secondary"
+                    onClick={() => fetchNextPage()}
+                    disabled={isFetchingNextPage}
+                    className="min-w-[140px]"
+                  >
+                    {isFetchingNextPage ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Loading...
+                      </>
+                    ) : (
+                      'Load More'
+                    )}
+                  </Button>
+                </div>
+              )}
+
+              {filteredModules.length === 0 && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="text-center py-12"
+                >
+                  <p className="text-muted-foreground">No modules found matching your criteria.</p>
+                </motion.div>
+              )}
+            </>
           )}
         </div>
       </div>
