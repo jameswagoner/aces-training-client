@@ -60,8 +60,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       try {
         await refreshAccessToken();
-        const { data } = await apiClient.get<ApiUserProfile>('/users/me');
-        setUser(transformUserProfile(data));
+        const { data: responseData } = await apiClient.get<{ data: ApiUserProfile }>('/users/me');
+        setUser(transformUserProfile(responseData.data));
       } catch {
         clearTokens();
       } finally {

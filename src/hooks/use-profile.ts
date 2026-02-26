@@ -12,8 +12,8 @@ export function useProfile() {
   return useQuery({
     queryKey: queryKeys.user.profile(),
     queryFn: async () => {
-      const response = await apiClient.get<ApiUserProfile>('/users/me');
-      return transformUserProfile(response.data);
+      const response = await apiClient.get<{ data: ApiUserProfile }>('/users/me');
+      return transformUserProfile(response.data.data);
     },
   });
 }
