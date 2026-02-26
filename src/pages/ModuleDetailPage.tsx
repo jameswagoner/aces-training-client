@@ -28,7 +28,7 @@ import { toast } from 'sonner';
 export default function ModuleDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [, setIsPlaying] = useState(false);
   const [videoProgress, setVideoProgress] = useState(0);
   const [contentCompleted, setContentCompleted] = useState(false);
   const [showQuiz, setShowQuiz] = useState(false);
@@ -36,7 +36,7 @@ export default function ModuleDetailPage() {
 
   const { data: module, isLoading, isError } = useModuleDetail(id!);
   const { data: videoUrl, refetch: fetchVideoUrl } = useSignedUrl(id!, 'video');
-  const { data: pdfUrl, refetch: fetchPdfUrl } = useSignedUrl(id!, 'pdf');
+  const { refetch: fetchPdfUrl } = useSignedUrl(id!, 'pdf');
   const startModule = useStartModule(id!);
   const reportProgress = useReportProgress(id!);
   const submitQuiz = useSubmitQuiz(id!);
@@ -359,14 +359,14 @@ export default function ModuleDetailPage() {
                 <ModuleQuiz
                   questions={module.questions}
                   moduleTitle={module.title}
-                  onComplete={async (passed, score, total) => {
+                  onComplete={async (passed: boolean, score: number, total: number) => {
                     if (passed) {
                       await completeModule.mutateAsync();
                       toast.success(`Quiz passed! ${score}/${total}`);
                     }
                   }}
                   onRetry={() => {}}
-                  onSubmit={async (answers) => {
+                  onSubmit={async (answers: Record<string, number>) => {
                     const result = await submitQuiz.mutateAsync(answers);
                     return result;
                   }}

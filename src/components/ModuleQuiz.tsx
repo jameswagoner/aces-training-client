@@ -16,7 +16,7 @@ interface ModuleQuizProps {
   isSubmitting: boolean;
 }
 
-export function ModuleQuiz({ questions, moduleTitle, onComplete, onRetry, onSubmit, isSubmitting }: ModuleQuizProps) {
+export function ModuleQuiz({ questions, onComplete, onRetry, onSubmit, isSubmitting }: ModuleQuizProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
