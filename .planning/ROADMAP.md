@@ -54,10 +54,11 @@ Plans:
   3. User can close and reopen the browser tab and remain logged in without re-entering credentials
   4. Navigating to any protected page while unauthenticated redirects to the login page
   5. User can log out from the app, which clears tokens and returns to the login page
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 07-01: TBD
+- [ ] 07-01-PLAN.md -- AuthContext with session bootstrap, auth failure callback, ProtectedRoute, and App.tsx route guards
+- [ ] 07-02-PLAN.md -- LoginPage two-step SMS OTP flow (phone entry + 6-digit code verification)
 
 ### Phase 8: Module Content
 **Goal**: Users can view and complete training modules backed by the live API -- video plays from signed URLs, progress is tracked server-side, quizzes are graded by the server, and completion updates propagate across the app
@@ -130,7 +131,7 @@ Phases execute in numeric order: 6 -> 7 -> 8 -> 9 -> 10 -> 11
 | 4. Integration | v1.0 | 1/1 | Complete | 2026-02-25 |
 | 5. Cleanup | v1.0 | 1/1 | Complete | 2026-02-25 |
 | 6. API Foundation | v2.0 | 2/2 | Complete | 2026-02-25 |
-| 7. Authentication Flow | v2.0 | 0/? | Not started | - |
+| 7. Authentication Flow | v2.0 | 0/2 | Not started | - |
 | 8. Module Content | v2.0 | 0/? | Not started | - |
 | 9. Dashboard and Training List | v2.0 | 0/? | Not started | - |
 | 10. Forms, Uploads, and Safety | v2.0 | 0/? | Not started | - |
