@@ -38,11 +38,11 @@
   2. When the access token expires, a 401 response triggers a single token refresh and retries all queued requests without user interaction or duplicate refresh calls
   3. API response data (snake_case, integer IDs, paginated envelopes) is transformed into the existing camelCase UI types before reaching any component
   4. The Vite dev server proxies API requests to the backend without CORS errors during development
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 06-01: TBD
-- [ ] 06-02: TBD
+- [ ] 06-01-PLAN.md -- Axios client with JWT interceptors, token storage, Vite dev proxy, and QueryClient config
+- [ ] 06-02-PLAN.md -- API response types, transformer functions, and query key hierarchy
 
 ### Phase 7: Authentication Flow
 **Goal**: Users can authenticate via SMS OTP code and navigate the app with protected routes -- unauthenticated users are redirected to login, sessions persist across page refresh, and logout clears all state
