@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-02-25)
 
 **Core value:** Workers can access and complete assigned safety training through a mobile-first interface connected to ACETrakx backend
-**Current focus:** Phase 9 (Dashboard and Training List)
+**Current focus:** Phase 10 (Forms and Incident Reports)
 
 ## Current Position
 
-Phase: 9 of 11 (Dashboard and Training List) -- IN PROGRESS
-Plan: 1 of 2 in current phase (1 complete)
+Phase: 10 of 11 (Forms and Incident Reports) -- NOT STARTED
+Plan: 0 of ? in current phase (0 complete)
 Status: In Progress
-Last activity: 2026-02-26 -- Completed 09-01-PLAN.md (Dashboard and Training Query Hooks)
+Last activity: 2026-02-26 -- Completed 09-02-PLAN.md (Dashboard and Training Page API Integration)
 
-Progress: [================......] 77% (8.5/11 phases)
+Progress: [==================..] 82% (9/11 phases)
 
 ## Performance Metrics
 
@@ -31,7 +31,7 @@ Progress: [================......] 77% (8.5/11 phases)
 | 6 (API Foundation) | 1 | 2min | 2min |
 | 7 (Auth Flow) | 2 | 4min | 2min |
 | 8 (Module Content) | 2 | 3min | 1.5min |
-| 9 (Dashboard & Training) | 1 | 2min | 2min |
+| 9 (Dashboard & Training) | 2 | 4min | 2min |
 
 **Recent Trend:**
 - v1.0 completed in single session
@@ -41,6 +41,7 @@ Progress: [================......] 77% (8.5/11 phases)
 | Phase 08 P01 | 1min | 2 tasks | 3 files |
 | Phase 08 P02 | 2min | 2 tasks | 2 files |
 | Phase 09 P01 | 2min | 2 tasks | 6 files |
+| Phase 09 P02 | 2min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -71,6 +72,10 @@ Recent decisions affecting current work:
 - All action buttons show Loader2 spinner + disabled state during mutations (08-02)
 - Separate useDashboardModules (useQuery) from useModules (useInfiniteQuery) for different cache/loading semantics (09-01)
 - ApiTeamRankingSummary kept distinct from ApiTeamRanking -- different API responses (09-01)
+- Profile data falls back to auth context user when API profile is still loading (09-02)
+- Status filtering is server-side via useModules query key, not client-side (09-02)
+- Client-side search kept on loaded pages only, no server-side search param yet (09-02)
+- Total count shown from API meta.total, not local array length (09-02)
 
 ### Pending Todos
 
@@ -85,5 +90,5 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-26
-Stopped at: Completed 09-01-PLAN.md (Dashboard and Training Query Hooks)
+Stopped at: Completed 09-02-PLAN.md (Dashboard and Training Page API Integration)
 Resume file: None
