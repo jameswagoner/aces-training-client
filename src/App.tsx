@@ -11,7 +11,28 @@ import SafetyPage from "./pages/SafetyPage";
 import ProfilePage from "./pages/ProfilePage";
 import NotFound from "./pages/NotFound";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000, // 5 minutes
+      gcTime: 10 * 60 * 1000, // 10 minutes
+      refetchOnWindowFocus: false, // mobile construction workers -- preserve data on job sites
+      retry: (failureCount, error: unknown) => {
+        // Don't retry auth errors -- Axios interceptor handles 401 refresh
+        if (
+          error &&
+          typeof error === 'object' &&
+          'response' in error &&
+          ((error as { response?: { status?: number } }).response?.status === 401 ||
+            (error as { response?: { status?: number } }).response?.status === 403)
+        ) {
+          return false;
+        }
+        return failureCount < 2;
+      },
+    },
+  },
+});
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
