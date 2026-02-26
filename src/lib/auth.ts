@@ -1,0 +1,62 @@
+import axios from 'axios';
+
+// Access token stored in memory only (never persisted to storage)
+let _accessToken: string | null = null;
+
+// localStorage key for refresh token
+const REFRESH_KEY = 'aces_refresh_token';
+
+/**
+ * Get the current access token from memory.
+ */
+export function getAccessToken(): string | null {
+  return _accessToken;
+}
+
+/**
+ * Store both tokens: access token in memory, refresh token in localStorage.
+ */
+export function setTokens(access: string, refresh: string): void {
+  _accessToken = access;
+  localStorage.setItem(REFRESH_KEY, refresh);
+}
+
+/**
+ * Get the refresh token from localStorage.
+ */
+export function getRefreshToken(): string | null {
+  return localStorage.getItem(REFRESH_KEY);
+}
+
+/**
+ * Clear all tokens (logout). Removes access token from memory and refresh token from localStorage.
+ */
+export function clearTokens(): void {
+  _accessToken = null;
+  localStorage.removeItem(REFRESH_KEY);
+}
+
+/**
+ * Refresh the access token using the stored refresh token.
+ *
+ * CRITICAL: Uses bare axios.post() (NOT apiClient) to avoid triggering
+ * the 401 response interceptor loop. ACETrakx rotates refresh tokens
+ * on each use, so the new refresh token from the response must be stored.
+ */
+export async function refreshAccessToken(): Promise<string> {
+  const refreshToken = getRefreshToken();
+
+  if (!refreshToken) {
+    throw new Error('No refresh token available');
+  }
+
+  const response = await axios.post(
+    `${import.meta.env.VITE_API_BASE_URL}/auth/refresh`,
+    { refresh_token: refreshToken }
+  );
+
+  const { access_token, refresh_token } = response.data;
+  setTokens(access_token, refresh_token);
+
+  return access_token;
+}
