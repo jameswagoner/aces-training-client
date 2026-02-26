@@ -1,3 +1,16 @@
+---
+gsd_state_version: 1.0
+milestone: v1.0
+milestone_name: milestone
+status: unknown
+last_updated: "2026-02-26T19:58:42.333Z"
+progress:
+  total_phases: 11
+  completed_phases: 11
+  total_plans: 20
+  completed_plans: 20
+---
+
 # Project State
 
 ## Project Reference
@@ -97,6 +110,7 @@ Recent decisions affecting current work:
 - [Phase 10]: ModuleDetailPage Loader2 retained for mutation spinners only, skeleton for page load (10-04)
 - [Phase 11]: Pre-existing lint errors (11 total) left untouched -- out of scope for cleanup plan (11-01)
 - [Phase 11]: correctAnswer sentinel value (-1) and videoUrl/pdfUrl undefined removed from transformers along with type fields (11-01)
+- [Phase quick-01]: Unwrap Laravel { data: T } envelope at call site (not globally in interceptor) to match existing patterns in other hooks
 
 ### Pending Todos
 
