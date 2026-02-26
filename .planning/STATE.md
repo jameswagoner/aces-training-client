@@ -25,7 +25,7 @@ See: .planning/PROJECT.md (updated 2026-02-25)
 Phase: 11 of 11 (Cleanup and Validation) -- COMPLETE
 Plan: 1 of 1 in current phase (1 complete)
 Status: Phase 11 Complete -- ALL PHASES COMPLETE
-Last activity: 2026-02-26 - Completed quick task 1: fix unauthenticated error on profile fetch after OTP verification
+Last activity: 2026-02-26 - Completed quick task 2: fix API endpoint mismatches with OpenAPI spec
 
 Progress: [====================] 100% (11/11 phases)
 
@@ -111,6 +111,13 @@ Recent decisions affecting current work:
 - [Phase 11]: Pre-existing lint errors (11 total) left untouched -- out of scope for cleanup plan (11-01)
 - [Phase 11]: correctAnswer sentinel value (-1) and videoUrl/pdfUrl undefined removed from transformers along with type fields (11-01)
 - [Phase quick-01]: Unwrap Laravel { data: T } envelope at call site (not globally in interceptor) to match existing patterns in other hooks
+- [Quick-02]: API types rewritten to camelCase matching OpenAPI spec (no more snake_case transformers)
+- [Quick-02]: All hooks use /training/ prefix for module/certificate/safety/incident endpoints
+- [Quick-02]: Auth refresh sends refresh token as Bearer header (not POST body) per spec
+- [Quick-02]: Logout calls POST /auth/logout before clearing client tokens
+- [Quick-02]: useReportProgress signature changed to (step, percentage, lastPosition) matching spec
+- [Quick-02]: Incident reports require type field (ApiIncidentType enum)
+- [Quick-02]: Signed URLs use separate /video-url and /pdf-url endpoints with { data } envelope
 
 ### Pending Todos
 
@@ -127,9 +134,10 @@ None.
 | # | Description | Date | Commit | Status | Directory |
 |---|-------------|------|--------|--------|-----------|
 | 1 | fix unauthenticated error on profile fetch after OTP verification | 2026-02-26 | 275681c | Needs Review | [1-fix-unauthenticated-error-on-profile-fet](./quick/1-fix-unauthenticated-error-on-profile-fet/) |
+| 2 | fix API endpoint mismatches with OpenAPI spec | 2026-02-26 | 1813958 | Complete | [2-compare-openapi-yaml-to-endpoints-and-fi](./quick/2-compare-openapi-yaml-to-endpoints-and-fi/) |
 
 ## Session Continuity
 
 Last session: 2026-02-26
-Stopped at: Completed 11-01-PLAN.md (Mock Data Removal) -- ALL PHASES COMPLETE
+Stopped at: Completed quick task 2: fix API endpoint mismatches with OpenAPI spec
 Resume file: None
