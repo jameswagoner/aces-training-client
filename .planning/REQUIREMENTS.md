@@ -1,89 +1,105 @@
-# Requirements: ACES Training Client -- Video Player Migration
+# Requirements: ACES Training Client — v2.0 API Integration
 
 **Defined:** 2026-02-25
-**Core Value:** Workers can reliably watch training videos with adaptive quality on any connection
+**Core Value:** Workers can access and complete assigned safety training through a mobile-first interface connected to ACETrakx backend
 
-## v1 Requirements
+## v2.0 Requirements
 
-Requirements for initial release. Each maps to roadmap phases.
+Requirements for API integration milestone. Each maps to roadmap phases.
 
-### Foundation
+### Auth Foundation
 
-- [x] **FOUN-01**: HLS.js dependency installed in main app package.json
-- [x] **FOUN-02**: Video player CSS tokens (--player-* variables) merged into main app's index.css
-- [x] **FOUN-03**: Tailwind player color entries added to tailwind.config.ts
+- [ ] **AUTH-01**: Axios HTTP client configured with base URL from environment variable
+- [ ] **AUTH-02**: Request interceptor attaches JWT bearer token to every authenticated request
+- [ ] **AUTH-03**: Response interceptor detects 401 and triggers token refresh with concurrent request queue
+- [ ] **AUTH-04**: Access token stored in memory (module-scoped variable), refresh token in localStorage
+- [ ] **AUTH-05**: API response type definitions created matching ACETrakx OpenAPI spec shapes
+- [ ] **AUTH-06**: Transformer functions convert API response shapes to existing UI types
+- [ ] **AUTH-07**: Centralized query key hierarchy defined for all API endpoints
+- [ ] **AUTH-08**: Vite dev proxy configured for API requests during development
 
-### Component Migration
+### Authentication Flow
 
-- [x] **COMP-01**: VideoPlayer component copied from video-player/ into src/components/video-player/
-- [x] **COMP-02**: VideoTimeline component copied and integrated
-- [x] **COMP-03**: VolumeControl component copied and integrated
-- [x] **COMP-04**: QualitySelector component copied and integrated
-- [x] **COMP-05**: Components adapted to use main app's existing @/lib/utils cn() function
+- [ ] **FLOW-01**: User can enter phone number and receive SMS OTP code
+- [ ] **FLOW-02**: User can enter 6-digit OTP code to authenticate and receive JWT tokens
+- [ ] **FLOW-03**: User session persists across page refresh via refresh token in localStorage
+- [ ] **FLOW-04**: Unauthenticated users are redirected to login page via route guards
+- [ ] **FLOW-05**: User can log out, clearing tokens and React Query cache
+- [ ] **FLOW-06**: Expired access token is transparently refreshed without user interaction
 
-### Player Features (Table Stakes)
+### Module Content
 
-- [x] **PLAY-01**: User can play and pause video via button and click-on-video
-- [x] **PLAY-02**: User can seek/scrub through video timeline with drag support
-- [x] **PLAY-03**: User can control volume with slider and mute/unmute toggle
-- [x] **PLAY-04**: User can toggle fullscreen mode
-- [x] **PLAY-05**: User sees buffering indicator showing load progress in timeline
-- [x] **PLAY-06**: User gets adaptive bitrate streaming that auto-adjusts to connection quality
-- [x] **PLAY-07**: User can manually select video quality (Auto, 720p, 1080p, 4K)
-- [x] **PLAY-08**: User can use keyboard shortcuts (Space=play/pause, M=mute, F=fullscreen, arrows=seek)
-- [x] **PLAY-09**: Player controls auto-hide during playback and reappear on interaction
-- [x] **PLAY-10**: Player recovers from network errors and media errors automatically
-- [x] **PLAY-11**: Non-HLS content (MP4) falls back to native video element
-- [x] **PLAY-12**: iOS Safari uses native HLS playback when MediaSource Extensions unavailable
+- [ ] **MODC-01**: User can view module detail with steps from API
+- [ ] **MODC-02**: Video player receives fresh signed URL fetched immediately before playback
+- [ ] **MODC-03**: PDF content uses signed URL fetched on demand
+- [ ] **MODC-04**: Module start lifecycle called when user begins a pending module
+- [ ] **MODC-05**: Video progress reported to API with debouncing (max once per 8 seconds)
+- [ ] **MODC-06**: Quiz answers submitted to server for validation (replacing client-side scoring)
+- [ ] **MODC-07**: Module completion called after quiz pass or form submission
+- [ ] **MODC-08**: Form definition fetched from API for form-type module steps
+- [ ] **MODC-09**: Module completion invalidates module list, module detail, certificates, and profile query caches
 
-### Must-Build Features (Gaps in Prototype)
+### Dashboard and Training List
 
-- [x] **MUST-01**: Video player exposes callback props: onProgress, onPlay, onPause, onEnded
-- [x] **MUST-02**: User can control playback speed (0.5x, 1x, 1.25x, 1.5x, 2x)
-- [x] **MUST-03**: User sees loading spinner during initial HLS manifest parse and rebuffering
-- [x] **MUST-04**: Player supports touch events for mobile control interaction (not just mouse)
+- [ ] **DASH-01**: Dashboard displays user profile from API with real training stats
+- [ ] **DASH-02**: Dashboard displays team ranking from API
+- [ ] **DASH-03**: Dashboard displays active modules from paginated API response
+- [ ] **DASH-04**: Dashboard displays recent certificates from API
+- [ ] **DASH-05**: Training page lists all modules from paginated API with status filtering
+- [ ] **DASH-06**: Training page supports pagination (load more or page navigation)
 
-### Integration
+### Forms and Uploads
 
-- [x] **INTG-01**: ModuleDetailPage uses new HLS player with existing completion tracking flow
-- [x] **INTG-02**: Video progress callbacks correctly trigger quiz unlocking after video completion
-- [x] **INTG-03**: Player matches existing app design system (colors, spacing, border-radius)
-- [x] **INTG-04**: Player works within AppLayout responsive layout (desktop sidebar + mobile nav)
+- [ ] **FORM-01**: Form images uploaded via multipart endpoint before form submission
+- [ ] **FORM-02**: Form submission sends responses to API with uploaded image paths
+- [ ] **FORM-03**: Incident report submitted via multipart with photo attachments
+- [ ] **FORM-04**: Incident form fields match API contract (title, occurred_at ISO datetime, lat/lng, severity enum)
+- [ ] **FORM-05**: Photo state uses File objects with createObjectURL preview (not base64)
 
-### Bug Prevention (From Pitfalls Research)
+### Safety and Profile
 
-- [x] **BUGP-01**: HLS.js backBufferLength set to finite value (30s) to prevent memory leaks on mobile
-- [x] **BUGP-02**: Double-source race condition fixed (remove src attribute when using HLS.js)
-- [x] **BUGP-03**: iOS Safari fallback provides graceful UX when quality selection unavailable
+- [ ] **SAFE-01**: Safety page displays references from API
+- [ ] **SAFE-02**: Safety page displays documents with signed download URLs
+- [ ] **SAFE-03**: Safety page displays emergency contacts from API
+- [ ] **SAFE-04**: Profile page displays user data from API
+- [ ] **SAFE-05**: Certificate list on profile page comes from paginated API
+
+### Loading and Error States
+
+- [ ] **UX-01**: All data-fetching pages show loading skeletons during initial fetch
+- [ ] **UX-02**: API errors display user-friendly error messages with retry option
+- [ ] **UX-03**: Form validation errors from API (422) display per-field error messages
 
 ### Cleanup
 
-- [x] **CLEN-01**: video.js dependency removed from package.json
-- [x] **CLEN-02**: Old src/components/VideoPlayer.tsx removed
-- [x] **CLEN-03**: video.js CSS (~170 lines of .video-js selectors) removed from index.css
-- [x] **CLEN-04**: video.js type imports removed from any remaining files
+- [ ] **CLEN-01**: mockData.ts deleted from src/data/
+- [ ] **CLEN-02**: No file in src/ imports from mockData
+- [ ] **CLEN-03**: All mock-specific type fields removed or updated to match API shapes
+- [ ] **CLEN-04**: App builds successfully with zero TypeScript errors after mock removal
 
-## v2 Requirements
+## v3 Requirements
 
 Deferred to future release. Tracked but not in current roadmap.
 
-### Compliance & Accessibility
+### Profile Management
 
-- **CMPL-01**: Resume playback where user left off (persist currentTime per video)
-- **CMPL-02**: Closed captions / subtitles support (WebVTT tracks)
-- **CMPL-03**: Prevent seek-ahead on first watch for OSHA compliance
-- **CMPL-04**: Auto-pause when user switches tab/app
+- **PROF-01**: User can edit profile fields (name, email, phone, avatar)
 
-### Enhanced Mobile
+### Notifications
 
-- **MOBL-01**: Touch gesture controls (swipe to seek, double-tap to skip)
-- **MOBL-02**: Picture-in-Picture support
+- **NOTF-01**: User sees unread notification count on bell icon
+- **NOTF-02**: User can view notification list
+- **NOTF-03**: User can mark notifications as read
 
-### Analytics & Persistence
+### Offline Support
 
-- **ANLY-01**: Playback analytics / heatmap for content improvement
-- **ANLY-02**: Cross-device progress persistence (requires backend)
-- **ANLY-03**: Offline playback via Service Worker caching
+- **OFFL-01**: Training modules cached for offline viewing via Service Worker
+- **OFFL-02**: Form submissions queued when offline and synced when reconnected
+
+### Admin Views
+
+- **ADMN-01**: Foreman can view department training assignments
+- **ADMN-02**: Foreman can view individual user's assignment progress
 
 ## Out of Scope
 
@@ -91,14 +107,13 @@ Explicitly excluded. Documented to prevent scope creep.
 
 | Feature | Reason |
 |---------|--------|
-| DRM / content encryption | Zero piracy risk for safety training; massive complexity |
-| Live streaming | Different product/infrastructure; HLS player is for on-demand |
-| Social features (comments, reactions) | Liability risk; discussion belongs in separate forum |
-| Video editing / annotation | Turns player into editor; belongs in content authoring |
-| Chromecast / AirPlay | Use browser tab casting; not worth custom implementation |
-| Playback speed > 2x | Defeats safety training purpose; OSHA compliance risk |
-| Custom theming engine | Tailwind/shadcn design system provides enough consistency |
-| Offline playback | Conflicts with ABR; complex Service Worker caching; defer to v2+ |
+| Profile editing (PATCH /users/me) | No UI design exists; read-only for v2.0 |
+| Notification system | Backend supports it but no UX design; bell icon stays inactive |
+| Department/foreman admin views | Crew member experience only for v2.0 |
+| Offline content caching | Service Worker complexity; separate architecture needed |
+| Real-time WebSocket updates | React Query refetch-on-focus is sufficient |
+| HttpOnly cookie auth | Requires backend CORS coordination; in-memory token is pragmatic |
+| Global loading spinner | Per-section skeletons are better UX |
 
 ## Traceability
 
@@ -106,47 +121,58 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FOUN-01 | Phase 1 | Complete |
-| FOUN-02 | Phase 1 | Complete |
-| FOUN-03 | Phase 1 | Complete |
-| COMP-01 | Phase 2 | Complete |
-| COMP-02 | Phase 2 | Complete |
-| COMP-03 | Phase 2 | Complete |
-| COMP-04 | Phase 2 | Complete |
-| COMP-05 | Phase 2 | Complete |
-| PLAY-01 | Phase 2 | Complete |
-| PLAY-02 | Phase 2 | Complete |
-| PLAY-03 | Phase 2 | Complete |
-| PLAY-04 | Phase 2 | Complete |
-| PLAY-05 | Phase 2 | Complete |
-| PLAY-06 | Phase 2 | Complete |
-| PLAY-07 | Phase 2 | Complete |
-| PLAY-08 | Phase 3 | Complete |
-| PLAY-09 | Phase 3 | Complete |
-| PLAY-10 | Phase 3 | Complete |
-| PLAY-11 | Phase 2 | Complete |
-| PLAY-12 | Phase 3 | Complete |
-| MUST-01 | Phase 2 | Complete |
-| MUST-02 | Phase 3 | Complete |
-| MUST-03 | Phase 2 | Complete |
-| MUST-04 | Phase 3 | Complete |
-| INTG-01 | Phase 4 | Complete |
-| INTG-02 | Phase 4 | Complete |
-| INTG-03 | Phase 4 | Complete |
-| INTG-04 | Phase 4 | Complete |
-| BUGP-01 | Phase 2 | Complete |
-| BUGP-02 | Phase 2 | Complete |
-| BUGP-03 | Phase 3 | Complete |
-| CLEN-01 | Phase 5 | Complete |
-| CLEN-02 | Phase 5 | Complete |
-| CLEN-03 | Phase 5 | Complete |
-| CLEN-04 | Phase 5 | Complete |
+| AUTH-01 | — | Pending |
+| AUTH-02 | — | Pending |
+| AUTH-03 | — | Pending |
+| AUTH-04 | — | Pending |
+| AUTH-05 | — | Pending |
+| AUTH-06 | — | Pending |
+| AUTH-07 | — | Pending |
+| AUTH-08 | — | Pending |
+| FLOW-01 | — | Pending |
+| FLOW-02 | — | Pending |
+| FLOW-03 | — | Pending |
+| FLOW-04 | — | Pending |
+| FLOW-05 | — | Pending |
+| FLOW-06 | — | Pending |
+| MODC-01 | — | Pending |
+| MODC-02 | — | Pending |
+| MODC-03 | — | Pending |
+| MODC-04 | — | Pending |
+| MODC-05 | — | Pending |
+| MODC-06 | — | Pending |
+| MODC-07 | — | Pending |
+| MODC-08 | — | Pending |
+| MODC-09 | — | Pending |
+| DASH-01 | — | Pending |
+| DASH-02 | — | Pending |
+| DASH-03 | — | Pending |
+| DASH-04 | — | Pending |
+| DASH-05 | — | Pending |
+| DASH-06 | — | Pending |
+| FORM-01 | — | Pending |
+| FORM-02 | — | Pending |
+| FORM-03 | — | Pending |
+| FORM-04 | — | Pending |
+| FORM-05 | — | Pending |
+| SAFE-01 | — | Pending |
+| SAFE-02 | — | Pending |
+| SAFE-03 | — | Pending |
+| SAFE-04 | — | Pending |
+| SAFE-05 | — | Pending |
+| UX-01 | — | Pending |
+| UX-02 | — | Pending |
+| UX-03 | — | Pending |
+| CLEN-01 | — | Pending |
+| CLEN-02 | — | Pending |
+| CLEN-03 | — | Pending |
+| CLEN-04 | — | Pending |
 
 **Coverage:**
-- v1 requirements: 35 total
-- Mapped to phases: 35
-- Unmapped: 0
+- v2.0 requirements: 45 total
+- Mapped to phases: 0
+- Unmapped: 45
 
 ---
 *Requirements defined: 2026-02-25*
-*Last updated: 2026-02-25 after roadmap creation*
+*Last updated: 2026-02-25 after initial definition*
