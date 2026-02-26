@@ -165,6 +165,13 @@ export interface ApiTeamRanking {
   rank: number;
 }
 
+/** GET /user/team-ranking response -- current user's ranking summary for the dashboard. */
+export interface ApiTeamRankingSummary {
+  position: number;
+  total_team_members: number;
+  videos_watched: number;
+}
+
 // ---------------------------------------------------------------------------
 // Safety
 // ---------------------------------------------------------------------------

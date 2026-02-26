@@ -16,6 +16,7 @@ import type {
   ApiModuleListItem,
   ApiPaginatedResponse,
   ApiQuizQuestion,
+  ApiTeamRankingSummary,
   ApiUserProfile,
 } from '@/types/api';
 
@@ -148,6 +149,20 @@ export function transformCertificate(cert: ApiCertificate): Certificate {
     expiresAt: cert.expires_at ?? undefined,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Team Ranking Transformers
+// ---------------------------------------------------------------------------
+
+export function transformTeamRanking(ranking: ApiTeamRankingSummary) {
+  return {
+    position: ranking.position,
+    totalTeamMembers: ranking.total_team_members,
+    videosWatched: ranking.videos_watched,
+  };
+}
+
+export type TeamRanking = ReturnType<typeof transformTeamRanking>;
 
 // ---------------------------------------------------------------------------
 // Paginated Response Transformers
