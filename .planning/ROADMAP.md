@@ -116,10 +116,10 @@ Plans:
   1. The file src/data/mockData.ts does not exist in the repository
   2. No file in src/ imports from mockData -- searching the codebase returns zero matches
   3. The app builds with zero TypeScript errors and all pages render correctly with API data
-**Plans**: TBD
+**Plans**: 1 plan
 
 Plans:
-- [ ] 11-01: TBD
+- [ ] 11-01-PLAN.md -- Delete mock data, remove mock-specific type fields, and validate clean build
 
 ## Progress
 
