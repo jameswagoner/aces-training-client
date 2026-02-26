@@ -1,9 +1,11 @@
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ChevronRight, TrendingUp, Award, Trophy, Loader2 } from 'lucide-react';
+import { ChevronRight, TrendingUp, Award, Trophy } from 'lucide-react';
 import { AppLayout } from '@/components/AppLayout';
 import { ModuleCard } from '@/components/ModuleCard';
 import { ProgressRing } from '@/components/ProgressRing';
+import { DashboardSkeleton } from '@/components/skeletons/DashboardSkeleton';
+import { ErrorState } from '@/components/ErrorState';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
@@ -15,10 +17,18 @@ import { useCertificates } from '@/hooks/use-certificates';
 export default function DashboardPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { data: profile, isPending: profilePending } = useProfile();
-  const { data: ranking, isPending: rankingPending } = useTeamRanking();
-  const { data: modulesData, isPending: modulesPending } = useDashboardModules();
-  const { data: certificates } = useCertificates();
+  const profileQuery = useProfile();
+  const rankingQuery = useTeamRanking();
+  const modulesQuery = useDashboardModules();
+  const certificatesQuery = useCertificates();
+
+  const profile = profileQuery.data;
+  const ranking = rankingQuery.data;
+  const modulesData = modulesQuery.data;
+  const certificates = certificatesQuery.data;
+  const profilePending = profileQuery.isPending;
+  const rankingPending = rankingQuery.isPending;
+  const modulesPending = modulesQuery.isPending;
 
   // Use profile for fresh stats, fall back to auth context user
   const displayName = profile?.name ?? user?.name ?? '';
@@ -46,13 +56,28 @@ export default function DashboardPage() {
   const userVideosWatched = ranking?.videosWatched ?? 0;
 
   const isInitialLoad = profilePending && modulesPending;
+  const isError = profileQuery.isError || modulesQuery.isError;
 
   if (isInitialLoad) {
     return (
       <AppLayout title="Dashboard">
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        </div>
+        <DashboardSkeleton />
+      </AppLayout>
+    );
+  }
+
+  if (isError) {
+    return (
+      <AppLayout title="Dashboard">
+        <ErrorState
+          message="Failed to load dashboard"
+          onRetry={() => {
+            profileQuery.refetch();
+            modulesQuery.refetch();
+            rankingQuery.refetch();
+            certificatesQuery.refetch();
+          }}
+        />
       </AppLayout>
     );
   }

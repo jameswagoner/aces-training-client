@@ -4,6 +4,8 @@ import { motion } from 'framer-motion';
 import { Search, Filter, Loader2 } from 'lucide-react';
 import { AppLayout } from '@/components/AppLayout';
 import { ModuleCard } from '@/components/ModuleCard';
+import { TrainingSkeleton } from '@/components/skeletons/TrainingSkeleton';
+import { ErrorState } from '@/components/ErrorState';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
@@ -36,6 +38,8 @@ export default function TrainingPage() {
   const {
     data,
     isPending,
+    isError,
+    refetch,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -50,6 +54,25 @@ export default function TrainingPage() {
     return module.title.toLowerCase().includes(search.toLowerCase()) ||
       module.category.toLowerCase().includes(search.toLowerCase());
   });
+
+  if (isPending) {
+    return (
+      <AppLayout title="Training">
+        <TrainingSkeleton />
+      </AppLayout>
+    );
+  }
+
+  if (isError) {
+    return (
+      <AppLayout title="Training">
+        <ErrorState
+          message="Failed to load training modules"
+          onRetry={() => refetch()}
+        />
+      </AppLayout>
+    );
+  }
 
   return (
     <AppLayout title="Training">
@@ -147,68 +170,60 @@ export default function TrainingPage() {
 
         {/* Content with padding */}
         <div className="px-4 md:px-6 lg:px-8 space-y-4">
-          {isPending ? (
-            <div className="flex items-center justify-center h-48">
-              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          {/* Results Count */}
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-muted-foreground">
+              {search ? `${filteredModules.length} module${filteredModules.length !== 1 ? 's' : ''} found`
+                : `${totalCount} module${totalCount !== 1 ? 's' : ''}`}
+            </p>
+          </div>
+
+          {/* Module Grid - Responsive */}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 lg:gap-4 auto-rows-fr">
+            {filteredModules.map((module, index) => (
+              <motion.div
+                key={module.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 + index * 0.05 }}
+                className="h-full"
+              >
+                <ModuleCard
+                  module={module}
+                  onClick={() => navigate(`/module/${module.id}`)}
+                />
+              </motion.div>
+            ))}
+          </div>
+
+          {hasNextPage && (
+            <div className="flex justify-center pt-4">
+              <Button
+                variant="secondary"
+                onClick={() => fetchNextPage()}
+                disabled={isFetchingNextPage}
+                className="min-w-[140px]"
+              >
+                {isFetchingNextPage ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Loading...
+                  </>
+                ) : (
+                  'Load More'
+                )}
+              </Button>
             </div>
-          ) : (
-            <>
-              {/* Results Count */}
-              <div className="flex items-center justify-between">
-                <p className="text-sm text-muted-foreground">
-                  {search ? `${filteredModules.length} module${filteredModules.length !== 1 ? 's' : ''} found`
-                    : `${totalCount} module${totalCount !== 1 ? 's' : ''}`}
-                </p>
-              </div>
+          )}
 
-              {/* Module Grid - Responsive */}
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 lg:gap-4 auto-rows-fr">
-                {filteredModules.map((module, index) => (
-                  <motion.div
-                    key={module.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 + index * 0.05 }}
-                    className="h-full"
-                  >
-                    <ModuleCard
-                      module={module}
-                      onClick={() => navigate(`/module/${module.id}`)}
-                    />
-                  </motion.div>
-                ))}
-              </div>
-
-              {hasNextPage && (
-                <div className="flex justify-center pt-4">
-                  <Button
-                    variant="secondary"
-                    onClick={() => fetchNextPage()}
-                    disabled={isFetchingNextPage}
-                    className="min-w-[140px]"
-                  >
-                    {isFetchingNextPage ? (
-                      <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Loading...
-                      </>
-                    ) : (
-                      'Load More'
-                    )}
-                  </Button>
-                </div>
-              )}
-
-              {filteredModules.length === 0 && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="text-center py-12"
-                >
-                  <p className="text-muted-foreground">No modules found matching your criteria.</p>
-                </motion.div>
-              )}
-            </>
+          {filteredModules.length === 0 && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="text-center py-12"
+            >
+              <p className="text-muted-foreground">No modules found matching your criteria.</p>
+            </motion.div>
           )}
         </div>
       </div>
