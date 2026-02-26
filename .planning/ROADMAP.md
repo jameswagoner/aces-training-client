@@ -100,11 +100,13 @@ Plans:
   3. Safety page displays references, downloadable documents (via signed URLs), and emergency contacts from the API
   4. Profile page displays user data and paginated certificates from the API
   5. All data-fetching pages show loading skeletons during initial load, display user-friendly error messages with retry on failure, and show per-field validation errors from 422 responses
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [ ] 10-01: TBD
-- [ ] 10-02: TBD
+- [ ] 10-01-PLAN.md -- Safety query hooks, form/incident multipart mutation hooks, paginated certificates
+- [ ] 10-02-PLAN.md -- ErrorState component, page-specific loading skeletons, 422 validation error parser
+- [ ] 10-03-PLAN.md -- ModuleForm/IncidentReportForm File object refactor + SafetyPage/ProfilePage API wiring
+- [ ] 10-04-PLAN.md -- Skeleton loading and error states for DashboardPage, TrainingPage, ModuleDetailPage
 
 ### Phase 11: Cleanup and Validation
 **Goal**: All mock data is removed from the codebase -- no mock imports remain, types match API shapes, and the app builds cleanly as a fully API-backed application
