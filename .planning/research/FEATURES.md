@@ -1,221 +1,347 @@
 # Feature Research
 
-**Domain:** Construction safety training video player (HLS.js migration from video.js)
+**Domain:** React SPA API integration — replacing mock data with a real REST backend (ACETrakx Mobile API)
 **Researched:** 2026-02-25
 **Confidence:** HIGH
 
 ## Feature Landscape
 
+This milestone is an integration milestone, not a product feature milestone. The user-visible features are
+already built. The work is wiring each page and component to live data and replacing all simulated
+behaviors with real API calls. Features are categorized by their integration pattern, not by novelty.
+
+---
+
 ### Table Stakes (Users Expect These)
 
-Features users assume exist. Missing these = product feels incomplete.
+Features users assume exist. Missing these = product feels broken or incomplete on real data.
 
 | Feature | Why Expected | Complexity | Notes |
 |---------|--------------|------------|-------|
-| Play/pause | Fundamental video interaction; every video player has this | LOW | Already built in video-player/ component. Click-to-toggle on video area + button in controls bar. |
-| Seek/scrub timeline | Users need to rewind missed safety instructions or jump ahead to review specific sections | LOW | Already built in VideoTimeline.tsx with drag support, hover time tooltip, and buffer visualization. |
-| Volume control with mute toggle | Audio is essential for training narration; mute needed for shared spaces (job site trailers) | LOW | Already built in VolumeControl.tsx with expanding slider on hover and three-state icon (muted/low/high). |
-| Fullscreen mode | Training videos need to be viewable without distractions; standard expectation on all players | LOW | Already built with Fullscreen API. Minimize/Maximize icons toggle. |
-| Buffering indicator | Poor job-site connectivity makes buffering common; users need to know the player is working, not broken | LOW | Already built. Buffer progress shown in timeline track as a lighter overlay bar. |
-| Adaptive bitrate streaming (ABR) | Construction workers watch on varying connections (WiFi in trailer vs. 4G on site); quality must auto-adjust | MEDIUM | Core HLS.js capability. Already implemented with `enableWorker: true` and `lowLatencyMode: true`. HLS.js handles ABR switching automatically. |
-| Quality selection (manual override) | Workers on known-bad connections should be able to force lower quality to avoid constant buffering | MEDIUM | Already built in QualitySelector.tsx. Parses HLS manifest levels (720p, 1080p, etc.) and allows manual or Auto selection. |
-| Keyboard shortcuts | Accessibility baseline (WCAG) and power-user expectation; Space for play/pause, arrow keys for seek | LOW | Already implemented: Space (play/pause), M (mute), F (fullscreen), Arrow Left/Right (seek 10s). |
-| Mobile-responsive controls | Majority of construction workers will use phones/tablets on site; controls must be touch-friendly | MEDIUM | Partially built. Auto-hide controls on play (3s timeout). Needs touch event handling (current implementation is mouse-only). |
-| Error recovery | Network drops on job sites are frequent; player must retry, not die | MEDIUM | Already implemented for fatal errors: network errors call `hls.startLoad()`, media errors call `hls.recoverMediaError()`. Non-fatal errors handled by HLS.js internally. |
-| Playback speed control (0.5x - 2x) | Training videos often contain sections workers already know; speed control respects their time. Standard on YouTube, every LMS | LOW | NOT built in current video-player/. The old video.js player had `playbackRates: [0.5, 1, 1.25, 1.5, 2]`. Must add to new player. |
-| Video progress callback API | ModuleDetailPage tracks completion percentage to unlock quizzes; without this, the training flow breaks | LOW | NOT in current video-player/ component props. Old player exposes `onProgress`, `onPlay`, `onPause`, `onEnded`. Must add these callback props to the new HLS player. |
-| Non-HLS fallback (MP4) | Current mock data uses `.mp4` URLs; some training content may not be HLS-encoded | LOW | Already handled. Player checks for `.m3u8` extension; falls back to native `video.src` for non-HLS content. Safari uses native HLS. |
-| Loading state / spinner | Users need visual feedback while HLS manifest is being parsed and first segment loads | LOW | NOT explicitly built. Large center play button shows when paused, but no spinner during initial load or rebuffering mid-playback. |
+| SMS OTP authentication | App currently auto-redirects to dashboard after a fake delay. A real login gate is non-negotiable before shipping | MEDIUM | Replace magic-link UI in LoginPage with 6-digit OTP code entry. POST /auth/otp/send then POST /auth/otp/verify. JWT stored in memory + refresh token in localStorage. No HTTPOnly cookie option confirmed for this API. |
+| JWT bearer token on every request | API returns 401 on all protected endpoints without it. Every authenticated page call fails silently in the current mock state | LOW | Axios request interceptor attaches `Authorization: Bearer {token}` from auth state. Single implementation point covers all API calls. |
+| JWT refresh on 401 (token rotation) | Access tokens expire. Without silent refresh, users get logged out mid-session | HIGH | Axios response interceptor catches 401, calls POST /auth/refresh, retries original request. Must handle concurrent 401s with a queue to avoid multiple refresh calls. The API uses rotation — old refresh token is invalidated on use. |
+| Auth-guarded routes | All pages except Login are currently unprotected. On real auth, hitting /dashboard while logged out must redirect to / | LOW | React Router v7 route guard component wrapping protected routes. Reads auth state from React Context. |
+| Training module list from API | DashboardPage and TrainingPage currently use hardcoded mockModules array | LOW | Replace mockModules import with useQuery(['training/modules'], ...). GET /training/modules returns paginated response { data, links, meta }. Initial page renders first page. |
+| Module list pagination | API returns Laravel-style pagination. UI must load more as user scrolls or pages | MEDIUM | Load-more button or infinite scroll. meta.current_page / meta.last_page drives disabled state. Accumulate pages in React Query with keepPreviousData or useInfiniteQuery. |
+| Module detail from API | ModuleDetailPage currently looks up a module by ID from the mock array | LOW | Replace mock lookup with useQuery(['training/modules', id], ...) calling GET /training/modules/{id}. The API returns the full module with steps. |
+| Signed URL fetch for video | Video URLs are time-limited signed URLs — not static URLs. Current mock uses a public MP4. The player will 403 if given a stale signed URL | HIGH | Before passing src to the HLS player, call POST /training/modules/{id}/video-url to get a fresh signed URL. Cache the result in React Query with a short staleTime (< URL TTL). Never pass the stored module URL directly to the player. |
+| Signed URL fetch for PDF | Same issue — PDF URLs are signed and time-limited | MEDIUM | POST /training/modules/{id}/pdf-url before opening/displaying PDF viewer. Same pattern as video URL. |
+| User profile from API | DashboardPage and ProfilePage display mockUser data (hardcoded name, role, company, stats) | LOW | Replace mockUser with useQuery(['users/me'], ...) calling GET /users/me. Map API response shape to existing UserProfile type. API uses integer IDs — type may need updating from string to number. |
+| Team ranking from API | DashboardPage has a team ranking card wired to mock data | LOW | useQuery(['user/team-ranking'], ...) calling GET /user/team-ranking. Already isolated in the dashboard UI. |
+| Certificate list from API | ProfilePage and DashboardPage show mock certificates | LOW | useQuery(['training/certificates'], ...) calling GET /training/certificates (paginated). |
+| Server-side quiz submission | ModuleQuiz currently scores answers client-side. The correct answers are embedded in the questions array returned by the API — server must validate | MEDIUM | POST /training/modules/{id}/quiz-submit with { answers: { [questionId]: selectedIndex } }. Server returns { score, total, passed }. On pass: mark module complete. On fail: show retry. Remove client-side correct answer comparison. |
+| Form submission via API | ModuleForm currently calls a simulated onComplete callback | MEDIUM | POST /training/modules/{id}/form-submit with responses object. Existing form data structure uses `formData` key — API expects `responses` key (mapping change required). |
+| Form image upload (multipart) | IncidentReportForm and ModuleForm encode photos as base64 strings in form state. API accepts multipart uploads, max 10MB per file, max 5 files | HIGH | POST /training/modules/{id}/form-images with FormData (multipart/form-data). Do NOT set Content-Type header manually — browser sets boundary automatically. Upload images separately, receive server-side keys, include keys in form-submit body. |
+| Module start/complete lifecycle | POST /training/modules/{id}/start must be called when a user opens a pending module. POST /training/modules/{id}/complete when they finish | LOW | Call start on ModuleDetailPage mount if module status is pending. Call complete after quiz pass, form submit success, or video 100% playback. |
+| Progress reporting for video | VideoPlayer already emits onProgress(percent). This must be sent to the server during playback | MEDIUM | Debounce onProgress callbacks (fire API call no more than once every 5s). POST /training/modules/{id}/progress with { progress: number }. Use React Query mutation, fire-and-forget — do not block UI. |
+| Incident reporting via API | IncidentReportForm currently simulates submission with setTimeout. API endpoint is POST /training/incidents with multipart | HIGH | Multipart form with title, occurred_at (ISO datetime), description, incident_type, severity, lat/lng, and photos[] files. Current form model has `date` + `time` as separate fields — must combine into ISO datetime for API. Field name mapping required. |
+| Safety data from API | SafetyPage shows mock references, documents, and emergency contacts | LOW | Three separate useQuery calls: GET /safety/references, GET /safety/documents, GET /safety/emergency-contacts. Each replaces a hardcoded mock array. |
+| Logout via API | Current logout navigates to / and clears nothing persistent | LOW | POST /auth/logout, then clear auth tokens from state and localStorage. React Query cache should be reset (queryClient.clear()). |
+| Loading states on all data-fetching screens | Users on mobile networks will see loading gaps. No loading states exist in current mock-only app | MEDIUM | Each useQuery exposes isLoading. Every page with data needs a skeleton or spinner state. Existing shadcn Skeleton component is available. |
+| Error states on all data-fetching screens | API calls will fail. Current app has no error handling for failed data loads | MEDIUM | Each useQuery exposes isError. Pages need an error fallback UI. React Query's retry behavior (3 retries by default) handles transient failures. |
+
+---
 
 ### Differentiators (Competitive Advantage)
 
-Features that set the product apart. Not required, but valued.
+Features that add meaningful value beyond basic wiring. Not required for v2.0 launch but worth building if the cost is low during integration work.
 
 | Feature | Value Proposition | Complexity | Notes |
 |---------|-------------------|------------|-------|
-| Resume where left off | Construction workers get interrupted constantly (radio calls, equipment arrivals, weather). Resuming at exact timestamp instead of restarting = major time saver | MEDIUM | Requires persisting `currentTime` per video per user. Can use localStorage for MVP, server-side for production. Neither player currently implements this. |
-| Progress persistence across devices | Worker starts on phone at site, finishes on tablet in trailer. Seamless cross-device experience valued in field environments | HIGH | Requires server-side storage of playback position. Depends on auth system (currently mocked). Defer until backend is real. |
-| Closed captions / subtitles (WebVTT) | Job sites are LOUD. Captions let workers follow training content near heavy equipment. Also: accessibility compliance, multilingual crews (Spanish common in construction) | MEDIUM | HLS.js supports WebVTT subtitle tracks in the manifest. Needs UI for toggling captions on/off and selecting language. Not built in current player. |
-| Picture-in-Picture (PiP) | Workers can reference safety procedures while navigating other parts of the app (e.g., filling out an incident report while a related video plays) | LOW | Browser PiP API is straightforward. `video.requestPictureInPicture()`. Not built but easy to add. |
-| Prevent seek-ahead for compliance | OSHA compliance training often requires proof that the worker watched the entire video, not just skipped to the end. Disabling forward-seek on first watch satisfies auditors | MEDIUM | Requires tracking "highest watched position" and clamping seek to that value. Not built. Important differentiator for compliance-focused clients. |
-| Playback analytics / heatmap | Know which sections workers rewatch (indicates confusion) and which they skip (indicates irrelevance). Informs content improvement | HIGH | Requires event tracking infrastructure. Sampling `currentTime` at intervals, aggregating per-video. Defer to post-MVP. |
-| Touch gesture controls | Swipe to seek, double-tap sides to skip 10s forward/back (YouTube-style). Construction workers often have gloves — large touch targets matter | MEDIUM | Not built. Requires touch event listeners distinct from mouse events. Important for mobile-first field use. |
-| Thumbnail preview on seek | Shows a frame preview when hovering/dragging the timeline scrubber. Helps workers find the exact safety procedure they need to review | HIGH | HLS.js recently added i-frame-only instance support for thumbnail generation. Requires server-side thumbnail sprite generation or I-frame playlist in HLS manifest. Defer. |
-| Auto-pause on tab/app switch | Training compliance: if a worker switches to another tab or app, pause the video so they can't claim they "watched" it while doing something else | LOW | `document.visibilitychange` event. Simple to implement. Good compliance signal. |
-| Offline playback (Service Worker cache) | Job sites often have intermittent or no connectivity. Downloading training videos over WiFi in the trailer, then watching on the roof = real workflow | HIGH | PWA support already exists (manifest.json, service worker). But caching HLS segments via Service Worker is complex — need to cache the manifest + all segments. Consider caching a single-quality MP4 fallback instead. |
+| Optimistic UI for module start | Instantly show a module as "in_progress" when the user taps it, without waiting for the API round-trip. Feels fast on poor mobile connections | LOW | useMutation with onMutate for optimistic update, onError to rollback. React Query handles this cleanly. Only applies to status badge — not worth doing for all mutations. |
+| Stale-while-revalidate for module list | Module list rerenders from cache immediately on return to TrainingPage, then silently refetches. No loading spinner on revisit | LOW | React Query's default behavior. Set staleTime to 60 seconds for module list. Free once useQuery is wired. |
+| Token expiry pre-check | Decode the JWT exp claim client-side before each request. If within 60 seconds of expiry, proactively refresh. Prevents the 401 → refresh → retry round-trip | MEDIUM | Parse JWT payload (base64 decode, no library needed). Compare exp to Date.now(). Trigger refresh in the Axios request interceptor before the call goes out. |
+| React Query DevTools (dev only) | Visibility into cache state, query status, and mutation history while developing. Dramatically speeds up API integration debugging | LOW | Install @tanstack/react-query-devtools. Render inside QueryClientProvider only when import.meta.env.DEV. Zero production impact. |
+| Form definition from API | FormDefinition is currently embedded in module mock data. The API has a dedicated endpoint POST /training/modules/{id}/form-definition. Fetching it separately allows the form schema to be updated server-side without a new app release | MEDIUM | useQuery for form definition, triggered when module contentType is 'form'. Decouples form schema from module data. |
+| Certificate status badge | API returns expiresAt on certificates. Displaying "Valid", "Expiring Soon" (< 30 days), or "Expired" on the ProfilePage gives users actionable information | LOW | Pure frontend computation from certificate.expiresAt. Compare to current date. Styling with shadcn Badge variants. |
+
+---
 
 ### Anti-Features (Commonly Requested, Often Problematic)
 
-Features that seem good but create problems.
-
 | Feature | Why Requested | Why Problematic | Alternative |
 |---------|---------------|-----------------|-------------|
-| DRM / content encryption | "Protect our proprietary training content" | Massive complexity (Widevine/FairPlay licensing, key server infrastructure). Training videos have near-zero piracy risk — nobody is bootlegging fall-protection training. DRM also breaks offline playback and debugging | Signed URLs with expiration for basic access control. Token-based auth on the CDN. Watermarking if truly paranoid. |
-| Live streaming support | "Stream safety meetings to remote crews" | Different infrastructure (ingest servers, encoding pipeline, LL-HLS tuning). Completely different use case from on-demand training modules. HLS.js supports it technically, but the UX/backend is a different product | Use Zoom/Teams for live meetings. Keep this player focused on on-demand training content. |
-| Social features (comments, reactions, sharing) | "Let workers discuss the training video" | Adds moderation burden, distracts from training completion, creates liability (workers posting unsafe content on company platform). Discussion belongs in a separate forum or in-person toolbox talks | Link to a separate discussion thread or use the quiz/form system for structured feedback. |
-| Video editing / annotation in-player | "Let supervisors mark up videos with notes" | Turns a player into an editor. Massive scope, poor UX in a mobile context. Annotations are better done during content creation, not consumption | Use a separate annotation tool during content authoring. Deliver final annotated video to workers. |
-| Chromecast / AirPlay | "Cast to the big screen in the break room" | Adds device discovery, casting protocol support, remote control state sync. Break room TV viewing is a nice-to-have for group sessions but not core workflow | Use browser tab casting or native device mirroring. Not worth custom implementation. |
-| Playback speed > 2x | "I want to get through training faster" | Defeats the purpose of safety training. Audio becomes unintelligible. OSHA-style compliance may require minimum watch time. Enabling 3x+ signals "this training doesn't matter" | Cap at 2x. If content is truly too slow, fix the content, not the playback speed. |
-| Custom video player skin theming | "We want the player to match our brand perfectly" | Endless customization requests. Current Tailwind/shadcn design system provides enough visual consistency. Full theming engine adds complexity for little user value | Style via CSS variables tied to the existing design system. No theming engine. |
+| Token storage in localStorage (access token) | "Simple, persistent across tabs and reloads" | localStorage is readable by any JavaScript on the page. XSS attack exfiltrates the access token. Short-lived access tokens in memory + refresh token in localStorage is the correct split for this API's auth model | Store access token in React state (in-memory). Store refresh token in localStorage. On page reload, use the refresh token to get a new access token silently. |
+| Global loading spinner during API calls | "Show the user something is happening" | A full-screen overlay that blocks interaction is annoying on fast connections and confusing on slow ones. It also doesn't tell the user what is loading | Per-section skeleton loaders (shadcn Skeleton). Loading state is scoped to the component waiting for data, not the entire screen. |
+| Polling for module status updates | "Keep module list fresh so overdue transitions show immediately" | Polling adds load to the server and wastes bandwidth on mobile. Overdue status is a server-side computed field — it does not change in real-time within a user session | Refetch on window focus (React Query default). If overdue detection is critical, a short 5-minute staleTime with background refetch is sufficient. |
+| Caching video content in Service Worker | "Workers on bad connections need offline access to training videos" | HLS segments are many files. Caching a full HLS stream requires careful cache management. This is a v3.0 problem with its own architecture (single-quality MP4 fallback, quota management). Doing it in v2.0 introduces complexity that could break the integration milestone | Defer to v3.0. The PWA Service Worker is already configured. The hook is in place. |
+| Custom HTTP client (hand-rolled fetch wrapper) | "Avoid adding Axios as a dependency" | Implementing retry logic, interceptors, request queuing, and error normalization correctly with raw fetch is hundreds of lines. Axios is 14KB gzipped and already the community standard for this exact use case | Use Axios with interceptors for auth. It is the most proven solution for the JWT interceptor + refresh queue pattern needed here. |
+| Base64 image encoding in form submissions | "Simpler than multipart" | Base64 increases payload size by ~33%. A 5MB photo becomes ~6.7MB in base64. The API explicitly uses multipart. Base64 is a mock-era shortcut that must be replaced | FormData with .append('photos[]', file) for multipart upload. Browser handles encoding. |
+| Profile editing (PATCH /users/me) | "Users should be able to update their profile" | Explicitly out of scope for v2.0 per PROJECT.md. The API supports it but no UI is designed. Adding it now adds scope without validation | Read-only profile for v2.0. Add in v3.0 with design input. |
+| Notification system | "The API has GET /notifications" | Out of scope for v2.0 per PROJECT.md. The API supports it but the UX is undefined. The bell icon in the header is already there but inactive | Leave the bell icon present but inactive. Wire in v3.0 with a defined UX. |
+| Real-time data with WebSockets | "Module assignments could update in real-time" | The API uses standard request/response. WebSockets add server-side infrastructure requirements. Standard fetch with React Query's stale-while-revalidate provides sufficient freshness for a training platform | React Query refetch-on-focus is the right solution for this domain. |
+
+---
 
 ## Feature Dependencies
 
 ```
-[HLS.js initialization]
-    |-- requires --> [Adaptive bitrate streaming]
-    |                    |-- enables --> [Quality selection UI]
-    |                    |-- enables --> [Closed captions] (if tracks in manifest)
-    |
-    |-- requires --> [Video element + controls overlay]
-                         |-- requires --> [Play/pause]
-                         |-- requires --> [Seek timeline]
-                         |-- requires --> [Volume control]
-                         |-- requires --> [Fullscreen toggle]
-                         |-- enables --> [Playback speed control]
-                         |-- enables --> [Keyboard shortcuts]
+[JWT auth (OTP flow)]
+    |-- required by --> [Every protected API call]
+    |-- required by --> [Route guards]
+    |-- enables ------> [Module list from API]
+    |-- enables ------> [User profile from API]
+    |-- enables ------> [Certificate list from API]
+    |-- enables ------> [Safety data from API]
 
-[Video progress callback API]
-    |-- required by --> [ModuleDetailPage completion tracking]
-    |-- required by --> [Resume where left off]
-    |-- required by --> [Prevent seek-ahead compliance]
+[Axios client with interceptors]
+    |-- required by --> [JWT bearer token on requests]
+    |-- required by --> [JWT refresh on 401]
+    |-- enables ------> [All React Query fetchers]
 
-[Mobile-responsive controls]
-    |-- enhanced by --> [Touch gesture controls]
+[JWT refresh interceptor]
+    |-- requires -----> [Axios client]
+    |-- requires -----> [Refresh token in localStorage]
+    |-- blocks -------> [Concurrent 401 queue] (must handle before shipping)
 
-[Error recovery]
-    |-- enhanced by --> [Loading state / spinner]
+[Module detail from API]
+    |-- required by --> [Signed URL fetch for video]
+    |-- required by --> [Signed URL fetch for PDF]
+    |-- required by --> [Form definition from API]
+    |-- required by --> [Module start lifecycle]
 
-[Resume where left off]
-    |-- requires --> [Video progress callback API]
-    |-- requires --> [Persistent storage (localStorage or server)]
+[Signed URL fetch for video]
+    |-- required by --> [HLS player playback] (player can't start without a URL)
+    |-- conflicts -----> [Caching video URL in module data] (URL expires; don't cache long)
 
-[Closed captions]
-    |-- requires --> [WebVTT tracks in HLS manifest or <track> element]
-    |-- requires --> [Caption toggle UI in controls]
+[Module start lifecycle]
+    |-- required by --> [Progress reporting]
+    |-- required by --> [Quiz submission]
+    |-- required by --> [Form submission]
+    |-- required by --> [Module complete]
 
-[Offline playback]
-    |-- requires --> [Service Worker (existing PWA)]
-    |-- conflicts with --> [Adaptive bitrate streaming] (must pick single quality for cache)
+[Form image upload (multipart)]
+    |-- required by --> [Form submission] (image keys sent in form body)
+    |-- conflicts -----> [Base64 encoding] (must remove, not coexist)
+
+[Incident reporting via API]
+    |-- requires -----> [Multipart form upload pattern]
+    |-- requires -----> [date+time → ISO datetime conversion]
+
+[Server-side quiz submission]
+    |-- required by --> [Module complete] (complete is called after pass)
+    |-- conflicts -----> [Client-side quiz scoring] (remove correctAnswer from question model after server takes over)
 ```
 
 ### Dependency Notes
 
-- **Video progress callback API requires HLS.js initialization:** The callbacks (`onProgress`, `onPlay`, `onPause`, `onEnded`) must fire from the HLS-managed video element's native events. This is the critical integration bridge between the new player and `ModuleDetailPage.tsx`.
-- **Quality selection requires HLS.js:** Manual quality override uses `hls.currentLevel` to pin a specific rendition. Without HLS.js (plain MP4), quality selection is meaningless — hide it.
-- **Resume where left off requires progress callbacks:** Must know `currentTime` to persist it. Also requires a storage mechanism (localStorage for MVP).
-- **Prevent seek-ahead requires progress tracking:** Must track the "high water mark" of the furthest point watched. Uses the same progress callback infrastructure.
-- **Touch gestures enhance mobile controls:** Touch gestures are a layer on top of responsive controls, not a replacement. Build responsive controls first, then add gestures.
-- **Offline playback conflicts with ABR:** Cannot cache all quality levels. Must pre-select a single quality (e.g., 720p) or cache a separate MP4 rendition. This is an architectural decision, not just a feature toggle.
+- **Axios interceptors block all other API work:** The auth interceptor (bearer token) and refresh interceptor (401 handling) must be built first. Every other API call depends on them being in place. This is Phase 1.
+- **Signed URL fetch must happen immediately before playback:** The video player cannot receive the stored module URL. A fresh signed URL must be fetched each time the module detail page loads or the video is restarted. This is a strict ordering requirement.
+- **Form image upload precedes form submission:** Images must be uploaded separately first, receive server-side file keys, then those keys are included in the form-submit body. Form submission cannot happen in a single multipart call for this API.
+- **Module start precedes progress and quiz:** The API requires the module to be in "in_progress" state before accepting progress updates. Call start on mount if status is "pending".
+- **Token refresh requires a concurrent request queue:** Without a queue, if 3 API calls 401 simultaneously, 3 refresh calls fire. The second and third will fail because the refresh token was already rotated by the first. This is the most dangerous edge case in the entire milestone.
+
+---
 
 ## MVP Definition
 
-### Launch With (v1)
+### Launch With (v2.0)
 
-Minimum viable product — what's needed to replace video.js without regression.
+Minimum integration — what is needed for the app to function with real data and no mock dependencies.
 
-- [ ] HLS.js initialization with ABR — core streaming capability (already built in video-player/)
-- [ ] Play/pause with center overlay button — primary interaction (already built)
-- [ ] Seek timeline with buffer visualization — navigation and connection feedback (already built)
-- [ ] Volume control with mute — audio management (already built)
-- [ ] Fullscreen toggle — immersive viewing (already built)
-- [ ] Quality selection dropdown — manual override for poor connections (already built)
-- [ ] Keyboard shortcuts — accessibility baseline (already built)
-- [ ] Error recovery for network/media errors — resilience on job sites (already built)
-- [ ] Non-HLS (MP4) fallback — compatibility with existing mock data (already built)
-- [ ] **Callback props (onProgress, onPlay, onPause, onEnded)** — integration with ModuleDetailPage (MUST BUILD)
-- [ ] **Playback speed control** — expected by all training video users (MUST BUILD)
-- [ ] **Loading spinner** — feedback during HLS initialization (MUST BUILD)
-- [ ] **Touch event support on mobile** — make existing controls work on touch devices (MUST BUILD)
+- [ ] Axios client with base URL from environment variable — foundation for everything
+- [ ] Request interceptor attaching JWT bearer token — required for all protected endpoints
+- [ ] Response interceptor with refresh + concurrent 401 queue — prevents mid-session logout
+- [ ] SMS OTP login flow replacing magic link mock — real authentication gate
+- [ ] Auth-guarded routes — redirect to login when unauthenticated
+- [ ] GET /users/me replacing mockUser — live profile and stats
+- [ ] GET /training/modules with pagination replacing mockModules — live module list
+- [ ] GET /training/modules/{id} replacing mock lookup — live module detail
+- [ ] POST /training/modules/{id}/video-url before HLS player loads — signed URL delivery
+- [ ] POST /training/modules/{id}/pdf-url before PDF display — signed URL delivery
+- [ ] POST /training/modules/{id}/start on module open (pending status) — lifecycle
+- [ ] POST /training/modules/{id}/progress debounced from video player callbacks — progress tracking
+- [ ] POST /training/modules/{id}/quiz-submit replacing client-side scoring — server validation
+- [ ] POST /training/modules/{id}/complete after quiz pass or form submit — completion
+- [ ] POST /training/modules/{id}/form-definition for form-type modules — live form schema
+- [ ] POST /training/modules/{id}/form-images for photo fields — multipart upload
+- [ ] POST /training/modules/{id}/form-submit with responses key — form completion
+- [ ] GET /training/certificates replacing mock certificates — live certificate list
+- [ ] POST /training/incidents with multipart replacing simulated submit — real incident reporting
+- [ ] GET /safety/references, /safety/documents, /safety/emergency-contacts — live safety data
+- [ ] GET /user/team-ranking replacing mock ranking — live leaderboard
+- [ ] POST /auth/logout with token clear and cache reset — real logout
+- [ ] Loading states (skeleton) on all data-fetching screens — required for real network latency
+- [ ] Error states on all data-fetching screens — required for real API failures
+- [ ] Remove src/data/mockData.ts entirely — clean removal of mock layer
 
-### Add After Validation (v1.x)
+### Add After Validation (v2.x)
 
-Features to add once core migration is complete and stable.
+Features to add once core API integration is confirmed stable in production.
 
-- [ ] Resume where left off (localStorage) — add when real training content arrives and users report losing progress
-- [ ] Closed captions / subtitles — add when first captioned HLS content is produced
-- [ ] Prevent seek-ahead for compliance — add when OSHA compliance tracking becomes a requirement
-- [ ] Auto-pause on tab switch — add alongside compliance features
-- [ ] Picture-in-Picture — add when multiple-content workflows emerge (video + form simultaneously)
-- [ ] Touch gesture controls (double-tap skip, swipe seek) — add when mobile usage data confirms mobile-heavy user base
+- [ ] Token expiry pre-check in request interceptor — reduces 401 round-trips
+- [ ] Certificate expiry status badge ("Expiring Soon", "Expired") — low effort, high user value
+- [ ] Optimistic UI for module start — UX polish, not a correctness issue
+- [ ] React Query DevTools in development — already justifies itself during integration phase
 
-### Future Consideration (v2+)
+### Future Consideration (v3+)
 
-Features to defer until product-market fit is established.
+Features to defer until v2.0 is validated in the field.
 
-- [ ] Progress persistence across devices — requires real backend auth; deferred until mock layer is replaced
-- [ ] Playback analytics / heatmap — requires event tracking infrastructure; deferred until scale warrants it
-- [ ] Thumbnail preview on seek — requires server-side thumbnail generation in HLS pipeline
-- [ ] Offline playback — requires Service Worker HLS caching strategy; complex, defer until field deployment confirms need
+- [ ] Profile editing (PATCH /users/me) — no UI design yet; out of scope
+- [ ] Notification system (GET /notifications) — no UX design yet; out of scope
+- [ ] Offline content caching — requires Service Worker HLS caching strategy
+- [ ] Real-time updates — no confirmed need for WebSockets; React Query is sufficient
+
+---
 
 ## Feature Prioritization Matrix
 
 | Feature | User Value | Implementation Cost | Priority |
 |---------|------------|---------------------|----------|
-| Callback props (onProgress, onPlay, onPause, onEnded) | HIGH | LOW | P1 |
-| Playback speed control | HIGH | LOW | P1 |
-| Loading spinner | MEDIUM | LOW | P1 |
-| Touch event support | HIGH | MEDIUM | P1 |
-| Resume where left off | HIGH | MEDIUM | P2 |
-| Closed captions / subtitles | HIGH | MEDIUM | P2 |
-| Prevent seek-ahead | MEDIUM | MEDIUM | P2 |
-| Auto-pause on tab switch | MEDIUM | LOW | P2 |
-| Picture-in-Picture | LOW | LOW | P2 |
-| Touch gestures (double-tap, swipe) | MEDIUM | MEDIUM | P2 |
-| Progress persistence across devices | HIGH | HIGH | P3 |
-| Playback analytics | MEDIUM | HIGH | P3 |
-| Thumbnail preview on seek | LOW | HIGH | P3 |
-| Offline playback | HIGH | HIGH | P3 |
+| Axios client + JWT interceptors | HIGH | LOW | P1 |
+| SMS OTP login | HIGH | MEDIUM | P1 |
+| Auth-guarded routes | HIGH | LOW | P1 |
+| Module list from API + pagination | HIGH | MEDIUM | P1 |
+| Module detail from API | HIGH | LOW | P1 |
+| Signed URL fetch for video | HIGH | MEDIUM | P1 |
+| JWT refresh with concurrent 401 queue | HIGH | HIGH | P1 |
+| Module lifecycle (start/complete) | HIGH | LOW | P1 |
+| Server-side quiz submission | HIGH | MEDIUM | P1 |
+| Form submission with multipart images | HIGH | HIGH | P1 |
+| Incident reporting via API (multipart) | HIGH | HIGH | P1 |
+| User profile from API | MEDIUM | LOW | P1 |
+| Certificate list from API | MEDIUM | LOW | P1 |
+| Safety data from API | MEDIUM | LOW | P1 |
+| Video progress reporting | MEDIUM | MEDIUM | P1 |
+| Loading states (skeleton screens) | HIGH | MEDIUM | P1 |
+| Error states | HIGH | MEDIUM | P1 |
+| Remove mockData.ts | HIGH | LOW | P1 |
+| Signed URL fetch for PDF | MEDIUM | LOW | P2 |
+| Form definition from API | MEDIUM | MEDIUM | P2 |
+| Team ranking from API | LOW | LOW | P2 |
+| Token expiry pre-check | MEDIUM | MEDIUM | P2 |
+| Certificate status badge | LOW | LOW | P2 |
+| Optimistic UI for module start | LOW | LOW | P3 |
+| Notification system | LOW | HIGH | P3 |
+| Profile editing | LOW | MEDIUM | P3 |
 
 **Priority key:**
-- P1: Must have for migration launch (blocks video.js removal)
-- P2: Should have, add after migration validated
-- P3: Nice to have, future consideration
+- P1: Must have for v2.0 launch — the mock layer cannot remain
+- P2: Should have, add within v2.0 milestone where effort allows
+- P3: Nice to have, future milestone
 
-## Competitor Feature Analysis
+---
 
-| Feature | SC Training (SafetyCulture) | Procore Learning | Our Approach |
-|---------|---------------------------|-----------------|--------------|
-| Video playback | Basic embedded player, mobile-responsive | Standard web player with OSHA content library | Custom HLS.js player with ABR, quality selection, and field-optimized controls |
-| Mobile experience | Mobile-first microlearning, bite-sized (< 5 min) | Desktop-oriented, mobile-accessible | Mobile-responsive with touch support, auto-hiding controls |
-| Adaptive quality | Unknown / CDN-managed | Unknown / CDN-managed | Explicit ABR with user-facing quality selector — transparency for workers on bad connections |
-| Offline support | Downloadable modules (app-based) | Not available | Deferred (v2+), PWA infrastructure ready |
-| Completion tracking | LMS-level course tracking | Certificate-based completion | Video-level progress callbacks integrated with quiz unlock system |
-| Compliance features | Course page time restrictions to prevent skipping | OSHA safety qualified certifications | Prevent seek-ahead (v1.x), auto-pause on tab switch (v1.x) |
-| Speed control | Standard video controls | Standard video controls | 0.5x - 2x with sensible defaults for training context |
-| Captions | AI-generated, multilingual | English-focused | WebVTT via HLS manifest (v1.x), supports multilingual when content is produced |
+## Integration Pattern Reference
 
-## What Already Exists vs. What Must Be Built
+### Auth Flow (OTP)
 
-### Already Built (in video-player/ directory)
-- HLS.js initialization with ABR, Safari native fallback, MP4 fallback
-- Play/pause with large center button and control bar button
-- Seek timeline with drag, hover tooltip, buffer bar
-- Volume control with mute toggle and expanding slider
-- Quality selector dropdown from HLS manifest levels
-- Fullscreen toggle with Fullscreen API
-- Keyboard shortcuts (Space, M, F, Arrow keys)
-- Auto-hide controls on play (3s mouse idle timeout)
-- Error recovery for fatal network and media errors
+The existing LoginPage UI shows a "magic link sent" screen. The real API uses a 6-digit SMS OTP code, not a link. The UI needs a second step: an OTP code entry form between the phone input and the dashboard redirect.
 
-### Must Build for Migration (P1 gaps)
-1. **Callback props** — Add `onProgress`, `onPlay`, `onPause`, `onEnded` to VideoPlayer props. Wire to video element events. `onProgress` should emit percentage (0-100) matching the old API.
-2. **Playback speed control** — Add speed selector UI (0.5x, 1x, 1.25x, 1.5x, 2x). Set `video.playbackRate`. Small complexity.
-3. **Loading spinner** — Show during HLS manifest load and mid-playback rebuffering. Listen to `waiting` and `canplay` events on the video element.
-4. **Touch events** — Current mouse-only handlers need `touchstart`/`touchmove`/`touchend` equivalents on timeline, volume, and play/pause. Or use pointer events for unified handling.
+```
+User enters phone
+    → POST /auth/otp/send { phone_number }
+    → Show OTP code entry UI
+User enters 6-digit code
+    → POST /auth/otp/verify { phone_number, otp_code }
+    → Receive { access_token, refresh_token, user }
+    → Store access_token in React state (memory)
+    → Store refresh_token in localStorage
+    → Navigate to /dashboard
+```
+
+### Axios Client Setup
+
+```typescript
+// src/lib/api.ts
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL,
+  headers: { 'Content-Type': 'application/json' },
+});
+
+// Request interceptor — attach access token
+api.interceptors.request.use((config) => {
+  const token = getAccessToken(); // from auth context
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+// Response interceptor — refresh on 401
+let isRefreshing = false;
+let failedQueue: Array<{ resolve: Function; reject: Function }> = [];
+
+api.interceptors.response.use(null, async (error) => {
+  if (error.response?.status !== 401) return Promise.reject(error);
+  if (isRefreshing) {
+    return new Promise((resolve, reject) => failedQueue.push({ resolve, reject }));
+  }
+  isRefreshing = true;
+  try {
+    const refreshToken = localStorage.getItem('refresh_token');
+    const { data } = await axios.post('/auth/refresh', { refresh_token: refreshToken });
+    setAccessToken(data.access_token);
+    localStorage.setItem('refresh_token', data.refresh_token);
+    processQueue(null, data.access_token);
+    return api(error.config); // retry original
+  } catch (refreshError) {
+    processQueue(refreshError, null);
+    clearAuth(); // logout
+    return Promise.reject(refreshError);
+  } finally {
+    isRefreshing = false;
+  }
+});
+```
+
+### Signed URL Delivery Pattern
+
+```typescript
+// Fetch signed URL immediately before playback — never use stored module URL
+const { data: videoUrlData } = useQuery({
+  queryKey: ['video-url', moduleId],
+  queryFn: () => api.post(`/training/modules/${moduleId}/video-url`).then(r => r.data),
+  staleTime: 4 * 60 * 1000, // 4 minutes (before typical URL TTL)
+  gcTime: 5 * 60 * 1000,
+  enabled: !!moduleId && module?.contentType === 'video',
+});
+// Pass videoUrlData.url to the HLS player src prop
+```
+
+### Multipart Image Upload Pattern
+
+```typescript
+// Upload images first, get keys, then include in form submit
+const uploadImages = async (files: File[]): Promise<string[]> => {
+  const formData = new FormData();
+  files.forEach(file => formData.append('images[]', file));
+  // Do NOT set Content-Type — browser sets it with boundary
+  const response = await api.post(
+    `/training/modules/${moduleId}/form-images`,
+    formData,
+    { headers: { 'Content-Type': undefined } }
+  );
+  return response.data.keys; // server returns file keys
+};
+```
+
+### Field Mapping: Mock vs API
+
+| Concern | Mock Shape | API Shape | Action |
+|---------|------------|-----------|--------|
+| Form data key | `formData` | `responses` | Rename on submit |
+| Module ID type | string `"1"` | integer `1` | Accept both in types |
+| Auth flow | magic link → auto-redirect | OTP code → verify → JWT | Replace login flow |
+| Video URL | static MP4 in module | signed URL via POST endpoint | Fetch before play |
+| Incident date+time | `date: "2026-02-25"`, `time: "14:30"` | `occurred_at: "2026-02-25T14:30:00Z"` | Combine before submit |
+| Incident photos | base64 string array | multipart files | Replace encoding approach |
+| Module list | flat array | `{ data, links, meta }` paginated | Unwrap data, handle pagination |
+
+---
 
 ## Sources
 
-- [HLS.js GitHub Repository](https://github.com/video-dev/hls.js) — HIGH confidence, primary library documentation
-- [HLS Streaming Protocol Overview (Dacast)](https://www.dacast.com/blog/hls-streaming-protocol/) — MEDIUM confidence, general HLS feature landscape
-- [9 Best HLS Streaming Players 2026 (Apptha)](https://www.apptha.com/blog/hls-video-players-for-streaming/) — MEDIUM confidence, competitive player analysis
-- [Video Player UX Best Practices (Vidzflow)](https://www.vidzflow.com/blog/mastering-video-player-controls-ux-best-practices) — MEDIUM confidence, UX patterns
-- [Video Player Accessibility (W3C WAI)](https://www.w3.org/WAI/media/av/player/) — HIGH confidence, WCAG accessibility requirements
-- [SC Training Features (SafetyCulture)](https://training.safetyculture.com/features/) — MEDIUM confidence, competitor analysis
-- [Top LMS for Construction Training 2026 (CypherLearning)](https://www.cypherlearning.com/blog/business/top-10-lmss-for-construction-and-industrial-training-in-2026) — MEDIUM confidence, market landscape
-- [Safety Video Training Deployment on Construction Sites (DVI Group)](https://www.thedvigroup.com/video-production-blog/video-training-deployment-construction-sites/) — MEDIUM confidence, field deployment context
-- [Video Speed Control Science (LearnWorlds)](https://www.learnworlds.com/new-feature-video-speed-control-science-behind/) — MEDIUM confidence, pedagogical rationale for speed control
-- [Mobile Training for Deskless Workforce (Mindsmith)](https://www.mindsmith.ai/blog/mobile-training-for-the-deskless-workforce-empowering-frontline-employees-anytime-anywhere) — MEDIUM confidence, mobile field worker context
+- [TanStack Query Authentication Discussion #3253](https://github.com/TanStack/query/discussions/3253) — MEDIUM confidence, community patterns for auth with React Query
+- [React Query + Axios Interceptors JWT Auth 2025 (CodeVoweb)](https://codevoweb.com/react-query-context-api-axios-interceptors-jwt-auth/) — MEDIUM confidence, production refresh token patterns
+- [Efficient Refresh Token with React Query and Axios (DEV)](https://dev.to/elmehdiamlou/efficient-refresh-token-implementation-with-react-query-and-axios-f8d) — MEDIUM confidence, concurrent request queue pattern
+- [Signed URLs for Secure Video Playback (Mux)](https://www.mux.com/articles/securing-video-playback-with-signed-urls) — HIGH confidence, signed URL delivery best practices
+- [MDN: Using FormData Objects](https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest_API/Using_FormData_Objects) — HIGH confidence, multipart upload fundamentals
+- [React Hook Form Multipart File Uploads (ClarityDev)](https://claritydev.net/blog/react-hook-form-multipart-form-data-file-uploads) — MEDIUM confidence, React Hook Form + FormData pattern
+- [Fix multipart/form-data with fetch (The Valley of Code)](https://thevalleyofcode.com/fix-formdata-multipart-fetch/) — HIGH confidence, Content-Type header omission requirement
+- ACETrakx Mobile API OpenAPI 3.1.0 spec — HIGH confidence (primary source for all endpoint details)
+- Existing codebase analysis (`src/pages/`, `src/data/mockData.ts`, `src/components/`) — HIGH confidence (direct code inspection)
 
 ---
-*Feature research for: Construction safety training video player (HLS.js migration)*
+*Feature research for: React SPA API integration (ACETrakx Mobile API)*
 *Researched: 2026-02-25*

@@ -1,391 +1,672 @@
 # Architecture Research
 
-**Domain:** HLS.js video player integration into React SPA (video.js to HLS.js migration)
+**Domain:** React SPA API integration — replacing mock data with a real JWT-authenticated REST API
 **Researched:** 2026-02-25
 **Confidence:** HIGH
 
-## System Overview
+---
+
+## Standard Architecture
+
+### System Overview
 
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                         Page Layer                                  │
-│  ┌──────────────────┐  ┌──────────────────┐  ┌────────────────┐    │
-│  │ ModuleDetailPage │  │  TrainingPage    │  │  Other Pages   │    │
-│  │ (video consumer) │  │  (module list)   │  │  (no video)    │    │
-│  └────────┬─────────┘  └──────────────────┘  └────────────────┘    │
-│           │                                                         │
-├───────────┴─────────────────────────────────────────────────────────┤
-│                      Component Layer                                │
-│  ┌─────────────────────────────────────────────────────────────┐    │
-│  │                   HlsVideoPlayer (adapter)                  │    │
-│  │   Props: src, poster, className,                            │    │
-│  │          onProgress, onPlay, onPause, onEnded               │    │
-│  │                                                             │    │
-│  │   ┌────────────────────────────────────────────────────┐    │    │
-│  │   │            VideoPlayer (from video-player/)        │    │    │
-│  │   │                                                    │    │    │
-│  │   │  ┌──────────────┐ ┌──────────────┐ ┌───────────┐  │    │    │
-│  │   │  │VideoTimeline │ │VolumeControl │ │ Quality   │  │    │    │
-│  │   │  │              │ │              │ │ Selector  │  │    │    │
-│  │   │  └──────────────┘ └──────────────┘ └───────────┘  │    │    │
-│  │   └────────────────────────────────────────────────────┘    │    │
-│  └─────────────────────────────────────────────────────────────┘    │
-│                                                                     │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐              │
-│  │  ModuleQuiz  │  │  ModuleForm  │  │  AppLayout   │              │
-│  └──────────────┘  └──────────────┘  └──────────────┘              │
-│                                                                     │
-├─────────────────────────────────────────────────────────────────────┤
-│                       Data Layer                                    │
-│  ┌──────────────────────┐  ┌──────────────────────┐                │
-│  │  mockData.ts         │  │  types/training.ts   │                │
-│  │  (TrainingModule[])  │  │  (type definitions)  │                │
-│  └──────────────────────┘  └──────────────────────┘                │
-├─────────────────────────────────────────────────────────────────────┤
-│                    External Libraries                               │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────────────┐   │
-│  │  HLS.js  │  │  React   │  │ Tailwind │  │  lucide-react    │   │
-│  └──────────┘  └──────────┘  └──────────┘  └──────────────────┘   │
-└─────────────────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────────┐
+│                            Page Layer (unchanged routes)                    │
+│  ┌──────────────┐ ┌───────────────┐ ┌─────────────────┐ ┌──────────────┐  │
+│  │ DashboardPage│ │ TrainingPage  │ │ ModuleDetailPage │ │ ProfilePage  │  │
+│  │ SafetyPage   │ │ LoginPage     │ │                  │ │              │  │
+│  └──────┬───────┘ └──────┬────────┘ └────────┬─────────┘ └──────┬───────┘  │
+│         │                │                    │                   │          │
+├─────────┴────────────────┴────────────────────┴───────────────────┴──────────┤
+│                          React Query Hook Layer  (NEW)                       │
+│  ┌─────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────────────┐ │
+│  │ useModules  │ │ useModule    │ │  useProfile  │ │ useCertificates      │ │
+│  │ useDashboard│ │ useSignedUrl │ │  useTeamRank │ │ useSafetyReferences  │ │
+│  │             │ │              │ │              │ │ useEmergencyContacts  │ │
+│  └──────┬──────┘ └──────┬───────┘ └──────┬───────┘ └──────────┬───────────┘ │
+│         │               │                 │                     │             │
+├─────────┴───────────────┴─────────────────┴─────────────────────┴────────────┤
+│                          Mutation Hook Layer  (NEW)                          │
+│  ┌──────────────────┐ ┌─────────────────┐ ┌──────────────┐ ┌──────────────┐ │
+│  │ useSubmitQuiz    │ │ useSubmitForm   │ │ useSubmit    │ │ useReportIn  │ │
+│  │ useUpdateProgress│ │ useUploadImage  │ │ Incident     │ │ cident       │ │
+│  └──────┬───────────┘ └─────────┬───────┘ └──────┬───────┘ └──────┬───────┘ │
+│         │                       │                  │                │         │
+├─────────┴───────────────────────┴──────────────────┴────────────────┴─────────┤
+│                          API Client Layer  (NEW)                             │
+│  ┌────────────────────────────────────────────────────────────────────────┐  │
+│  │  src/lib/api-client.ts  — Axios instance with base URL + interceptors  │  │
+│  │                                                                        │  │
+│  │  Request interceptor:  attach Bearer token from memory store           │  │
+│  │  Response interceptor: 401 → refresh token → retry → redirect /       │  │
+│  └────────────────────────────────────────────────────────────────────────┘  │
+├────────────────────────────────────────────────────────────────────────────────┤
+│                          Auth State Layer  (NEW)                             │
+│  ┌────────────────────────────────────────────────────────────────────────┐  │
+│  │  src/lib/auth.ts  — In-memory access token + localStorage refresh      │  │
+│  │  src/contexts/AuthContext.tsx  — isAuthenticated, user, logout, login  │  │
+│  │  src/components/ProtectedRoute.tsx  — redirect wrapper for routes      │  │
+│  └────────────────────────────────────────────────────────────────────────┘  │
+├────────────────────────────────────────────────────────────────────────────────┤
+│                       Type Transformation Layer  (NEW)                       │
+│  ┌────────────────────────────────────────────────────────────────────────┐  │
+│  │  src/types/api.ts  — Raw API response shapes (as-received)             │  │
+│  │  src/lib/transformers.ts  — API shape → existing UI type shape         │  │
+│  └────────────────────────────────────────────────────────────────────────┘  │
+├────────────────────────────────────────────────────────────────────────────────┤
+│                          Existing Component Layer (unchanged)                │
+│  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────────┐    │
+│  │ VideoPlayer  │ │ ModuleQuiz   │ │ ModuleForm   │ │ IncidentReport   │    │
+│  │ ModuleCard   │ │ AppLayout    │ │ ProgressRing │ │ Form             │    │
+│  └──────────────┘ └──────────────┘ └──────────────┘ └──────────────────┘    │
+└────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Component Responsibilities
 
-| Component | Responsibility | Communicates With |
-|-----------|---------------|-------------------|
-| `ModuleDetailPage` | Page-level orchestration: renders video player, tracks progress, gates quiz access based on video completion | `HlsVideoPlayer`, `ModuleQuiz`, `AppLayout`, `mockData` |
-| `HlsVideoPlayer` (new adapter) | Bridges the existing callback-based API (`onProgress`, `onPlay`, `onPause`, `onEnded`) to the internal `VideoPlayer` component; handles the `.m3u8` vs `.mp4` source decision | `VideoPlayer` (internal), `ModuleDetailPage` (via props) |
-| `VideoPlayer` (from video-player/) | Manages HLS.js instance lifecycle, play/pause state, fullscreen, control visibility, keyboard shortcuts | `VideoTimeline`, `VolumeControl`, `QualitySelector`, HLS.js library, `<video>` element |
-| `VideoTimeline` | Renders seek bar with buffered progress, handles drag-to-seek | `VideoPlayer` (via props) |
-| `VolumeControl` | Volume slider with mute toggle, hover-expand interaction | `VideoPlayer` (via props) |
-| `QualitySelector` | Dropdown for ABR quality level selection (Auto, 720p, 1080p, etc.) | `VideoPlayer` (via props) |
+| Component | Responsibility | Status |
+|-----------|----------------|--------|
+| `src/lib/api-client.ts` | Axios instance, base URL, auth headers, 401 refresh | NEW |
+| `src/lib/auth.ts` | Token store (memory + localStorage), refresh logic | NEW |
+| `src/types/api.ts` | Raw API response type definitions | NEW |
+| `src/lib/transformers.ts` | Map API shapes to UI types | NEW |
+| `src/contexts/AuthContext.tsx` | Auth state, user identity, login/logout actions | NEW |
+| `src/components/ProtectedRoute.tsx` | Redirect unauthenticated users to `/` | NEW |
+| `src/hooks/useModules.ts` | Fetch paginated module list (React Query) | NEW |
+| `src/hooks/useModule.ts` | Fetch single module detail with signed URL resolution | NEW |
+| `src/hooks/useDashboard.ts` | Fetch profile + team ranking + active modules | NEW |
+| `src/hooks/useProfile.ts` | Fetch user profile | NEW |
+| `src/hooks/useCertificates.ts` | Fetch certificates list | NEW |
+| `src/hooks/useSafetyData.ts` | Fetch references, documents, emergency contacts | NEW |
+| `src/hooks/mutations/*.ts` | Submit quiz, form, incident, progress updates | NEW |
+| Pages (`DashboardPage`, etc.) | Replace `mockData` imports with React Query hooks | MODIFIED |
+| `LoginPage` | Replace magic link mock with OTP send + verify flow | MODIFIED |
+| `ModuleForm` | Replace setTimeout submit with `useSubmitForm` mutation | MODIFIED |
+| `IncidentReportForm` | Replace setTimeout submit with `useReportIncident` mutation | MODIFIED |
+| `ModuleDetailPage` | Replace `mockModules.find()` with `useModule` hook | MODIFIED |
+| `src/data/mockData.ts` | Deleted entirely | DELETED |
+| `App.tsx` | Add `AuthProvider`, `ProtectedRoute` wrappers, LoginPage route | MODIFIED |
+
+---
 
 ## Recommended Project Structure
 
-After migration, the video player components live under `src/components/video-player/`:
-
 ```
 src/
-├── components/
-│   ├── video-player/           # Copied from video-player/src/components/video-player/
-│   │   ├── VideoPlayer.tsx     # Core HLS.js player (internal, not directly consumed by pages)
-│   │   ├── VideoTimeline.tsx   # Seek bar sub-component
-│   │   ├── VolumeControl.tsx   # Volume sub-component
-│   │   ├── QualitySelector.tsx # Quality selector sub-component
-│   │   └── index.ts            # Barrel exports
-│   ├── HlsVideoPlayer.tsx     # NEW: Adapter component (public API for pages)
-│   ├── VideoPlayer.tsx         # OLD: Remove after migration
-│   ├── AppLayout.tsx
-│   ├── ModuleQuiz.tsx
-│   ├── ModuleForm.tsx
-│   └── ui/                    # shadcn/ui primitives
-├── pages/
-│   ├── ModuleDetailPage.tsx   # Updated import: HlsVideoPlayer
-│   └── ...
-├── hooks/
-│   └── use-mobile.tsx
-├── data/
-│   └── mockData.ts
+├── lib/
+│   ├── api-client.ts        # Axios instance — single source for all API calls
+│   ├── auth.ts              # Token store, refresh logic (no React — pure TS)
+│   ├── transformers.ts      # API shape → UI type mapping functions
+│   └── utils.ts             # Existing cn() utility (unchanged)
+│
 ├── types/
-│   └── training.ts
-└── lib/
-    └── utils.ts               # cn() utility (identical in both projects)
+│   ├── training.ts          # Existing UI types (mostly unchanged)
+│   └── api.ts               # Raw API response types (NEW)
+│
+├── contexts/
+│   └── AuthContext.tsx      # Auth state, user, login, logout
+│
+├── hooks/
+│   ├── queries/
+│   │   ├── useModules.ts        # GET /training/modules (paginated)
+│   │   ├── useModule.ts         # GET /training/modules/:id
+│   │   ├── useModuleSignedUrl.ts # GET signed URL for video/PDF
+│   │   ├── useProfile.ts        # GET /users/me
+│   │   ├── useTeamRanking.ts    # GET /users/me/ranking (or dashboard endpoint)
+│   │   ├── useCertificates.ts   # GET /certificates
+│   │   └── useSafetyData.ts     # GET references, documents, emergency contacts
+│   │
+│   ├── mutations/
+│   │   ├── useAuthOtp.ts        # POST OTP send + verify
+│   │   ├── useUpdateProgress.ts # POST /modules/:id/progress (debounced)
+│   │   ├── useStartModule.ts    # POST /modules/:id/start
+│   │   ├── useSubmitQuiz.ts     # POST /modules/:id/quiz-submit
+│   │   ├── useSubmitForm.ts     # POST multipart form submission
+│   │   ├── useUploadImage.ts    # POST multipart image upload
+│   │   └── useReportIncident.ts # POST /incidents (multipart)
+│   │
+│   ├── use-mobile.tsx       # Existing (unchanged)
+│   └── use-toast.ts         # Existing (unchanged)
+│
+├── components/
+│   ├── ProtectedRoute.tsx   # NEW — auth guard wrapper
+│   ├── LoadingScreen.tsx    # NEW — full-page loading state
+│   ├── ErrorBoundary.tsx    # NEW — query error boundary
+│   │   ... (all existing components unchanged)
+│
+├── pages/
+│   │   ... (existing pages, updated to use hooks instead of mockData)
+│
+└── data/
+    └── mockData.ts          # DELETED at end of milestone
 ```
 
 ### Structure Rationale
 
-- **`src/components/video-player/`:** Copy the four component files from `video-player/src/components/video-player/` directly into the main app. This keeps them as a cohesive unit with clear internal boundaries. They already use the same `@/lib/utils` `cn()` function and `lucide-react` icons that the main app has.
-- **`src/components/HlsVideoPlayer.tsx`:** A thin adapter that wraps the internal `VideoPlayer` and adds the callback props (`onProgress`, `onPlay`, `onPause`, `onEnded`) that `ModuleDetailPage` requires. This is the only component pages import -- they never reach into `video-player/` directly.
-- **Delete `src/components/VideoPlayer.tsx`** (the old video.js one) only after the adapter is verified working.
+- **`lib/api-client.ts` as singleton:** All HTTP calls go through one Axios instance. The interceptors live here — one place to change base URL, auth headers, or 401 handling.
+- **`lib/auth.ts` decoupled from React:** Token storage and refresh logic are plain TypeScript, not components or hooks. This lets the Axios interceptor call refresh without React context.
+- **`hooks/queries/` and `hooks/mutations/` split:** Queries (reads) and mutations (writes) have different lifecycle patterns. Separating them avoids the temptation to mix reading and writing in the same hook.
+- **`types/api.ts` separate from `types/training.ts`:** The API shapes differ from UI types (integer IDs, `responses` key, multi-step module structure). Keeping them separate makes the transformation explicit.
+- **Transformers as pure functions in `lib/transformers.ts`:** Testable without React, easy to change when the API contract evolves, and clearly isolated from rendering logic.
+
+---
 
 ## Architectural Patterns
 
-### Pattern 1: Adapter Component for API Compatibility
+### Pattern 1: Axios Instance as the Single API Gateway
 
-**What:** A thin `HlsVideoPlayer` component that wraps the internal `VideoPlayer` from `video-player/` and translates its internal events into the callback props that `ModuleDetailPage` already expects.
+**What:** One shared `axios.create()` instance exported from `src/lib/api-client.ts`. Every API call in every hook imports and uses this instance — never `fetch` or a second axios instance.
 
-**When to use:** The existing video.js `VideoPlayer` exposes `onProgress(percent)`, `onPlay()`, `onPause()`, `onEnded()`. The new `VideoPlayer` from `video-player/` manages all this state internally but does not expose these callbacks. The adapter bridges this gap without modifying either side's core logic.
+**When to use:** Always. No exceptions for the API integration milestone.
 
-**Trade-offs:** Adds one thin component layer. Worth it because: (a) `ModuleDetailPage` doesn't need to change its state management logic, (b) the internal `VideoPlayer` stays self-contained and testable, (c) video.js removal becomes a single-file delete rather than a page-level refactor.
+**Trade-offs:** Slight coupling to Axios over fetch, but the interceptor mechanism is the primary justification. Fetch interceptors require wrapper functions that are harder to reason about in a team setting.
 
 **Example:**
 ```typescript
-// src/components/HlsVideoPlayer.tsx
-import { useRef, useEffect, useCallback } from 'react';
-import { VideoPlayer } from '@/components/video-player';
-import { cn } from '@/lib/utils';
+// src/lib/api-client.ts
+import axios from 'axios';
+import { getAccessToken, refreshAccessToken, clearTokens } from './auth';
 
-interface HlsVideoPlayerProps {
-  src?: string;
-  poster?: string;
-  onProgress?: (percent: number) => void;
-  onPlay?: () => void;
-  onPause?: () => void;
-  onEnded?: () => void;
-  className?: string;
-}
+export const apiClient = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL,
+  headers: { 'Content-Type': 'application/json' },
+});
 
-export function HlsVideoPlayer({
-  src,
-  poster,
-  onProgress,
-  onPlay,
-  onPause,
-  onEnded,
-  className,
-}: HlsVideoPlayerProps) {
-  // The internal VideoPlayer handles its own <video> element.
-  // This adapter attaches event listeners to the underlying video
-  // element to fire the callbacks ModuleDetailPage expects.
-  // Implementation: use a ref callback or effect to find the <video>
-  // element inside the rendered VideoPlayer and attach timeupdate,
-  // play, pause, ended listeners.
+// Attach token to every request
+apiClient.interceptors.request.use((config) => {
+  const token = getAccessToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
 
-  return (
-    <VideoPlayer
-      src={src}
-      poster={poster}
-      className={cn(className)}
-    />
-  );
-}
+// Refresh on 401, retry once, redirect to / on failure
+let isRefreshing = false;
+let failedQueue: Array<{ resolve: (v: string) => void; reject: (e: unknown) => void }> = [];
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config;
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        }).then((token) => {
+          originalRequest.headers.Authorization = `Bearer ${token}`;
+          return apiClient(originalRequest);
+        });
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+      try {
+        const newToken = await refreshAccessToken();
+        failedQueue.forEach(({ resolve }) => resolve(newToken));
+        failedQueue = [];
+        originalRequest.headers.Authorization = `Bearer ${newToken}`;
+        return apiClient(originalRequest);
+      } catch {
+        failedQueue.forEach(({ reject }) => reject(error));
+        failedQueue = [];
+        clearTokens();
+        window.location.href = '/';
+        return Promise.reject(error);
+      } finally {
+        isRefreshing = false;
+      }
+    }
+    return Promise.reject(error);
+  }
+);
 ```
 
-### Pattern 2: Event Forwarding via DOM Ref
+### Pattern 2: In-Memory Access Token, localStorage Refresh Token
 
-**What:** The internal `VideoPlayer` owns the `<video>` element via its own `useRef`. The adapter needs to tap into native `<video>` events (`timeupdate`, `play`, `pause`, `ended`) without modifying `VideoPlayer`'s internal API. Two approaches exist:
+**What:** Store the access token in a module-scoped variable in `src/lib/auth.ts` (not localStorage, not React state). Store only the refresh token in `localStorage`. On app load, attempt a silent refresh to restore session.
 
-**Option A (Recommended): Add callback props to internal VideoPlayer.**
-Modify `video-player/VideoPlayer.tsx` to accept optional `onProgress`, `onPlay`, `onPause`, `onEnded` props and fire them from the existing `onTimeUpdate`, `onPlay`, `onPause` handlers on the `<video>` element. This is the cleanest approach -- it requires about 15 lines of changes to the internal component.
+**When to use:** JWT access tokens are short-lived (minutes). localStorage access tokens are readable by any JS on the page (XSS risk). httpOnly cookies aren't available without backend CORS cookie setup.
 
-**Option B: DOM query from adapter.**
-The adapter wraps `VideoPlayer` in a container div with a ref, then queries `containerRef.current.querySelector('video')` to attach event listeners. This avoids modifying the internal `VideoPlayer` but is fragile (depends on DOM structure).
+**Trade-offs:** The in-memory token is lost on browser tab close but the refresh token restores it. This is the standard SPA auth pattern for JWT without httpOnly cookies.
 
-**Trade-offs:** Option A is better because it's explicit, type-safe, and doesn't couple the adapter to DOM structure. The "don't modify video-player components" constraint from the project scope should be relaxed here -- adding optional callback props is a minimal, additive change that doesn't break the internal component's standalone usage.
-
-**Example (Option A -- recommended changes to internal VideoPlayer):**
+**Example:**
 ```typescript
-// Added to VideoPlayerProps interface in video-player/VideoPlayer.tsx
-interface VideoPlayerProps {
-  src?: string;
-  poster?: string;
-  title?: string;
-  className?: string;
-  // NEW: Optional callbacks for parent integration
-  onProgress?: (percent: number) => void;
-  onPlay?: () => void;
-  onPause?: () => void;
-  onEnded?: () => void;
+// src/lib/auth.ts
+const REFRESH_KEY = 'aces_refresh_token';
+let _accessToken: string | null = null;
+
+export function setTokens(access: string, refresh: string) {
+  _accessToken = access;
+  localStorage.setItem(REFRESH_KEY, refresh);
+}
+
+export function getAccessToken(): string | null {
+  return _accessToken;
+}
+
+export function getRefreshToken(): string | null {
+  return localStorage.getItem(REFRESH_KEY);
+}
+
+export function clearTokens() {
+  _accessToken = null;
+  localStorage.removeItem(REFRESH_KEY);
+}
+
+export async function refreshAccessToken(): Promise<string> {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) throw new Error('No refresh token');
+  // Direct axios call, NOT through apiClient (would cause loop)
+  const { data } = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/auth/refresh`, {
+    refresh_token: refreshToken,
+  });
+  setTokens(data.access_token, data.refresh_token); // rotation
+  return data.access_token;
 }
 ```
 
-### Pattern 3: CSS Token Bridge (No Custom Tokens Needed)
+### Pattern 3: Type Transformation at the Hook Boundary
 
-**What:** The `video-player/` project defines custom CSS variables (`--player-bg`, `--player-controls-bg`, `--player-progress`, `--player-buffer`, `--player-track`) and corresponding Tailwind `player.*` color tokens. The main app does not have these.
+**What:** API responses use `api.ts` types. Transformation happens inside the `select` option of `useQuery`, or in a dedicated `transformers.ts` function called before returning data. Pages and components only ever see `training.ts` types.
 
-**When to use:** When copying the video player components into the main app.
+**When to use:** The ACETrakx API returns shapes that differ from what existing components expect. Integer IDs vs string IDs, `responses` key vs `formData`, multi-step module structure vs flat `TrainingModule`. The transformer is the contract between API reality and UI expectations.
 
-**Trade-offs:** Two options:
-1. **Add the player CSS variables to the main app's `index.css`** and add the `player.*` Tailwind color config. This is the correct approach -- it keeps the player styling configurable via design tokens.
-2. Replace all `player.*` references with inline `hsl()` values. This is worse -- it scatters magic values and removes configurability.
+**Trade-offs:** Extra code, but prevents API shape changes from rippling into every component. The transformer is the single change point when the API evolves.
 
-**What to copy:**
-- From `video-player/src/index.css`: the `--player-*` CSS custom properties (6 variables in `:root`) and the `@layer components` rules (`.player-control-btn`, `.player-slider-*`, `.player-gradient-overlay`)
-- From `video-player/tailwind.config.ts`: the `player.*` color entries and `shadow-primary`, `shadow-primary-lg` shadow entries
-- The `animate-scale-in` and `animate-fade-in` keyframe/animation entries (some already exist in the main app's Tailwind config)
+**Example:**
+```typescript
+// src/lib/transformers.ts
+import type { ApiModuleListItem } from '@/types/api';
+import type { TrainingModule } from '@/types/training';
+
+export function transformModuleListItem(item: ApiModuleListItem): TrainingModule {
+  return {
+    id: String(item.id),                    // API: integer → UI: string
+    title: item.title,
+    description: item.description ?? '',
+    duration: item.estimated_duration ?? '',
+    status: item.assignment_status,          // API key differs
+    progress: item.completion_percentage,    // API key differs
+    dueDate: item.due_date ?? undefined,
+    category: item.category_name,
+    contentType: resolveContentType(item),   // logic to derive from steps
+    questionsCount: item.quiz_questions_count ?? 0,
+  };
+}
+```
+
+### Pattern 4: Signed URL Query with Short staleTime
+
+**What:** Video and PDF signed URLs expire (typically 5–15 minutes). Use a dedicated `useModuleSignedUrl(moduleId)` hook with `staleTime` set to just under the URL TTL. Do not pass the signed URL directly as a prop to `VideoPlayer` until the query resolves.
+
+**When to use:** Whenever the API returns time-limited signed URLs for content delivery. Fetching a stale signed URL will result in a 403, which is a confusing error for users.
+
+**Trade-offs:** An extra request before playback starts (300–500ms latency). The alternative — caching for too long — causes silent 403 playback failures.
+
+**Example:**
+```typescript
+// src/hooks/queries/useModuleSignedUrl.ts
+export function useModuleSignedUrl(moduleId: string) {
+  return useQuery({
+    queryKey: ['module-signed-url', moduleId],
+    queryFn: () => apiClient.get(`/training/modules/${moduleId}/signed-url`).then(r => r.data),
+    staleTime: 4 * 60 * 1000,   // 4 minutes — under typical 5-minute TTL
+    gcTime: 5 * 60 * 1000,      // allow 1-minute grace
+    enabled: !!moduleId,
+  });
+}
+```
+
+### Pattern 5: Debounced Progress Reporting Mutation
+
+**What:** The `VideoPlayer` fires `onProgress` callbacks frequently during playback. Do not call `POST /modules/:id/progress` on every callback. Debounce updates so they fire at most every 10 seconds, and only when the percentage has changed by 5+ points.
+
+**When to use:** Any progress tracking fired from a time-based event stream (video playback, scroll position, etc.).
+
+**Trade-offs:** Adds complexity in the hook but saves potentially hundreds of unnecessary API calls per viewing session.
+
+**Example:**
+```typescript
+// src/hooks/mutations/useUpdateProgress.ts
+const debouncedUpdate = useRef(
+  debounce((moduleId: string, progress: number) => {
+    mutation.mutate({ moduleId, progress });
+  }, 10_000) // fire at most every 10 seconds
+).current;
+
+// In ModuleDetailPage:
+<VideoPlayer
+  onProgress={(percent) => {
+    setVideoProgress(percent);
+    if (Math.abs(percent - lastReported.current) >= 5) {
+      lastReported.current = percent;
+      debouncedUpdate(module.id, percent);
+    }
+  }}
+/>
+```
+
+### Pattern 6: Multipart Upload for Form Images and Incident Photos
+
+**What:** The API expects `multipart/form-data` for image uploads, not base64. Use a two-step flow: collect `File` objects from `<input type="file">`, upload each via a dedicated mutation, receive back the server-side file key, then include that key in the main form/incident submission.
+
+**When to use:** `ModuleForm` (image fields) and `IncidentReportForm` (photo attachments).
+
+**Trade-offs:** Two API calls instead of one, but required by the API contract. Also prevents base64 payload bloat (a 2MB photo becomes ~2.7MB as base64).
+
+**Example:**
+```typescript
+// src/hooks/mutations/useUploadImage.ts
+export function useUploadImage() {
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      const { data } = await apiClient.post('/uploads', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      return data.key as string; // server returns storage key
+    },
+  });
+}
+```
+
+---
 
 ## Data Flow
 
-### Video Playback Flow
+### Authentication Flow (OTP)
 
 ```
-[User clicks Play]
-    |
-    v
-[VideoPlayer.handlePlayPause()]
-    |
-    v
-[<video>.play() / .pause()]
-    |
-    v
-[<video> fires native events: play, pause, timeupdate, ended]
-    |
-    +--> [VideoPlayer internal state: isPlaying, currentTime, duration, buffered]
-    |         |
-    |         +--> [VideoTimeline] renders seek bar
-    |         +--> [VolumeControl] renders volume
-    |         +--> [QualitySelector] renders quality menu
-    |
-    +--> [Adapter callbacks: onPlay(), onPause(), onProgress(percent), onEnded()]
-              |
-              v
-         [ModuleDetailPage state: isPlaying, videoProgress, contentCompleted]
-              |
-              +--> Progress bar below video
-              +--> Quiz unlock gating (contentCompleted === true)
-              +--> Toast notifications
+LoginPage (phone entry)
+    ↓
+useAuthOtp.sendOtp({ phone }) — POST /auth/otp/send
+    ↓
+LoginPage shows OTP input (input-otp component already in package.json)
+    ↓
+useAuthOtp.verifyOtp({ phone, code }) — POST /auth/otp/verify
+    ↓
+Response: { access_token, refresh_token, user }
+    ↓
+setTokens(access, refresh) — stored in auth.ts
+AuthContext.setUser(user)
+    ↓
+navigate('/dashboard')
 ```
 
-### HLS Initialization Flow
+### Module List Flow (TrainingPage / DashboardPage)
 
 ```
-[VideoPlayer mounts with src prop]
-    |
-    v
-[Check: is src an .m3u8 URL?]
-    |
-    +-- YES --> [Hls.isSupported()?]
-    |               |
-    |               +-- YES --> [new Hls() -> loadSource() -> attachMedia()]
-    |               |               |
-    |               |               +--> [MANIFEST_PARSED event -> extract quality levels]
-    |               |               +--> [ERROR event -> auto-recovery for network/media errors]
-    |               |
-    |               +-- NO --> [Safari native HLS: video.src = url]
-    |
-    +-- NO --> [Plain video: video.src = url (MP4 fallback)]
+Page mounts
+    ↓
+useModules({ status, search, page }) — GET /training/modules?status=...&page=...
+    ↓
+React Query checks cache
+    ↓ (cache miss or stale)
+apiClient.get('/training/modules') — Bearer token attached by interceptor
+    ↓
+Response: { data: ApiModuleListItem[], links, meta }
+    ↓
+select: items.map(transformModuleListItem) — transforms to TrainingModule[]
+    ↓
+Page renders ModuleCard[] with UI types (unchanged component interface)
 ```
 
-### Quality Change Flow
+### Module Detail Flow (ModuleDetailPage)
 
 ```
-[User selects quality in QualitySelector]
-    |
-    v
-[QualitySelector.onQualityChange(newQuality)]
-    |
-    v
-[VideoPlayer.handleQualityChange()]
-    |
-    v
-[hlsRef.current.currentLevel = levelIndex | -1 for Auto]
-    |
-    v
-[HLS.js switches ABR level -> video continues at new quality]
+ModuleDetailPage mounts with useParams({ id })
+    ↓
+useModule(id) — GET /training/modules/:id
+    ↓
+Response: ApiModuleDetail with steps array
+    ↓
+transformModuleDetail(detail) → TrainingModule
+    ↓
+If contentType === 'video' or 'pdf':
+  useModuleSignedUrl(id) — fetches fresh signed URL
+  VideoPlayer or PDF viewer receives signed URL
+    ↓
+User watches video → onProgress → debounced useUpdateProgress mutation
+    ↓
+onEnded → useStartModule mutation (if status was 'pending')
+    ↓
+User takes quiz → answers collected in local state
+    ↓
+useSubmitQuiz({ moduleId, answers }) — POST /modules/:id/quiz-submit
+    ↓
+Response: { passed: true, score, total }
+    ↓
+If passed: invalidate useModule query, show certificate
+If failed: reset quiz local state, show retry
 ```
 
-### Module Completion Flow (existing, preserved)
+### Form Submission Flow (ModuleDetailPage → ModuleForm)
 
 ```
-[Video reaches end]
-    |
-    v
-[onEnded callback fires]
-    |
-    v
-[ModuleDetailPage: setContentCompleted(true), setIsPlaying(false)]
-    |
-    v
-[Quiz button appears: "Take Quiz (N Questions)"]
-    |
-    v
-[User completes quiz -> ModuleQuiz.onComplete(score, total)]
+User fills form fields
+    ↓
+Image fields: File objects collected locally
+    ↓
+On submit: useUploadImage.mutateAsync(file) per image — POST /uploads
+    ↓
+Collect file keys from upload responses
+    ↓
+useSubmitForm({ moduleId, formId, responses, fileKeys })
+  — POST /training/modules/:id/steps/:stepId/responses (multipart)
+    ↓
+On success: invalidate useModule query
+    ↓
+ModuleForm renders success state (unchanged from current behavior)
 ```
 
-## Build Order (Dependency Sequence)
+### State Management Summary
 
-The migration has clear dependency ordering. Each step depends on the previous.
+```
+Auth State (AuthContext)
+    ↓ (provides: user, isAuthenticated, logout)
+Pages consume via useAuth()
 
-### Phase 1: Foundation (no functional changes)
+Server State (React Query Cache)
+    ↓ (provides: modules, profile, certificates, safety data)
+Pages consume via domain hooks (useModules, useProfile, etc.)
 
-1. **Add `hls.js` to main app's `package.json`** -- The video-player project uses `hls.js@^1.6.15`. The main app needs this dependency before any player code can import it.
-2. **Add player CSS tokens to main app** -- Copy the `--player-*` CSS custom properties into `src/index.css` and add `player.*` color config to `tailwind.config.ts`. Also add the `.player-control-btn` and `.player-gradient-overlay` utility classes. This is prerequisite for the Tailwind classes in the player components to resolve.
-3. **Add missing Tailwind keyframes/animations** -- The video-player uses `animate-scale-in` and `animate-fade-in`. `scale-in` already exists in the main app's Tailwind config. `fade-in` needs to be added (it exists in the main app's CSS as a `@keyframes` rule but not in Tailwind config).
+Local UI State (useState in pages/components)
+    ↓ (provides: videoProgress, showQuiz, showForm, etc.)
+Stays in components — not moved to global state
+```
 
-**Build order rationale:** CSS tokens and dependency installation are pure additions with zero risk to existing functionality. They can be verified independently (build succeeds, no visual changes).
-
-### Phase 2: Copy Components
-
-4. **Create `src/components/video-player/` directory** and copy the four files from `video-player/src/components/video-player/`: `VideoPlayer.tsx`, `VideoTimeline.tsx`, `VolumeControl.tsx`, `QualitySelector.tsx`, `index.ts`.
-5. **Verify imports resolve** -- All copied components use `@/lib/utils` for `cn()` (already exists identically in main app) and `lucide-react` (already a dependency). `hls.js` import in `VideoPlayer.tsx` works because of Phase 1 step 1. No other imports from the video-player project are needed.
-
-**Build order rationale:** Components are copied but not yet wired into any page. The app builds and the old video.js player still works. This is a safe checkpoint.
-
-### Phase 3: Adapter + Integration
-
-6. **Modify the copied `VideoPlayer.tsx`** to accept optional callback props (`onProgress`, `onPlay`, `onPause`, `onEnded`). These are additive -- existing internal behavior is unchanged when callbacks are not provided.
-7. **Create `src/components/HlsVideoPlayer.tsx`** adapter that imports from `@/components/video-player` and passes through the callback props plus `src`, `poster`, `className`.
-8. **Update `ModuleDetailPage.tsx`** -- Change the import from `VideoPlayer` to `HlsVideoPlayer`. The prop API is identical (`src`, `onProgress`, `onPlay`, `onPause`, `onEnded`), so `ModuleDetailPage` requires zero logic changes.
-
-**Build order rationale:** This is the integration point. If anything breaks, revert `ModuleDetailPage` back to the old import and the app works again. The old `VideoPlayer.tsx` still exists as a rollback target.
-
-### Phase 4: Cleanup
-
-9. **Remove `src/components/VideoPlayer.tsx`** (the old video.js component).
-10. **Remove `video.js` from `package.json`** and the extensive video.js CSS overrides in `src/index.css` (lines 217-391).
-11. **Verify bundle size reduction** -- video.js is ~500KB minified; hls.js is ~70KB minified. Net savings of ~430KB.
-
-**Build order rationale:** Cleanup only happens after the new player is verified working. The video.js CSS removal is substantial (~175 lines) but purely additive removal -- no risk of breaking anything since no component references video.js anymore.
-
-## Anti-Patterns
-
-### Anti-Pattern 1: Cross-Package Imports
-
-**What people do:** Import directly from `video-player/src/components/video-player/VideoPlayer` using relative paths or Vite alias tricks to avoid copying files.
-**Why it's wrong:** The `video-player/` directory has its own `package.json`, `tsconfig`, and Vite config. Cross-package imports create invisible dependency chains, break when either project's build config changes, and make the main app's dependency graph opaque. TypeScript path resolution also becomes fragile.
-**Do this instead:** Copy the component files into `src/components/video-player/`. Four files, ~500 lines total. The duplication cost is negligible compared to the coupling cost of cross-package imports.
-
-### Anti-Pattern 2: Modifying ModuleDetailPage's State Logic
-
-**What people do:** Rewrite `ModuleDetailPage` to manage video state differently now that the player is changing. Maybe add refs to the internal video element, or restructure the progress tracking.
-**Why it's wrong:** `ModuleDetailPage` has working quiz-gating, progress tracking, and toast notification logic. Changing its state management during a player swap doubles the risk surface and makes it hard to isolate bugs.
-**Do this instead:** The adapter pattern preserves the exact same callback API. `ModuleDetailPage` should need zero state logic changes -- only an import change.
-
-### Anti-Pattern 3: Attempting to Share shadcn/ui Components Between Projects
-
-**What people do:** Try to import `video-player/src/components/ui/button.tsx` or similar shadcn components from the video-player project.
-**Why it's wrong:** Both projects have their own shadcn/ui installations. The video-player's UI components are only used in its standalone demo page (`video-player/src/pages/Index.tsx`), not in the video player components themselves. The video player components (`VideoPlayer`, `VideoTimeline`, `VolumeControl`, `QualitySelector`) only use native HTML elements, `lucide-react` icons, and `cn()` from `@/lib/utils`.
-**Do this instead:** Only copy the four files from `video-player/src/components/video-player/`. Ignore the `ui/`, `hooks/`, and `pages/` directories entirely.
-
-### Anti-Pattern 4: Removing video.js Before Verifying HLS.js Player Works
-
-**What people do:** Remove the old player and video.js dependency in the same commit as adding the new player.
-**Why it's wrong:** If the new player has issues (styling, HLS initialization, mobile behavior), there's no quick rollback path. You'd need to revert the entire commit including the new player addition.
-**Do this instead:** Keep both players in the codebase until the new one is verified. The old `VideoPlayer.tsx` and `video.js` dependency are inert when not imported -- they add build time but zero runtime cost.
+---
 
 ## Integration Points
+
+### New vs Modified vs Deleted
+
+| File | Status | Change |
+|------|--------|--------|
+| `src/lib/api-client.ts` | NEW | Axios instance, interceptors |
+| `src/lib/auth.ts` | NEW | Token management, refresh logic |
+| `src/lib/transformers.ts` | NEW | API → UI type mapping |
+| `src/types/api.ts` | NEW | Raw API response types |
+| `src/contexts/AuthContext.tsx` | NEW | Auth state provider |
+| `src/components/ProtectedRoute.tsx` | NEW | Auth guard wrapper |
+| `src/hooks/queries/*.ts` | NEW | All read hooks |
+| `src/hooks/mutations/*.ts` | NEW | All write hooks |
+| `App.tsx` | MODIFIED | Add AuthProvider, ProtectedRoute, /login route |
+| `src/pages/LoginPage.tsx` | MODIFIED | OTP flow instead of magic link mock |
+| `src/pages/DashboardPage.tsx` | MODIFIED | Replace mockData imports with hooks |
+| `src/pages/TrainingPage.tsx` | MODIFIED | Replace mockData with useModules hook |
+| `src/pages/ModuleDetailPage.tsx` | MODIFIED | Replace mockModules.find() with useModule |
+| `src/pages/ProfilePage.tsx` | MODIFIED | Replace mockUser/mockCertificates with hooks |
+| `src/pages/SafetyPage.tsx` | MODIFIED | Replace safetyReferences with useSafetyData |
+| `src/components/ModuleForm.tsx` | MODIFIED | Replace setTimeout with useSubmitForm mutation |
+| `src/components/IncidentReportForm.tsx` | MODIFIED | Replace setTimeout with useReportIncident mutation |
+| `src/data/mockData.ts` | DELETED | Removed after all pages migrated |
+
+### Build Order (Dependency-Ordered)
+
+The integration has clear dependencies. Build in this order:
+
+**Phase 1: Foundation (no UI changes)**
+1. `src/types/api.ts` — Define raw API shapes from the OpenAPI spec
+2. `src/lib/auth.ts` — Token store (depends on nothing)
+3. `src/lib/api-client.ts` — Axios instance (depends on `auth.ts`)
+4. `src/lib/transformers.ts` — Mapping functions (depends on `types/api.ts` and `types/training.ts`)
+5. `src/contexts/AuthContext.tsx` — Auth context (depends on `auth.ts`, `api-client.ts`)
+
+**Phase 2: Auth flow**
+6. `src/hooks/mutations/useAuthOtp.ts` — OTP send + verify
+7. `src/pages/LoginPage.tsx` — Replace mock with OTP flow
+8. `src/components/ProtectedRoute.tsx` — Guard wrapper
+9. `App.tsx` — Add AuthProvider + ProtectedRoute to routes
+
+**Phase 3: Read hooks (can be built in parallel per domain)**
+10. `src/hooks/queries/useProfile.ts` + `src/hooks/queries/useTeamRanking.ts`
+11. `src/hooks/queries/useModules.ts`
+12. `src/hooks/queries/useModule.ts`
+13. `src/hooks/queries/useModuleSignedUrl.ts`
+14. `src/hooks/queries/useCertificates.ts`
+15. `src/hooks/queries/useSafetyData.ts`
+
+**Phase 4: Write hooks**
+16. `src/hooks/mutations/useStartModule.ts`
+17. `src/hooks/mutations/useUpdateProgress.ts` (with debounce)
+18. `src/hooks/mutations/useSubmitQuiz.ts`
+19. `src/hooks/mutations/useUploadImage.ts`
+20. `src/hooks/mutations/useSubmitForm.ts`
+21. `src/hooks/mutations/useReportIncident.ts`
+
+**Phase 5: Page migration (each page can be its own plan)**
+22. `DashboardPage.tsx` — profile + team ranking + modules
+23. `TrainingPage.tsx` — paginated modules with filters
+24. `ModuleDetailPage.tsx` — module detail + signed URL + completion
+25. `ProfilePage.tsx` — profile + certificates
+26. `SafetyPage.tsx` + `IncidentReportForm.tsx`
+
+**Phase 6: Cleanup**
+27. Delete `src/data/mockData.ts`
+28. Remove unused `TrainingModule` fields that the API doesn't provide (`isDownloaded`)
+
+---
+
+## External Services
+
+| Service | Integration Pattern | Notes |
+|---------|---------------------|-------|
+| ACETrakx Mobile API | Axios + React Query | JWT Bearer, multipart for uploads |
+| HLS CDN (signed URLs) | Direct URL → VideoPlayer | Fetch URL via API, pass to HLS.js |
+| SMS OTP (Twilio via backend) | Fire-and-forget POST | Frontend doesn't call Twilio directly |
 
 ### Internal Boundaries
 
 | Boundary | Communication | Notes |
 |----------|---------------|-------|
-| `ModuleDetailPage` <-> `HlsVideoPlayer` | Props down, callbacks up: `src`, `poster`, `className` down; `onProgress(percent)`, `onPlay()`, `onPause()`, `onEnded()` up | Identical API to current video.js `VideoPlayer`. No page changes needed. |
-| `HlsVideoPlayer` <-> `VideoPlayer` (internal) | Props pass-through: `src`, `poster`, `className`, `onProgress`, `onPlay`, `onPause`, `onEnded` | Adapter is thin -- almost pure pass-through after `VideoPlayer` is modified to accept callbacks. |
-| `VideoPlayer` <-> sub-components | Props down only: `VideoTimeline` receives `currentTime`, `duration`, `buffered`, `onSeek`; `VolumeControl` receives `volume`, `isMuted`, `onVolumeChange`, `onMuteToggle`; `QualitySelector` receives `quality`, `qualities`, `onQualityChange` | All state lives in `VideoPlayer`. Sub-components are stateless presentational (aside from their own local UI state like hover/drag). |
-| `VideoPlayer` <-> HLS.js | Imperative: `new Hls()`, `hls.loadSource()`, `hls.attachMedia()`, `hls.currentLevel = N` | HLS.js is managed via `useRef` and `useEffect` cleanup. Lifecycle is tied to `src` prop changes. |
-| `VideoPlayer` <-> `<video>` element | Imperative via ref: `.play()`, `.pause()`, `.currentTime`, `.volume`, `.muted`. Event-driven: `onTimeUpdate`, `onLoadedMetadata`, `onProgress`, `onPlay`, `onPause` native events | Standard HTML5 video API. Works the same for HLS and MP4 sources. |
+| AuthContext ↔ api-client | `auth.ts` module (not React) | Interceptor calls `getAccessToken()` synchronously — no context needed |
+| Pages ↔ components | Props (unchanged) | Components don't know about API — pages pass data down |
+| Query hooks ↔ api-client | Direct import | Each hook imports `apiClient` directly, not through context |
+| Mutation hooks ↔ query cache | `queryClient.invalidateQueries()` | After mutation success, invalidate related read queries |
 
-### External Dependencies to Add
+---
 
-| Dependency | Version | Purpose | Notes |
-|------------|---------|---------|-------|
-| `hls.js` | `^1.6.15` | HLS adaptive bitrate streaming | Already validated in video-player project. ~70KB minified. |
+## Anti-Patterns
 
-### External Dependencies to Remove
+### Anti-Pattern 1: Calling API from Components
 
-| Dependency | Version | Purpose | Notes |
-|------------|---------|---------|-------|
-| `video.js` | `^8.23.4` | Legacy video player | ~500KB minified. Remove after migration verified. |
+**What people do:** Import `apiClient` directly inside a component like `ModuleForm` or `VideoPlayer` and call it from a `useEffect`.
 
-## Key Compatibility Observations
+**Why it's wrong:** Components become untestable in isolation, loading/error state is duplicated, and the component now has two responsibilities. The existing components have clean prop APIs — preserve them.
 
-1. **`cn()` utility is identical** in both projects (`clsx` + `tailwind-merge`). No bridging needed.
-2. **`lucide-react` version matches** (`^0.462.0` in both). Icons used: `Play`, `Pause`, `Maximize`, `Minimize`, `Settings`, `Check`, `Volume2`, `VolumeX`, `Volume1`.
-3. **React version matches** (`^18.3.1` in both). All hooks and patterns are compatible.
-4. **Tailwind config structure matches** (same `hsl(var(--token))` pattern, same `tailwindcss-animate` plugin). The video-player simply has additional `player.*` tokens the main app needs.
-5. **The video-player components do NOT use** `framer-motion`, `react-router-dom`, `@tanstack/react-query`, or any shadcn/ui components. They are self-contained with only `hls.js`, `lucide-react`, and `cn()` as external touchpoints.
-6. **The existing mock data** uses MP4 URLs (`https://commondatastorage.googleapis.com/...BigBuckBunny.mp4`). The new `VideoPlayer` already handles both `.m3u8` and non-HLS sources (falls back to `video.src = url`), so existing mock data works without changes.
+**Do this instead:** Keep all API calls in hooks under `src/hooks/`. Pass data to components as props. Lift mutations to the page level and pass handlers down.
+
+### Anti-Pattern 2: Storing the Access Token in localStorage
+
+**What people do:** `localStorage.setItem('accessToken', token)` because it's simple.
+
+**Why it's wrong:** localStorage is readable by any JavaScript on the page. Any XSS vulnerability in a dependency exposes the token. Access tokens are short-lived specifically to limit this risk — defeating that by persisting them removes the benefit.
+
+**Do this instead:** Store the access token in a module variable (`let _accessToken`). Store only the refresh token in localStorage. On app load, call the refresh endpoint silently to restore the session.
+
+### Anti-Pattern 3: Passing Video URLs Directly as Props Without Checking TTL
+
+**What people do:** Store the signed video URL from the module detail response in React state and pass it to `VideoPlayer`. The URL works on first load but expires after 5–15 minutes.
+
+**Why it's wrong:** Users watching long videos on slow connections or who pause and resume later will get a 403 mid-playback. HLS.js will fail silently or show a confusing network error.
+
+**Do this instead:** Use `useModuleSignedUrl` with a short `staleTime`. This hook re-fetches automatically before the URL expires. Pass the signed URL to `VideoPlayer` only when the query has data.
+
+### Anti-Pattern 4: Fetching All Modules for Dashboard and Training Separately
+
+**What people do:** Create separate React Query keys for "dashboard modules" (active only) and "training page modules" (all). Both fetch from `/training/modules` but with different query params, resulting in two network requests on first load when a user navigates between pages.
+
+**Why it's wrong:** Wasted bandwidth, doubled loading states, and stale cache entries.
+
+**Do this instead:** Use a shared query key structure: `['modules', { status: 'active' }]` and `['modules', { status: 'all' }]`. React Query deduplicates in-flight requests with the same key. Dashboard can set `staleTime` high so it uses the cache when the user returns from TrainingPage.
+
+### Anti-Pattern 5: Mutating and Invalidating in useEffect
+
+**What people do:** Call `queryClient.invalidateQueries()` inside a `useEffect` that watches `mutationResult.isSuccess`.
+
+**Why it's wrong:** Race conditions, stale closures, and double-firing are common. The `onSuccess` option of `useMutation` is the correct lifecycle hook for post-mutation side effects.
+
+**Do this instead:**
+```typescript
+useMutation({
+  mutationFn: submitQuiz,
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['module', moduleId] });
+    queryClient.invalidateQueries({ queryKey: ['certificates'] });
+  },
+});
+```
+
+---
+
+## QueryClient Configuration
+
+Set these defaults in `App.tsx` when creating the `QueryClient`:
+
+```typescript
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000,   // 5 minutes — modules list doesn't change constantly
+      gcTime: 10 * 60 * 1000,     // 10 minutes cache lifetime
+      retry: (failureCount, error) => {
+        // Don't retry 401 or 403 — auth errors should propagate
+        if (error?.response?.status === 401 || error?.response?.status === 403) return false;
+        return failureCount < 2;
+      },
+      refetchOnWindowFocus: false, // Construction workers on mobile — don't burn data on focus
+    },
+  },
+});
+```
+
+---
+
+## Scaling Considerations
+
+| Scale | Architecture Adjustments |
+|-------|--------------------------|
+| Single user (dev) | Current approach is correct — no changes needed |
+| 100 concurrent users | Standard setup — React Query cache prevents redundant calls per session |
+| Pagination | `useModules` should support `useInfiniteQuery` if the list grows beyond ~50 modules per user; for now `useQuery` with page params is sufficient given the crew member scope |
+| Signed URL refresh | If TTLs drop below 2 minutes, switch to fetching fresh URL on every playback resume event rather than by staleTime |
+
+---
 
 ## Sources
 
-- Direct codebase analysis of `src/components/VideoPlayer.tsx` (current video.js implementation)
-- Direct codebase analysis of `video-player/src/components/video-player/` (all four components)
-- Direct codebase analysis of `src/pages/ModuleDetailPage.tsx` (primary consumer)
-- Direct codebase analysis of both `package.json` files (dependency comparison)
-- Direct codebase analysis of both `tailwind.config.ts` files (token comparison)
-- Direct codebase analysis of both `index.css` files (CSS variable comparison)
-- HLS.js documentation on `Hls.isSupported()`, `currentLevel`, error recovery patterns (HIGH confidence -- verified against actual code in video-player)
+- [TanStack Query v5 — useQuery reference](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery)
+- [TanStack Query v5 — Infinite Queries](https://tanstack.com/query/v5/docs/framework/react/guides/infinite-queries)
+- [Refreshing auth token in TanStack Query](https://akhilaariyachandra.com/blog/refreshing-an-authentication-in-token-in-tanstack-query)
+- [React Query Auth Token Refresh patterns](https://elazizi.com/posts/react-query-auth-token-refresh/)
+- [Efficient Refresh Token with React Query and Axios](https://dev.to/elmehdiamlou/efficient-refresh-token-implementation-with-react-query-and-axios-f8d)
+- [React Query + Axios Interceptors JWT Auth 2025](https://codevoweb.com/react-query-context-api-axios-interceptors-jwt-auth/)
 
 ---
-*Architecture research for: HLS.js video player migration in ACES Training Client*
+
+*Architecture research for: ACETrakx Mobile API integration into React/TypeScript/Vite SPA*
 *Researched: 2026-02-25*
