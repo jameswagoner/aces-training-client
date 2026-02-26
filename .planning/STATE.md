@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-25)
 ## Current Position
 
 Phase: 6 of 11 (API Foundation)
-Plan: 0 of ? in current phase
-Status: Ready to plan
-Last activity: 2026-02-25 -- Roadmap created for v2.0 API Integration
+Plan: 2 of 2 in current phase
+Status: Executing
+Last activity: 2026-02-25 -- Completed 06-02-PLAN.md (API Types, Transformers, Query Keys)
 
-Progress: [=======...............] 33% (5/11 phases, v1.0 complete)
+Progress: [========..............] 36% (5/11 phases complete, phase 6: 1/2 plans done)
 
 ## Performance Metrics
 
@@ -28,6 +28,7 @@ Progress: [=======...............] 33% (5/11 phases, v1.0 complete)
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1-5 (v1.0) | 7 | -- | -- |
+| 6 (API Foundation) | 1 | 2min | 2min |
 
 **Recent Trend:**
 - v1.0 completed in single session
@@ -44,6 +45,12 @@ Recent decisions affecting current work:
 
 - Replace mock data completely (no fallback mode) -- API is the source of truth
 - Skip department/admin views for v2.0 -- crew member experience only
+- Access token in memory (module-scoped variable), refresh token in localStorage for XSS protection (06-01)
+- refreshAccessToken uses bare axios.post() to avoid interceptor loop (06-01)
+- QueryClient retry disabled for 401/403 -- Axios interceptor handles auth (06-01)
+- refetchOnWindowFocus disabled for mobile construction workers on job sites (06-01)
+- Set correctAnswer to -1 as sentinel value for server-side graded quiz questions (06-02)
+- videoUrl/pdfUrl left undefined in transformModuleDetail -- populated from signed URL fetch separately (06-02)
 
 ### Pending Todos
 
@@ -57,6 +64,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-02-25
-Stopped at: Roadmap created for v2.0 milestone
+Last session: 2026-02-26
+Stopped at: Completed 06-01-PLAN.md (API Client Foundation)
 Resume file: None

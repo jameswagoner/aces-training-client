@@ -41,8 +41,8 @@
 **Plans**: 2 plans
 
 Plans:
-- [ ] 06-01-PLAN.md -- Axios client with JWT interceptors, token storage, Vite dev proxy, and QueryClient config
-- [ ] 06-02-PLAN.md -- API response types, transformer functions, and query key hierarchy
+- [x] 06-01-PLAN.md -- Axios client with JWT interceptors, token storage, Vite dev proxy, and QueryClient config
+- [x] 06-02-PLAN.md -- API response types, transformer functions, and query key hierarchy
 
 ### Phase 7: Authentication Flow
 **Goal**: Users can authenticate via SMS OTP code and navigate the app with protected routes -- unauthenticated users are redirected to login, sessions persist across page refresh, and logout clears all state
@@ -129,7 +129,7 @@ Phases execute in numeric order: 6 -> 7 -> 8 -> 9 -> 10 -> 11
 | 3. Player Polish | v1.0 | 2/2 | Complete | 2026-02-25 |
 | 4. Integration | v1.0 | 1/1 | Complete | 2026-02-25 |
 | 5. Cleanup | v1.0 | 1/1 | Complete | 2026-02-25 |
-| 6. API Foundation | v2.0 | 0/? | Not started | - |
+| 6. API Foundation | v2.0 | 2/2 | Complete | 2026-02-25 |
 | 7. Authentication Flow | v2.0 | 0/? | Not started | - |
 | 8. Module Content | v2.0 | 0/? | Not started | - |
 | 9. Dashboard and Training List | v2.0 | 0/? | Not started | - |

@@ -9,14 +9,14 @@ Requirements for API integration milestone. Each maps to roadmap phases.
 
 ### Auth Foundation
 
-- [ ] **AUTH-01**: Axios HTTP client configured with base URL from environment variable
-- [ ] **AUTH-02**: Request interceptor attaches JWT bearer token to every authenticated request
-- [ ] **AUTH-03**: Response interceptor detects 401 and triggers token refresh with concurrent request queue
-- [ ] **AUTH-04**: Access token stored in memory (module-scoped variable), refresh token in localStorage
-- [ ] **AUTH-05**: API response type definitions created matching ACETrakx OpenAPI spec shapes
-- [ ] **AUTH-06**: Transformer functions convert API response shapes to existing UI types
-- [ ] **AUTH-07**: Centralized query key hierarchy defined for all API endpoints
-- [ ] **AUTH-08**: Vite dev proxy configured for API requests during development
+- [x] **AUTH-01**: Axios HTTP client configured with base URL from environment variable
+- [x] **AUTH-02**: Request interceptor attaches JWT bearer token to every authenticated request
+- [x] **AUTH-03**: Response interceptor detects 401 and triggers token refresh with concurrent request queue
+- [x] **AUTH-04**: Access token stored in memory (module-scoped variable), refresh token in localStorage
+- [x] **AUTH-05**: API response type definitions created matching ACETrakx OpenAPI spec shapes
+- [x] **AUTH-06**: Transformer functions convert API response shapes to existing UI types
+- [x] **AUTH-07**: Centralized query key hierarchy defined for all API endpoints
+- [x] **AUTH-08**: Vite dev proxy configured for API requests during development
 
 ### Authentication Flow
 
@@ -121,14 +121,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUTH-01 | Phase 6 | Pending |
-| AUTH-02 | Phase 6 | Pending |
-| AUTH-03 | Phase 6 | Pending |
-| AUTH-04 | Phase 6 | Pending |
-| AUTH-05 | Phase 6 | Pending |
-| AUTH-06 | Phase 6 | Pending |
-| AUTH-07 | Phase 6 | Pending |
-| AUTH-08 | Phase 6 | Pending |
+| AUTH-01 | Phase 6 | Complete |
+| AUTH-02 | Phase 6 | Complete |
+| AUTH-03 | Phase 6 | Complete |
+| AUTH-04 | Phase 6 | Complete |
+| AUTH-05 | Phase 6 | Complete |
+| AUTH-06 | Phase 6 | Complete |
+| AUTH-07 | Phase 6 | Complete |
+| AUTH-08 | Phase 6 | Complete |
 | FLOW-01 | Phase 7 | Pending |
 | FLOW-02 | Phase 7 | Pending |
 | FLOW-03 | Phase 7 | Pending |
