@@ -66,9 +66,9 @@ Requirements for API integration milestone. Each maps to roadmap phases.
 
 ### Loading and Error States
 
-- [ ] **UX-01**: All data-fetching pages show loading skeletons during initial fetch
-- [ ] **UX-02**: API errors display user-friendly error messages with retry option
-- [ ] **UX-03**: Form validation errors from API (422) display per-field error messages
+- [x] **UX-01**: All data-fetching pages show loading skeletons during initial fetch
+- [x] **UX-02**: API errors display user-friendly error messages with retry option
+- [x] **UX-03**: Form validation errors from API (422) display per-field error messages
 
 ### Cleanup
 
@@ -160,9 +160,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SAFE-03 | Phase 10 | Pending |
 | SAFE-04 | Phase 10 | Pending |
 | SAFE-05 | Phase 10 | Pending |
-| UX-01 | Phase 10 | Pending |
-| UX-02 | Phase 10 | Pending |
-| UX-03 | Phase 10 | Pending |
+| UX-01 | Phase 10 | Complete |
+| UX-02 | Phase 10 | Complete |
+| UX-03 | Phase 10 | Complete |
 | CLEN-01 | Phase 11 | Pending |
 | CLEN-02 | Phase 11 | Pending |
 | CLEN-03 | Phase 11 | Pending |
