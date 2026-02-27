@@ -7,7 +7,7 @@ import { getAccessToken, refreshAccessToken, clearTokens, onAuthFailure } from '
  * - Response interceptor: handles 401 with transparent token refresh and concurrent request queue
  */
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
+  baseURL: 'https://client.acetg.com/api',
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',

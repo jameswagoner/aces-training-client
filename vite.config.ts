@@ -10,7 +10,7 @@ export default defineConfig(({ mode }) => ({
     port: 8080,
     proxy: {
       '/api': {
-        target: process.env.VITE_API_BASE_URL || 'https://api.acetrakx.com',
+        target: 'https://client.acetg.com',
         changeOrigin: true,
         secure: true,
       },

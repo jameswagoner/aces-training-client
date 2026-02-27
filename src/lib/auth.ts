@@ -51,7 +51,7 @@ export async function refreshAccessToken(): Promise<string> {
   }
 
   const response = await axios.post<{ accessToken: string; refreshToken: string }>(
-    `${import.meta.env.VITE_API_BASE_URL}/auth/refresh`,
+    `https://client.acetg.com/api/auth/refresh`,
     {},
     { headers: { Authorization: `Bearer ${refreshToken}` } }
   );
@@ -74,7 +74,7 @@ export function logoutFromServer(): void {
 
   axios
     .post(
-      `${import.meta.env.VITE_API_BASE_URL}/auth/logout`,
+      `https://client.acetg.com/api/auth/logout`,
       {},
       { headers: { Authorization: `Bearer ${token}` } }
     )

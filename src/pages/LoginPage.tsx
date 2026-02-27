@@ -191,11 +191,7 @@ export default function LoginPage() {
                 </Button>
               </form>
 
-              <p className="text-center text-xs text-muted-foreground/60 mt-4 font-mono break-all">
-                API: {import.meta.env.VITE_API_BASE_URL || 'not set'}
-              </p>
-
-              <p className="text-center text-sm text-muted-foreground mt-4">
+              <p className="text-center text-sm text-muted-foreground mt-6">
                 No password needed. We'll send you a verification code via SMS.
               </p>
             </>
