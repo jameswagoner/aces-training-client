@@ -80,7 +80,7 @@ export default function LoginPage() {
             otp: code,
           }
         );
-        console.log('[Auth] OTP verify response:', JSON.stringify(authData, null, 2));
+        
         login(authData.accessToken, authData.refreshToken, authData.user);
         navigate('/dashboard', { replace: true });
       } catch (err: unknown) {
