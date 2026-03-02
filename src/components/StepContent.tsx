@@ -158,7 +158,7 @@ export function StepContent({ step, onStepComplete }: StepContentProps) {
             />
           )}
 
-          {videoProgress > 0 && (
+          {videoProgress > 0 && step.contentType !== 'pdf' && (
             <div className="px-4 py-2 bg-secondary/50">
               <Progress value={videoProgress} size="sm" status="gradient" />
             </div>
