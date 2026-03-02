@@ -83,12 +83,9 @@ function MultiStepView({ module }: { module: typeof mockModules[0] }) {
       return next;
     });
 
-    // Auto advance to next step
     if (currentStepIndex < steps.length - 1) {
-      setTimeout(() => {
-        setCurrentStepIndex((prev) => prev + 1);
-        toast.success('Step complete! Moving to next step.');
-      }, 600);
+      setCurrentStepIndex((prev) => prev + 1);
+      toast.success('Step complete! Moving to next step.');
     } else {
       toast.success('🎉 All steps complete! Module finished.');
     }
