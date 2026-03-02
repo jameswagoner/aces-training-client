@@ -37,6 +37,18 @@ export function ModuleQuiz({ questions, moduleTitle, onComplete, onRetry }: Modu
     if (selectedAnswer === question.correctAnswer) {
       setCorrectCount((prev) => prev + 1);
     }
+    // Auto-advance after 1 second
+    setTimeout(() => {
+      if (currentIndex < questions.length - 1) {
+        setCurrentIndex((prev) => prev + 1);
+        setSelectedAnswer(null);
+        setIsAnswered(false);
+      } else {
+        const finalScore = selectedAnswer === question.correctAnswer ? correctCount + 1 : correctCount;
+        setShowResults(true);
+        onComplete(finalScore, questions.length);
+      }
+    }, 1000);
   };
 
   const handleNext = () => {
