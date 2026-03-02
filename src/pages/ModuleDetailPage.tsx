@@ -255,7 +255,7 @@ function LegacySingleView({ module }: { module: typeof mockModules[0] }) {
                 onEnded={() => { setIsPlaying(false); setContentCompleted(true); toast.success('Video completed! Take the quiz to finish the module.'); }}
               />
             )}
-            {videoProgress > 0 && (
+            {videoProgress > 0 && module.contentType !== 'pdf' && (
               <div className="px-4 py-2 bg-secondary/50"><Progress value={videoProgress} size="sm" status="gradient" /></div>
             )}
           </Card>
