@@ -8,8 +8,9 @@ import {
   ClipboardList,
   HelpCircle,
   CheckCircle2,
+  ArrowRight,
 } from 'lucide-react';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -30,6 +31,7 @@ export function StepContent({ step, onStepComplete }: StepContentProps) {
   const [showQuiz, setShowQuiz] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [quizResults, setQuizResults] = useState<{ score: number; total: number } | null>(null);
 
   const hasQuiz = step.questions && step.questions.length > 0;
 
@@ -71,10 +73,9 @@ export function StepContent({ step, onStepComplete }: StepContentProps) {
   };
 
   const handleQuizComplete = (score: number, total: number) => {
-    toast.success(`Quiz complete: ${score}/${total}`);
     const passed = score >= Math.ceil(total * 0.8);
     if (passed) {
-      onStepComplete();
+      setQuizResults({ score, total });
     }
   };
 
@@ -188,7 +189,7 @@ export function StepContent({ step, onStepComplete }: StepContentProps) {
       )}
 
       {/* Quiz */}
-      {showQuiz && step.questions && (
+      {showQuiz && !quizResults && step.questions && (
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <h3 className="font-semibold text-foreground mb-3">Assessment</h3>
           <ModuleQuiz
@@ -197,6 +198,29 @@ export function StepContent({ step, onStepComplete }: StepContentProps) {
             onComplete={handleQuizComplete}
             onRetry={() => {}}
           />
+        </motion.div>
+      )}
+
+      {/* Step Completion */}
+      {quizResults && (
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+          <Card variant="elevated">
+            <CardContent className="p-6 text-center space-y-4">
+              <div className="w-16 h-16 mx-auto rounded-full bg-success/20 flex items-center justify-center">
+                <CheckCircle2 className="w-8 h-8 text-success" />
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-foreground">Step Complete!</h3>
+                <p className="text-muted-foreground text-sm mt-1">
+                  You scored {quizResults.score} out of {quizResults.total} ({Math.round((quizResults.score / quizResults.total) * 100)}%)
+                </p>
+              </div>
+              <Button variant="hero" size="lg" className="w-full" onClick={onStepComplete}>
+                Continue to Next Step
+                <ArrowRight className="w-5 h-5" />
+              </Button>
+            </CardContent>
+          </Card>
         </motion.div>
       )}
     </div>
