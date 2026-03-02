@@ -73,10 +73,7 @@ export function StepContent({ step, onStepComplete }: StepContentProps) {
   };
 
   const handleQuizComplete = (score: number, total: number) => {
-    const passed = score >= Math.ceil(total * 0.8);
-    if (passed) {
-      setQuizResults({ score, total });
-    }
+    setQuizResults({ score, total });
   };
 
   const handleFormComplete = () => {
