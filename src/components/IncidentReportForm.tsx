@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Camera, X, MapPin, Clock, Loader2 } from 'lucide-react';
+import { Camera, X, Upload, MapPin, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -20,53 +20,49 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { useSubmitIncident } from '@/hooks/use-submit-incident';
-import { parseValidationErrors } from '@/lib/validation-errors';
 import { toast } from 'sonner';
-import type { ApiIncidentType } from '@/types/api';
 
 interface IncidentReportFormProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-const incidentTypes: { value: ApiIncidentType; label: string }[] = [
-  { value: 'near_miss', label: 'Near Miss' },
-  { value: 'minor_injury', label: 'Minor Injury' },
-  { value: 'major_injury', label: 'Major Injury' },
-  { value: 'property_damage', label: 'Property Damage' },
-  { value: 'environmental', label: 'Environmental' },
-  { value: 'equipment_failure', label: 'Equipment Failure' },
-  { value: 'other', label: 'Other' },
+const incidentTypes = [
+  'Near Miss',
+  'Minor Injury',
+  'Major Injury',
+  'Property Damage',
+  'Environmental',
+  'Equipment Failure',
+  'Other',
 ];
 
 const severityLevels = [
   { value: 'low', label: 'Low', color: 'bg-success' },
   { value: 'medium', label: 'Medium', color: 'bg-warning' },
   { value: 'high', label: 'High', color: 'bg-danger' },
-  { value: 'critical', label: 'Critical', color: 'bg-danger' },
 ];
 
 export function IncidentReportForm({ open, onOpenChange }: IncidentReportFormProps) {
-  const [incidentType, setIncidentType] = useState('');
-  const [title, setTitle] = useState('');
-  const [severity, setSeverity] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
-  const [time, setTime] = useState(new Date().toTimeString().slice(0, 5));
-  const [location, setLocation] = useState('');
-  const [description, setDescription] = useState('');
-  const [photos, setPhotos] = useState<File[]>([]);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const submitIncident = useSubmitIncident();
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files) return;
 
-    const imageFiles = Array.from(files).filter((file) => file.type.startsWith('image/'));
-    setPhotos((prev) => [...prev, ...imageFiles]);
+    Array.from(files).forEach((file) => {
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          if (event.target?.result) {
+            setPhotos((prev) => [...prev, event.target!.result as string]);
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+    });
 
     // Reset input
     if (fileInputRef.current) {
@@ -78,48 +74,17 @@ export function IncidentReportForm({ open, onOpenChange }: IncidentReportFormPro
     setPhotos((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const resetForm = () => {
-    setIncidentType('');
-    setTitle('');
-    setSeverity('');
-    setDate(new Date().toISOString().split('T')[0]);
-    setTime(new Date().toTimeString().slice(0, 5));
-    setLocation('');
-    setDescription('');
-    setPhotos([]);
-    setFieldErrors({});
-  };
-
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setFieldErrors({});
+    setIsSubmitting(true);
 
-    const occurred_at = new Date(`${date}T${time}`).toISOString();
+    // Simulate submission
+    await new Promise((resolve) => setTimeout(resolve, 1500));
 
-    try {
-      await submitIncident.mutateAsync({
-        type: incidentType as ApiIncidentType,
-        title,
-        description,
-        severity: severity as 'low' | 'medium' | 'high' | 'critical',
-        occurred_at,
-        location: location || null,
-        latitude: null,
-        longitude: null,
-        photos,
-      });
-
-      toast.success('Incident report submitted successfully');
-      resetForm();
-      onOpenChange(false);
-    } catch (error) {
-      const errors = parseValidationErrors(error);
-      if (errors) {
-        setFieldErrors(errors);
-      } else {
-        toast.error('Failed to submit incident report. Please try again.');
-      }
-    }
+    toast.success('Incident report submitted successfully');
+    setPhotos([]);
+    onOpenChange(false);
+    setIsSubmitting(false);
   };
 
   return (
@@ -135,43 +100,25 @@ export function IncidentReportForm({ open, onOpenChange }: IncidentReportFormPro
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Incident Type */}
           <div className="space-y-2">
-            <Label htmlFor="incidentType">Incident Type *</Label>
-            <Select required value={incidentType} onValueChange={setIncidentType}>
-              <SelectTrigger id="incidentType">
+            <Label htmlFor="incident-type">Incident Type *</Label>
+            <Select required>
+              <SelectTrigger id="incident-type">
                 <SelectValue placeholder="Select incident type" />
               </SelectTrigger>
               <SelectContent>
-                {incidentTypes.map((t) => (
-                  <SelectItem key={t.value} value={t.value}>
-                    {t.label}
+                {incidentTypes.map((type) => (
+                  <SelectItem key={type} value={type.toLowerCase().replace(' ', '-')}>
+                    {type}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            {fieldErrors.type && (
-              <p className="text-sm text-destructive">{fieldErrors.type}</p>
-            )}
-          </div>
-
-          {/* Title */}
-          <div className="space-y-2">
-            <Label htmlFor="title">Title *</Label>
-            <Input
-              id="title"
-              placeholder="Brief description of the incident"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-            />
-            {fieldErrors.title && (
-              <p className="text-sm text-destructive">{fieldErrors.title}</p>
-            )}
           </div>
 
           {/* Severity */}
           <div className="space-y-2">
             <Label htmlFor="severity">Severity Level *</Label>
-            <Select required value={severity} onValueChange={setSeverity}>
+            <Select required>
               <SelectTrigger id="severity">
                 <SelectValue placeholder="Select severity" />
               </SelectTrigger>
@@ -186,9 +133,6 @@ export function IncidentReportForm({ open, onOpenChange }: IncidentReportFormPro
                 ))}
               </SelectContent>
             </Select>
-            {fieldErrors.severity && (
-              <p className="text-sm text-destructive">{fieldErrors.severity}</p>
-            )}
           </div>
 
           {/* Date & Time */}
@@ -199,12 +143,8 @@ export function IncidentReportForm({ open, onOpenChange }: IncidentReportFormPro
                 id="date"
                 type="date"
                 required
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
+                defaultValue={new Date().toISOString().split('T')[0]}
               />
-              {fieldErrors.occurred_at && (
-                <p className="text-sm text-destructive">{fieldErrors.occurred_at}</p>
-              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="time">Time *</Label>
@@ -215,8 +155,7 @@ export function IncidentReportForm({ open, onOpenChange }: IncidentReportFormPro
                   type="time"
                   required
                   className="pl-10"
-                  value={time}
-                  onChange={(e) => setTime(e.target.value)}
+                  defaultValue={new Date().toTimeString().slice(0, 5)}
                 />
               </div>
             </div>
@@ -224,20 +163,16 @@ export function IncidentReportForm({ open, onOpenChange }: IncidentReportFormPro
 
           {/* Location */}
           <div className="space-y-2">
-            <Label htmlFor="location">Location</Label>
+            <Label htmlFor="location">Location *</Label>
             <div className="relative">
               <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 id="location"
                 placeholder="e.g., Building A, Floor 2, Near elevator"
+                required
                 className="pl-10"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
               />
             </div>
-            {fieldErrors.location && (
-              <p className="text-sm text-destructive">{fieldErrors.location}</p>
-            )}
           </div>
 
           {/* Description */}
@@ -248,12 +183,7 @@ export function IncidentReportForm({ open, onOpenChange }: IncidentReportFormPro
               placeholder="Describe what happened, who was involved, and any immediate actions taken..."
               required
               rows={4}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
             />
-            {fieldErrors.description && (
-              <p className="text-sm text-destructive">{fieldErrors.description}</p>
-            )}
           </div>
 
           {/* Photo Upload */}
@@ -306,7 +236,7 @@ export function IncidentReportForm({ open, onOpenChange }: IncidentReportFormPro
                         className="relative aspect-square rounded-lg overflow-hidden"
                       >
                         <img
-                          src={URL.createObjectURL(photo)}
+                          src={photo}
                           alt={`Incident photo ${index + 1}`}
                           className="w-full h-full object-cover"
                         />
@@ -325,19 +255,28 @@ export function IncidentReportForm({ open, onOpenChange }: IncidentReportFormPro
             </div>
           </div>
 
+          {/* Witnesses */}
+          <div className="space-y-2">
+            <Label htmlFor="witnesses">Witnesses (Optional)</Label>
+            <Input
+              id="witnesses"
+              placeholder="Names of any witnesses"
+            />
+          </div>
+
           <DialogFooter className="pt-4">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              disabled={submitIncident.isPending}
+              disabled={isSubmitting}
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={submitIncident.isPending}>
-              {submitIncident.isPending ? (
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Upload className="w-4 h-4 animate-pulse" />
                   Submitting...
                 </>
               ) : (

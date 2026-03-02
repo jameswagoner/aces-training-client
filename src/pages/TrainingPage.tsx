@@ -1,11 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Search, Filter, Loader2 } from 'lucide-react';
+import { Search, ChevronDown, Filter } from 'lucide-react';
 import { AppLayout } from '@/components/AppLayout';
 import { ModuleCard } from '@/components/ModuleCard';
-import { TrainingSkeleton } from '@/components/skeletons/TrainingSkeleton';
-import { ErrorState } from '@/components/ErrorState';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,64 +13,27 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useModules } from '@/hooks/use-modules';
+import { mockModules } from '@/data/mockData';
 import { cn } from '@/lib/utils';
 
 const filters = ['All', 'In Progress', 'Not Started', 'Complete', 'Overdue'];
-
-const statusMap: Record<string, string | undefined> = {
-  'All': undefined,
-  'In Progress': 'in_progress',
-  'Not Started': 'pending',
-  'Complete': 'complete',
-  'Overdue': 'overdue',
-};
 
 export default function TrainingPage() {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [activeFilter, setActiveFilter] = useState('All');
 
-  const statusParam = statusMap[activeFilter];
-
-  const {
-    data,
-    isPending,
-    isError,
-    refetch,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = useModules({ status: statusParam });
-
-  // Flatten pages into a single array for rendering
-  const allModules = data?.pages.flatMap(page => page.modules) ?? [];
-  const totalCount = data?.pages[0]?.meta.total ?? 0;
-
-  // Client-side search filter on loaded pages
-  const filteredModules = allModules.filter((module) => {
-    return module.title.toLowerCase().includes(search.toLowerCase()) ||
+  const filteredModules = mockModules.filter((module) => {
+    const matchesSearch = module.title.toLowerCase().includes(search.toLowerCase()) ||
       module.category.toLowerCase().includes(search.toLowerCase());
+    
+    if (activeFilter === 'All') return matchesSearch;
+    if (activeFilter === 'In Progress') return matchesSearch && module.status === 'in_progress';
+    if (activeFilter === 'Not Started') return matchesSearch && module.status === 'pending';
+    if (activeFilter === 'Complete') return matchesSearch && module.status === 'complete';
+    if (activeFilter === 'Overdue') return matchesSearch && module.status === 'overdue';
+    return matchesSearch;
   });
-
-  if (isPending) {
-    return (
-      <AppLayout title="Training">
-        <TrainingSkeleton />
-      </AppLayout>
-    );
-  }
-
-  if (isError) {
-    return (
-      <AppLayout title="Training">
-        <ErrorState
-          message="Failed to load training modules"
-          onRetry={() => refetch()}
-        />
-      </AppLayout>
-    );
-  }
 
   return (
     <AppLayout title="Training">
@@ -133,8 +94,8 @@ export default function TrainingPage() {
               </SelectTrigger>
               <SelectContent className="bg-card border-border z-50">
                 {filters.map((filter) => (
-                  <SelectItem
-                    key={filter}
+                  <SelectItem 
+                    key={filter} 
                     value={filter}
                     className="cursor-pointer"
                   >
@@ -173,8 +134,7 @@ export default function TrainingPage() {
           {/* Results Count */}
           <div className="flex items-center justify-between">
             <p className="text-sm text-muted-foreground">
-              {search ? `${filteredModules.length} module${filteredModules.length !== 1 ? 's' : ''} found`
-                : `${totalCount} module${totalCount !== 1 ? 's' : ''}`}
+              {filteredModules.length} module{filteredModules.length !== 1 ? 's' : ''} found
             </p>
           </div>
 
@@ -195,26 +155,6 @@ export default function TrainingPage() {
               </motion.div>
             ))}
           </div>
-
-          {hasNextPage && (
-            <div className="flex justify-center pt-4">
-              <Button
-                variant="secondary"
-                onClick={() => fetchNextPage()}
-                disabled={isFetchingNextPage}
-                className="min-w-[140px]"
-              >
-                {isFetchingNextPage ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Loading...
-                  </>
-                ) : (
-                  'Load More'
-                )}
-              </Button>
-            </div>
-          )}
 
           {filteredModules.length === 0 && (
             <motion.div

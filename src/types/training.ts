@@ -20,12 +20,14 @@ export interface FormDefinition {
   formTitle: string;
   schemaVersion: string;
   fields: FormField[];
+  submission: any | null;
 }
 
 export interface QuizQuestion {
   id: string;
   question: string;
   options: string[];
+  correctAnswer: number;
 }
 
 export interface TrainingModule {
@@ -38,7 +40,10 @@ export interface TrainingModule {
   dueDate?: string;
   category: string;
   thumbnail?: string;
+  isDownloaded?: boolean;
   contentType: ContentType;
+  videoUrl?: string;
+  pdfUrl?: string;
   questionsCount?: number;
   questions?: QuizQuestion[];
   formDefinition?: FormDefinition;
@@ -47,17 +52,13 @@ export interface TrainingModule {
 export interface UserProfile {
   id: string;
   name: string;
-  firstName?: string;
-  lastName?: string;
   email: string;
   phone?: string;
-  role?: string;
-  company?: string;
+  role: string;
+  company: string;
   avatar?: string;
   completedModules: number;
   totalModules: number;
-  department?: { id: number; name: string } | null;
-  employeeId?: string | null;
 }
 
 export interface Certificate {

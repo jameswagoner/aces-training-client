@@ -1,4 +1,4 @@
-import { Clock, CheckCircle2, AlertCircle, PlayCircle, FileText, ClipboardList } from 'lucide-react';
+import { Clock, Download, CheckCircle2, AlertCircle, PlayCircle, FileText, ClipboardList } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -71,6 +71,9 @@ export function ModuleCard({ module, onClick }: ModuleCardProps) {
               <h3 className="font-semibold text-foreground leading-tight line-clamp-2">
                 {module.title}
               </h3>
+              {module.isDownloaded && (
+                <Download className="w-4 h-4 text-success flex-shrink-0" />
+              )}
             </div>
             <p className="text-sm text-muted-foreground line-clamp-1">
               {module.category}

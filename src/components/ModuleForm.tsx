@@ -11,13 +11,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { FormField, FormDefinition } from '@/types/training';
-import { useSubmitForm } from '@/hooks/use-submit-form';
-import { parseValidationErrors } from '@/lib/validation-errors';
 import { toast } from 'sonner';
 
 interface ModuleFormProps {
   formDefinition: FormDefinition;
-  moduleId: string;
   onComplete: () => void;
 }
 
@@ -40,14 +37,13 @@ function groupFieldsIntoSections(fields: FormField[]) {
   return sections;
 }
 
-export function ModuleForm({ formDefinition, moduleId, onComplete }: ModuleFormProps) {
+export function ModuleForm({ formDefinition, onComplete }: ModuleFormProps) {
   const [formData, setFormData] = useState<Record<string, any>>({});
-  const [photos, setPhotos] = useState<Record<string, File[]>>({});
+  const [photos, setPhotos] = useState<Record<string, string[]>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
-  const submitForm = useSubmitForm(moduleId);
   const sections = groupFieldsIntoSections(formDefinition.fields);
 
   const updateField = (fieldKey: string, value: any) => {
@@ -70,11 +66,17 @@ export function ModuleForm({ formDefinition, moduleId, onComplete }: ModuleFormP
     const files = e.target.files;
     if (!files) return;
 
-    const imageFiles = Array.from(files).filter((file) => file.type.startsWith('image/'));
-    setPhotos((prev) => ({
-      ...prev,
-      [fieldKey]: [...(prev[fieldKey] || []), ...imageFiles],
-    }));
+    Array.from(files).forEach((file) => {
+      if (!file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        setPhotos((prev) => ({
+          ...prev,
+          [fieldKey]: [...(prev[fieldKey] || []), ev.target?.result as string],
+        }));
+      };
+      reader.readAsDataURL(file);
+    });
   };
 
   const removePhoto = (fieldKey: string, index: number) => {
@@ -84,7 +86,7 @@ export function ModuleForm({ formDefinition, moduleId, onComplete }: ModuleFormP
     }));
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     const missingFields: string[] = [];
     for (const field of formDefinition.fields) {
       if (field.required && field.type !== 'section' && field.type !== 'image' && field.type !== 'checkbox') {
@@ -100,23 +102,12 @@ export function ModuleForm({ formDefinition, moduleId, onComplete }: ModuleFormP
       return;
     }
 
-    setFieldErrors({});
-
-    // Collect all photos into a flat array
-    const allPhotos: File[] = Object.values(photos).flat();
-
-    try {
-      await submitForm.mutateAsync({ responses: formData, photos: allPhotos });
+    setIsSubmitting(true);
+    setTimeout(() => {
+      setIsSubmitting(false);
       setIsSubmitted(true);
       onComplete();
-    } catch (error) {
-      const errors = parseValidationErrors(error);
-      if (errors) {
-        setFieldErrors(errors);
-      } else {
-        toast.error('Failed to submit form. Please try again.');
-      }
-    }
+    }, 1500);
   };
 
   if (isSubmitted) {
@@ -164,7 +155,6 @@ export function ModuleForm({ formDefinition, moduleId, onComplete }: ModuleFormP
                     field={field}
                     value={formData[field.field_key]}
                     photos={photos[field.field_key] || []}
-                    fieldErrors={fieldErrors}
                     onValueChange={(val) => updateField(field.field_key, val)}
                     onCheckboxToggle={(opt) => toggleCheckboxOption(field.field_key, opt)}
                     onPhotoUpload={(e) => handlePhotoUpload(field.field_key, e)}
@@ -184,8 +174,8 @@ export function ModuleForm({ formDefinition, moduleId, onComplete }: ModuleFormP
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: sections.length * 0.1 }}
       >
-        <Button variant="hero" size="lg" className="w-full" onClick={handleSubmit} disabled={submitForm.isPending}>
-          {submitForm.isPending ? (
+        <Button variant="hero" size="lg" className="w-full" onClick={handleSubmit} disabled={isSubmitting}>
+          {isSubmitting ? (
             <>
               <Loader2 className="w-5 h-5 animate-spin" />
               Submitting...
@@ -207,8 +197,7 @@ export function ModuleForm({ formDefinition, moduleId, onComplete }: ModuleFormP
 interface FormFieldRendererProps {
   field: FormField;
   value: any;
-  photos: File[];
-  fieldErrors: Record<string, string>;
+  photos: string[];
   onValueChange: (val: any) => void;
   onCheckboxToggle: (opt: string) => void;
   onPhotoUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -221,7 +210,6 @@ function FormFieldRenderer({
   field,
   value,
   photos,
-  fieldErrors,
   onValueChange,
   onCheckboxToggle,
   onPhotoUpload,
@@ -367,7 +355,7 @@ function FormFieldRenderer({
                     exit={{ opacity: 0, scale: 0.8 }}
                     className="relative aspect-square rounded-lg overflow-hidden"
                   >
-                    <img src={URL.createObjectURL(photo)} alt="" className="w-full h-full object-cover" />
+                    <img src={photo} alt="" className="w-full h-full object-cover" />
                     <button
                       type="button"
                       onClick={() => onRemovePhoto(i)}
@@ -386,10 +374,6 @@ function FormFieldRenderer({
             Add Photos
           </Button>
         </div>
-      )}
-
-      {fieldErrors[field.field_key] && (
-        <p className="text-sm text-destructive">{fieldErrors[field.field_key]}</p>
       )}
     </div>
   );
