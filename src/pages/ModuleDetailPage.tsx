@@ -130,10 +130,7 @@ function MultiStepView({ module }: { module: typeof mockModules[0] }) {
       </motion.div>
 
       {/* Current Step Title */}
-      <div className="flex items-center gap-2">
-        <span className="text-sm font-medium text-muted-foreground">
-          Step {currentStepIndex + 1} of {steps.length}
-        </span>
+      <div className="flex items-center gap-1.5">
         <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
         <span className="text-sm font-semibold text-foreground">{currentStep.title}</span>
       </div>
