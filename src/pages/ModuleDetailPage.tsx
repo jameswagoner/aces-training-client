@@ -244,7 +244,7 @@ function LegacySingleView({ module }: { module: typeof mockModules[0] }) {
                   <BookOpen className="w-8 h-8 text-primary-foreground" />
                 </motion.button>
                 <div className="absolute top-4 left-4"><Badge variant="secondary" className="bg-background/80 backdrop-blur-sm"><FileText className="w-3 h-3 mr-1" />PDF Document</Badge></div>
-                <div className="absolute bottom-4 right-4"><Badge variant="secondary" className="bg-background/80 backdrop-blur-sm"><Clock className="w-3 h-3 mr-1" />{module.duration}</Badge></div>
+                
               </div>
             ) : (
               <VideoPlayer

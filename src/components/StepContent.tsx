@@ -133,14 +133,6 @@ export function StepContent({ step, onStepComplete }: StepContentProps) {
                   PDF Document
                 </Badge>
               </div>
-              {step.duration && (
-                <div className="absolute bottom-4 right-4">
-                  <Badge variant="secondary" className="bg-background/80 backdrop-blur-sm">
-                    <Clock className="w-3 h-3 mr-1" />
-                    {step.duration}
-                  </Badge>
-                </div>
-              )}
             </div>
           ) : (
             <VideoPlayer
