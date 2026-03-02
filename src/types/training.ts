@@ -30,6 +30,18 @@ export interface QuizQuestion {
   correctAnswer: number;
 }
 
+export interface ModuleStep {
+  id: string;
+  title: string;
+  contentType: ContentType;
+  duration?: string;
+  videoUrl?: string;
+  pdfUrl?: string;
+  formDefinition?: FormDefinition;
+  questions?: QuizQuestion[];
+  order: number;
+}
+
 export interface TrainingModule {
   id: string;
   title: string;
@@ -47,6 +59,7 @@ export interface TrainingModule {
   questionsCount?: number;
   questions?: QuizQuestion[];
   formDefinition?: FormDefinition;
+  steps?: ModuleStep[];
 }
 
 export interface UserProfile {
